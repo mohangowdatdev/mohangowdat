@@ -8,43 +8,69 @@ export const HeroBackground = () => {
     offset: ['start start', 'end start'],
   });
 
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, 100]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, 150]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, 100]);
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden pointer-events-none">
-      {/* Subtle gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
+      {/* Base gradient */}
+      <div className="absolute inset-0 bg-hero-gradient" />
       
-      {/* Abstract shapes with parallax */}
+      {/* Animated mesh background */}
+      <div className="absolute inset-0 bg-mesh-gradient opacity-60" />
+      
+      {/* Primary glow - teal */}
       <motion.div
         style={{ y: y1, opacity }}
-        className="absolute top-1/4 -left-20 w-96 h-96 rounded-full bg-primary/[0.03] blur-3xl"
-      />
+        className="absolute -top-40 -left-40 w-[600px] h-[600px]"
+      >
+        <div 
+          className="w-full h-full rounded-full animate-pulse-glow"
+          style={{
+            background: 'radial-gradient(circle at center, hsl(168 84% 63% / 0.15), transparent 60%)',
+          }}
+        />
+      </motion.div>
+
+      {/* Secondary glow - violet */}
       <motion.div
         style={{ y: y2, opacity }}
-        className="absolute top-1/3 right-0 w-[500px] h-[500px] rounded-full bg-amber/[0.02] blur-3xl"
-      />
+        className="absolute top-20 -right-20 w-[500px] h-[500px]"
+      >
+        <div 
+          className="w-full h-full rounded-full animate-pulse-glow"
+          style={{
+            background: 'radial-gradient(circle at center, hsl(263 70% 60% / 0.1), transparent 60%)',
+            animationDelay: '2s',
+          }}
+        />
+      </motion.div>
+
+      {/* Additional accent glow */}
       <motion.div
         style={{ y: y1, opacity }}
-        className="absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full bg-primary/[0.02] blur-3xl"
-      />
+        className="absolute bottom-0 left-1/3 w-[400px] h-[400px]"
+      >
+        <div 
+          className="w-full h-full rounded-full animate-pulse-glow"
+          style={{
+            background: 'radial-gradient(circle at center, hsl(168 84% 63% / 0.08), transparent 60%)',
+            animationDelay: '1s',
+          }}
+        />
+      </motion.div>
 
-      {/* Subtle grain texture */}
-      <div className="absolute inset-0 grain-overlay" />
-
-      {/* Grid pattern */}
+      {/* Subtle grid pattern */}
       <div 
-        className="absolute inset-0 opacity-[0.015]"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, currentColor 1px, transparent 1px),
-            linear-gradient(to bottom, currentColor 1px, transparent 1px)
-          `,
-          backgroundSize: '64px 64px',
-        }}
+        className="absolute inset-0 opacity-[0.02] grid-pattern"
       />
+
+      {/* Noise texture */}
+      <div className="absolute inset-0 noise-overlay" />
+
+      {/* Gradient fade to bottom */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
     </div>
   );
 };

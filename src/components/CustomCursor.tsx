@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 export const CustomCursor = () => {
@@ -6,9 +6,9 @@ export const CustomCursor = () => {
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(true);
+  const [magnetTarget, setMagnetTarget] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    // Check if device supports hover (desktop)
     const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     setIsMobile(!mediaQuery.matches);
 
@@ -20,68 +20,79 @@ export const CustomCursor = () => {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    setPosition({ x: e.clientX, y: e.clientY });
+    setIsVisible(true);
+  }, []);
+
   useEffect(() => {
     if (isMobile) return;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-      setIsVisible(true);
-    };
-
     const handleMouseLeave = () => setIsVisible(false);
     const handleMouseEnter = () => setIsVisible(true);
-
-    const handleElementHover = () => setIsHovering(true);
-    const handleElementLeave = () => setIsHovering(false);
 
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
 
-    // Add hover detection for interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, [role="button"], input, textarea, select, [data-cursor-hover]');
-    interactiveElements.forEach(el => {
-      el.addEventListener('mouseenter', handleElementHover);
-      el.addEventListener('mouseleave', handleElementLeave);
-    });
-
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
-      interactiveElements.forEach(el => {
-        el.removeEventListener('mouseenter', handleElementHover);
-        el.removeEventListener('mouseleave', handleElementLeave);
-      });
     };
-  }, [isMobile]);
+  }, [isMobile, handleMouseMove]);
 
-  // Re-attach listeners when DOM changes
+  // Magnetic hover effect
   useEffect(() => {
     if (isMobile) return;
 
-    const observer = new MutationObserver(() => {
-      const interactiveElements = document.querySelectorAll('a, button, [role="button"], input, textarea, select, [data-cursor-hover]');
-      interactiveElements.forEach(el => {
-        el.addEventListener('mouseenter', () => setIsHovering(true));
-        el.addEventListener('mouseleave', () => setIsHovering(false));
-      });
-    });
+    const handleElementHover = (e: MouseEvent) => {
+      const target = e.currentTarget as HTMLElement;
+      const rect = target.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      setMagnetTarget({ x: centerX, y: centerY });
+      setIsHovering(true);
+    };
 
+    const handleElementLeave = () => {
+      setMagnetTarget(null);
+      setIsHovering(false);
+    };
+
+    const attachListeners = () => {
+      const interactiveElements = document.querySelectorAll(
+        'a, button, [role="button"], input, textarea, select, [data-cursor-hover]'
+      );
+      interactiveElements.forEach((el) => {
+        el.addEventListener('mouseenter', handleElementHover as EventListener);
+        el.addEventListener('mouseleave', handleElementLeave);
+      });
+    };
+
+    attachListeners();
+
+    const observer = new MutationObserver(attachListeners);
     observer.observe(document.body, { childList: true, subtree: true });
+
     return () => observer.disconnect();
   }, [isMobile]);
 
   if (isMobile) return null;
 
+  const cursorX = magnetTarget ? magnetTarget.x - 4 : position.x - 4;
+  const cursorY = magnetTarget ? magnetTarget.y - 4 : position.y - 4;
+  const ringX = magnetTarget ? magnetTarget.x : position.x;
+  const ringY = magnetTarget ? magnetTarget.y : position.y;
+
   return (
     <>
       {/* Inner dot */}
       <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999] mix-blend-difference"
+        className="fixed top-0 left-0 pointer-events-none z-[9999]"
         animate={{
-          x: position.x - 4,
-          y: position.y - 4,
+          x: cursorX,
+          y: cursorY,
           scale: isHovering ? 0.5 : 1,
           opacity: isVisible ? 1 : 0,
         }}
@@ -92,30 +103,34 @@ export const CustomCursor = () => {
           mass: 0.5,
         }}
       >
-        <div className="w-2 h-2 rounded-full bg-foreground" />
+        <div 
+          className="w-2 h-2 rounded-full"
+          style={{ background: 'hsl(168 84% 63%)' }}
+        />
       </motion.div>
 
       {/* Outer ring */}
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[9998]"
         animate={{
-          x: position.x - (isHovering ? 24 : 16),
-          y: position.y - (isHovering ? 24 : 16),
+          x: ringX - (isHovering ? 24 : 16),
+          y: ringY - (isHovering ? 24 : 16),
           scale: isHovering ? 1.5 : 1,
-          opacity: isVisible ? 0.4 : 0,
+          opacity: isVisible ? 0.5 : 0,
         }}
         transition={{
           type: 'spring',
-          stiffness: 250,
+          stiffness: 200,
           damping: 20,
           mass: 0.8,
         }}
       >
         <div 
-          className="rounded-full border border-foreground/30"
+          className="rounded-full"
           style={{ 
             width: isHovering ? 48 : 32, 
             height: isHovering ? 48 : 32,
+            border: '1px solid hsl(168 84% 63% / 0.5)',
             transition: 'width 0.2s, height 0.2s',
           }} 
         />

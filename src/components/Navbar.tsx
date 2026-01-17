@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Github, Linkedin } from 'lucide-react';
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '/how-i-think', label: 'How I Think' },
   { href: '/systems', label: 'Systems' },
   { href: '/works', label: 'Works' },
-  { href: '/expertise', label: 'Expertise' },
+  { href: '/how-i-think', label: 'Thinking' },
   { href: '/leadership', label: 'Leadership' },
-  { href: '/exploring', label: 'Exploring' },
   { href: '/about', label: 'About' },
 ];
 
@@ -32,7 +30,6 @@ export const Navbar = () => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -52,7 +49,7 @@ export const Navbar = () => {
         transition={{ duration: 0.6, ease: 'easeOut' }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled 
-            ? 'bg-background/95 backdrop-blur-md border-b border-border py-3' 
+            ? 'glass-panel py-3' 
             : 'bg-transparent py-5'
         }`}
       >
@@ -60,28 +57,30 @@ export const Navbar = () => {
           {/* Logo */}
           <Link 
             to="/" 
-            className="font-display text-xl tracking-tight hover:text-primary transition-colors"
+            className="font-display text-lg font-medium tracking-tight text-foreground hover:text-primary transition-colors"
           >
-            Portfolio
+            <span className="text-primary">&lt;</span>
+            dev
+            <span className="text-primary">/&gt;</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="hidden lg:flex items-center gap-8">
+          <ul className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   to={link.href}
-                  className={`relative text-sm font-medium transition-colors hover:text-primary ${
+                  className={`relative px-4 py-2 text-sm font-medium transition-colors rounded-lg ${
                     location.pathname === link.href 
                       ? 'text-primary' 
-                      : 'text-muted-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
                   }`}
                 >
                   {link.label}
                   {location.pathname === link.href && (
                     <motion.div
                       layoutId="activeNav"
-                      className="absolute -bottom-1 left-0 right-0 h-[1px] bg-primary"
+                      className="absolute bottom-1 left-4 right-4 h-[2px] bg-gradient-to-r from-primary to-secondary rounded-full"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -89,6 +88,28 @@ export const Navbar = () => {
               </li>
             ))}
           </ul>
+
+          {/* Social Links - Desktop */}
+          <div className="hidden lg:flex items-center gap-3">
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 text-muted-foreground hover:text-primary transition-colors"
+              aria-label="GitHub"
+            >
+              <Github className="w-5 h-5" />
+            </a>
+            <a
+              href="https://linkedin.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 text-muted-foreground hover:text-primary transition-colors"
+              aria-label="LinkedIn"
+            >
+              <Linkedin className="w-5 h-5" />
+            </a>
+          </div>
 
           {/* Mobile Menu Button */}
           <button
@@ -109,7 +130,7 @@ export const Navbar = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-background/98 backdrop-blur-lg lg:hidden"
+            className="fixed inset-0 z-40 bg-background/98 backdrop-blur-xl lg:hidden"
           >
             <motion.nav 
               initial={{ opacity: 0, y: 20 }}
@@ -127,16 +148,41 @@ export const Navbar = () => {
                 >
                   <Link
                     to={link.href}
-                    className={`font-display text-2xl transition-colors hover:text-primary ${
+                    className={`font-display text-2xl font-medium transition-colors ${
                       location.pathname === link.href 
                         ? 'text-primary' 
-                        : 'text-foreground'
+                        : 'text-foreground hover:text-primary'
                     }`}
                   >
                     {link.label}
                   </Link>
                 </motion.div>
               ))}
+              
+              {/* Mobile social links */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="flex gap-6 mt-8 pt-8 border-t border-border"
+              >
+                <a
+                  href="https://github.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <Github className="w-6 h-6" />
+                </a>
+                <a
+                  href="https://linkedin.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <Linkedin className="w-6 h-6" />
+                </a>
+              </motion.div>
             </motion.nav>
           </motion.div>
         )}
