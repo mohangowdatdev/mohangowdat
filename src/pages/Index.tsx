@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Layers, Brain, Users } from 'lucide-react';
+import { ArrowRight, Layers, Brain, Users, Database, Cloud, Terminal, Github, Linkedin, Mail } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { Section, SectionHeader } from '@/components/Section';
-import { SignalCard } from '@/components/SignalCard';
+import { Section, SectionHeader, GlassSection } from '@/components/Section';
+import { SignalCard, FeaturedCard } from '@/components/SignalCard';
 import { ButtonLink } from '@/components/CustomButton';
 import { HeroBackground } from '@/components/HeroBackground';
 
@@ -10,8 +10,8 @@ const HomePage = () => {
   return (
     <>
       <SEOHead
-        title="Home"
-        description="Data engineer with deep AI systems expertise, transitioning into leadership, management, and independent product development. Building systems that scale."
+        title="Lead Data Engineer & AI Systems Builder"
+        description="Lead Data Engineer at Inclined Plane, building orchestration platforms and production-grade data systems. Expanding into AI engineering and open-source tools."
         path="/"
       />
 
@@ -21,15 +21,16 @@ const HomePage = () => {
         
         <div className="section-container relative z-10">
           <div className="max-w-4xl">
-            {/* Overline */}
-            <motion.span
+            {/* Role tag */}
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-block text-xs font-medium tracking-widest uppercase text-primary mb-6"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel text-xs font-medium text-primary mb-6"
             >
-              Data Engineer & AI Systems Leader
-            </motion.span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              Lead Data Engineer @ Inclined Plane
+            </motion.div>
 
             {/* Main headline */}
             <motion.h1
@@ -38,15 +39,10 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-foreground mb-6 leading-[1.1]"
             >
-              Engineering systems that{' '}
-              <span className="relative">
-                scale
-                <svg className="absolute -bottom-2 left-0 w-full h-3 text-primary/30" viewBox="0 0 100 12" preserveAspectRatio="none">
-                  <path d="M0,8 Q25,0 50,8 T100,8" stroke="currentColor" strokeWidth="2" fill="none" />
-                </svg>
-              </span>
-              ,<br />
-              leading with clarity.
+              I build{' '}
+              <span className="text-gradient">data systems</span>
+              {' '}and{' '}
+              <span className="text-gradient-reverse">AI-enabled tools</span>
             </motion.h1>
 
             {/* Subtext */}
@@ -56,8 +52,9 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10"
             >
-              Experienced data engineer with deep AI systems expertise, intentionally evolving 
-              into leadership, management, and building independent products that solve real problems.
+              Leading a team of ~5 engineers building an orchestration platform. 
+              Azure-centric, learning GCP, shipping open-source tools. 
+              Open to collaboration and freelancing.
             </motion.p>
 
             {/* CTAs */}
@@ -68,11 +65,11 @@ const HomePage = () => {
               className="flex flex-col sm:flex-row gap-4"
             >
               <ButtonLink to="/systems" variant="hero" size="xl">
-                View My Work
+                Featured Systems
                 <ArrowRight className="ml-2 h-4 w-4" />
               </ButtonLink>
-              <ButtonLink to="/how-i-think" variant="heroOutline" size="xl">
-                How I Think
+              <ButtonLink to="/works" variant="heroOutline" size="xl">
+                Indie Works
               </ButtonLink>
             </motion.div>
           </div>
@@ -87,99 +84,112 @@ const HomePage = () => {
             <motion.div
               animate={{ y: [0, 8, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-6 h-10 rounded-full border-2 border-foreground/20 flex items-start justify-center p-2"
+              className="w-6 h-10 rounded-full border border-primary/30 flex items-start justify-center p-2"
             >
-              <div className="w-1 h-2 rounded-full bg-foreground/40" />
+              <div className="w-1 h-2 rounded-full bg-primary/60" />
             </motion.div>
           </motion.div>
         </div>
       </section>
 
-      {/* Signal Blocks Section */}
+      {/* Proof Strip */}
+      <Section>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { icon: Users, label: 'Team Lead', value: '~5 Engineers' },
+            { icon: Database, label: 'Platform', value: 'Orchestration' },
+            { icon: Cloud, label: 'Primary', value: 'Azure + IaC' },
+            { icon: Brain, label: 'Direction', value: 'AI Systems' },
+          ].map((item, index) => (
+            <motion.div
+              key={item.label}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 }}
+              className="glass-panel rounded-xl p-4 md:p-6 text-center"
+            >
+              <item.icon className="w-5 h-5 text-primary mx-auto mb-2" />
+              <div className="text-xs text-muted-foreground mb-1">{item.label}</div>
+              <div className="font-display text-foreground font-medium">{item.value}</div>
+            </motion.div>
+          ))}
+        </div>
+      </Section>
+
+      {/* Core Competencies */}
       <Section muted>
         <SectionHeader
-          label="Core Competencies"
-          title="What I Bring"
-          description="Deep technical expertise combined with the mindset and skills to lead teams and ship meaningful products."
+          label="What I Do"
+          title="Systems & Leadership"
+          description="Deep technical work combined with team leadership and product thinking."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <SignalCard
-            icon={<Layers className="w-8 h-8" />}
-            title="Systems Thinking"
-            description="Designing architectures that balance performance, reliability, and maintainability. Understanding how components interact at scale."
+            icon={<Layers className="w-7 h-7" />}
+            title="Orchestration & Pipelines"
+            description="Building metadata-driven data platforms with Azure Data Factory, Synapse, and Terraform. Dozens of metadata tables powering automated workflows."
             delay={0}
           />
           <SignalCard
-            icon={<Brain className="w-8 h-8" />}
-            title="AI & Data Engineering"
-            description="Production-grade ML pipelines, data infrastructure, and AI systems that operate reliably under real-world constraints."
+            icon={<Brain className="w-7 h-7" />}
+            title="AI Systems Integration"
+            description="Production ML pipelines, NLP tools, and multimodal AI systems. Focused on reliability, monitoring, and lifecycle management."
             delay={0.1}
           />
           <SignalCard
-            icon={<Users className="w-8 h-8" />}
-            title="Leadership & Ownership"
-            description="Driving clarity in ambiguity, mentoring teams, and taking full ownership of outcomes from conception to production."
+            icon={<Terminal className="w-7 h-7" />}
+            title="Open Source & Indie"
+            description="Building developer tools and open-source projects. Learning by shipping, contributing back to the community."
             delay={0.2}
           />
         </div>
       </Section>
 
-      {/* Brief About Section */}
+      {/* How I Think Preview */}
       <Section>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
             <SectionHeader
-              label="About"
-              title="Built to lead, ready to build"
+              label="Philosophy"
+              title="Systems-first thinking"
             />
             <div className="space-y-4 text-muted-foreground">
               <p>
-                I've spent years building and scaling data and AI systems—not just writing code, 
-                but owning outcomes. Understanding constraints, making architectural decisions that 
-                last, and shipping solutions that work in production.
+                I approach engineering as a systems problem. Tools change; principles persist. 
+                I prioritize end-to-end ownership, clear abstractions, and maintainability.
               </p>
               <p>
-                Now I'm channeling that experience into leadership roles and independent product 
-                development. I believe the best technical leaders have deep hands-on experience, 
-                and I'm ready to bring that depth to teams and products.
+                Simple, boring, and correct beats clever but fragile. 
+                I think about how systems age—not just if they work today.
               </p>
             </div>
             <div className="mt-8">
-              <ButtonLink to="/about" variant="outline" size="lg">
-                More About Me
+              <ButtonLink to="/how-i-think" variant="outline" size="lg">
+                How I Think
                 <ArrowRight className="ml-2 h-4 w-4" />
               </ButtonLink>
             </div>
           </div>
 
-          {/* Stats/Quick facts */}
-          <div className="grid grid-cols-2 gap-6">
+          <GlassSection className="space-y-4">
             {[
-              { value: '7+', label: 'Years of Experience' },
-              { value: '15+', label: 'Systems Shipped' },
-              { value: '5+', label: 'Teams Mentored' },
-              { value: '∞', label: 'Lessons Learned' },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="p-6 rounded-lg border border-border bg-card/30"
-              >
-                <div className="font-display text-3xl md:text-4xl text-foreground mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </motion.div>
+              'End-to-end ownership over tasks',
+              'Clear abstractions and boundaries',
+              'Reliability and observability first',
+              'Systems that age gracefully',
+            ].map((principle, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <span className="w-2 h-2 rounded-full bg-gradient-to-r from-primary to-secondary" />
+                <span className="text-foreground">{principle}</span>
+              </div>
             ))}
-          </div>
+          </GlassSection>
         </div>
       </Section>
 
-      {/* CTA Section */}
+      {/* Contact CTA */}
       <Section muted className="text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -188,16 +198,25 @@ const HomePage = () => {
           className="max-w-2xl mx-auto"
         >
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-6">
-            Let's build something meaningful
+            Let's build something
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
-            Open to leadership opportunities, technical collaborations, 
-            and conversations about AI systems at scale.
+            Open to collaboration, freelancing, and contribution opportunities.
           </p>
-          <ButtonLink to="/about" variant="hero" size="xl">
-            Get in Touch
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </ButtonLink>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <ButtonLink to="/about" variant="hero" size="xl">
+              Get in Touch
+              <Mail className="ml-2 h-4 w-4" />
+            </ButtonLink>
+          </div>
+          <div className="flex justify-center gap-4 mt-8">
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+              <Github className="w-6 h-6" />
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+              <Linkedin className="w-6 h-6" />
+            </a>
+          </div>
         </motion.div>
       </Section>
     </>

@@ -35,17 +35,32 @@ interface SectionHeaderProps {
   title: string;
   description?: string;
   centered?: boolean;
+  gradient?: boolean;
 }
 
-export const SectionHeader = ({ label, title, description, centered = false }: SectionHeaderProps) => {
+export const SectionHeader = ({ 
+  label, 
+  title, 
+  description, 
+  centered = false,
+  gradient = false 
+}: SectionHeaderProps) => {
   return (
     <div className={`mb-12 md:mb-16 ${centered ? 'text-center' : ''}`}>
       {label && (
-        <span className="inline-block text-xs font-medium tracking-widest uppercase text-primary mb-4">
+        <motion.span 
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-primary mb-4"
+        >
+          <span className="w-8 h-[1px] bg-gradient-to-r from-primary to-transparent" />
           {label}
-        </span>
+        </motion.span>
       )}
-      <h2 className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground mb-4">
+      <h2 className={`font-display text-3xl md:text-4xl lg:text-5xl mb-4 ${
+        gradient ? 'text-gradient' : 'text-foreground'
+      }`}>
         {title}
       </h2>
       {description && (
@@ -53,6 +68,20 @@ export const SectionHeader = ({ label, title, description, centered = false }: S
           {description}
         </p>
       )}
+    </div>
+  );
+};
+
+// Glass panel section variant
+interface GlassSectionProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export const GlassSection = ({ children, className = '' }: GlassSectionProps) => {
+  return (
+    <div className={`glass-panel rounded-2xl p-6 md:p-8 lg:p-10 ${className}`}>
+      {children}
     </div>
   );
 };
