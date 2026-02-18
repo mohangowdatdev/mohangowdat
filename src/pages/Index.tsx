@@ -10,8 +10,8 @@ const HomePage = () => {
   return (
     <>
       <SEOHead
-        title="Lead Data Engineer & AI Systems Builder"
-        description="Lead Data Engineer at Inclined Plane, building orchestration platforms and production-grade data systems. Expanding into AI engineering and open-source tools."
+        title="Senior Data Engineer & AI Systems Builder"
+        description="Senior Data Engineer at Inclined Plane, building orchestration platforms and production-grade data systems. Expanding into AI engineering and open-source tools."
         path="/"
       />
 
@@ -29,7 +29,7 @@ const HomePage = () => {
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel text-xs font-medium text-primary mb-6"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Lead Data Engineer @ Inclined Plane
+              Senior Data Engineer @ Inclined Plane
             </motion.div>
 
             {/* Main headline */}
@@ -210,10 +210,10 @@ const HomePage = () => {
             </ButtonLink>
           </div>
           <div className="flex justify-center gap-4 mt-8">
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+            <a href="https://github.com/mohangowdatdev" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
               <Github className="w-6 h-6" />
             </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+            <a href="https://linkedin.com/in/mohangowdat" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
               <Linkedin className="w-6 h-6" />
             </a>
           </div>

@@ -20,17 +20,17 @@ export const Footer = () => {
               to="/" 
               className="font-display text-lg font-medium tracking-tight text-foreground hover:text-primary transition-colors inline-block"
             >
-              <span className="text-primary">&lt;</span>
-              dev
-              <span className="text-primary">/&gt;</span>
+              <span className="text-primary font-bold">&lt;</span>
+              <span className="font-bold tracking-tighter">mg</span>
+              <span className="text-primary font-bold">/&gt;</span>
             </Link>
             <p className="text-muted-foreground max-w-md">
-              Lead Data Engineer building orchestration platforms and production-grade data systems. 
+              Senior Data Engineer building orchestration platforms and production-grade data systems. 
               Open to collaboration, freelancing, and contribution.
             </p>
             <div className="flex gap-4">
               <a
-                href="https://github.com"
+                href="https://github.com/mohangowdatdev"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg glass-panel-hover text-muted-foreground hover:text-primary"
@@ -39,7 +39,7 @@ export const Footer = () => {
                 <Github className="w-5 h-5" />
               </a>
               <a
-                href="https://linkedin.com"
+                href="https://linkedin.com/in/mohangowdat"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg glass-panel-hover text-muted-foreground hover:text-primary"
