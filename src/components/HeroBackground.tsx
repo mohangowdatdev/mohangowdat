@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const GRID_SIZE = 48;
 const PROXIMITY_RADIUS = 140;
 const BASE_OPACITY = 0.07;
-const MAX_OPACITY = 0.18;
+const MAX_OPACITY = 0.25;
 const LERP_FACTOR = 0.08;
 
 export const HeroBackground = () => {
