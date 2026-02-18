@@ -39,7 +39,7 @@ export const Footer = () => {
                 <Github className="w-5 h-5" />
               </a>
               <a
-                href="https://linkedin.com/in/mohangowdat"
+                href="https://www.linkedin.com/in/mohangowdat/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg glass-panel-hover text-muted-foreground hover:text-primary"
