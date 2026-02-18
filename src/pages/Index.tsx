@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, Layers, Brain, Users, Database, Cloud, Terminal, Github, Linkedin, Mail } from 'lucide-react';
-import { SEOHead } from '@/components/SEOHead';
-import { Section, SectionHeader, GlassSection } from '@/components/Section';
-import { SignalCard, FeaturedCard } from '@/components/SignalCard';
-import { ButtonLink } from '@/components/CustomButton';
-import { HeroBackground } from '@/components/HeroBackground';
+import { motion } from "framer-motion";
+import { ArrowRight, Layers, Brain, Users, Database, Cloud, Terminal, Github, Linkedin, Mail } from "lucide-react";
+import { SEOHead } from "@/components/SEOHead";
+import { Section, SectionHeader, GlassSection } from "@/components/Section";
+import { SignalCard, FeaturedCard } from "@/components/SignalCard";
+import { ButtonLink } from "@/components/CustomButton";
+import { HeroBackground } from "@/components/HeroBackground";
 
 const HomePage = () => {
   return (
@@ -18,7 +18,7 @@ const HomePage = () => {
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center pt-20">
         <HeroBackground />
-        
+
         <div className="section-container relative z-10">
           <div className="max-w-4xl">
             {/* Role tag */}
@@ -39,9 +39,7 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-foreground mb-6 leading-[1.1]"
             >
-              I build{' '}
-              <span className="text-gradient">data systems</span>
-              {' '}and{' '}
+              I build <span className="text-gradient">data systems</span> and{" "}
               <span className="text-gradient-reverse">AI-enabled tools</span>
             </motion.h1>
 
@@ -52,9 +50,8 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10"
             >
-              Leading a team of ~5 engineers building an orchestration platform. 
-              Azure-centric, learning GCP, shipping open-source tools. 
-              Open to collaboration and freelancing.
+              Leading a team of ~5 engineers building an orchestration platform. Azure-centric, learning GCP, shipping
+              open-source tools. Open to collaboration and freelancing.
             </motion.p>
 
             {/* CTAs */}
@@ -83,7 +80,7 @@ const HomePage = () => {
           >
             <motion.div
               animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
               className="w-6 h-10 rounded-full border border-primary/30 flex items-start justify-center p-2"
             >
               <div className="w-1 h-2 rounded-full bg-primary/60" />
@@ -96,10 +93,10 @@ const HomePage = () => {
       <Section>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: Users, label: 'Team Lead', value: 'Data Engineers & System Designers' },
-            { icon: Database, label: 'Platform', value: 'Orchestration' },
-            { icon: Cloud, label: 'Primary', value: 'Azure + IaC' },
-            { icon: Brain, label: 'Direction', value: 'AI Systems' },
+            { icon: Users, label: "Team Lead", value: "Data Engineers" },
+            { icon: Database, label: "Platform", value: "Orchestration" },
+            { icon: Cloud, label: "Primary", value: "Azure + IaC" },
+            { icon: Brain, label: "Direction", value: "AI Systems" },
           ].map((item, index) => (
             <motion.div
               key={item.label}
@@ -151,18 +148,15 @@ const HomePage = () => {
       <Section>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <SectionHeader
-              label="Philosophy"
-              title="Systems-first thinking"
-            />
+            <SectionHeader label="Philosophy" title="Systems-first thinking" />
             <div className="space-y-4 text-muted-foreground">
               <p>
-                I approach engineering as a systems problem. Tools change; principles persist. 
-                I prioritize end-to-end ownership, clear abstractions, and maintainability.
+                I approach engineering as a systems problem. Tools change; principles persist. I prioritize end-to-end
+                ownership, clear abstractions, and maintainability.
               </p>
               <p>
-                Simple, boring, and correct beats clever but fragile. 
-                I think about how systems age—not just if they work today.
+                Simple, boring, and correct beats clever but fragile. I think about how systems age—not just if they
+                work today.
               </p>
             </div>
             <div className="mt-8">
@@ -175,10 +169,10 @@ const HomePage = () => {
 
           <GlassSection className="space-y-4">
             {[
-              'End-to-end ownership over tasks',
-              'Clear abstractions and boundaries',
-              'Reliability and observability first',
-              'Systems that age gracefully',
+              "End-to-end ownership over tasks",
+              "Clear abstractions and boundaries",
+              "Reliability and observability first",
+              "Systems that age gracefully",
             ].map((principle, i) => (
               <div key={i} className="flex items-center gap-3">
                 <span className="w-2 h-2 rounded-full bg-gradient-to-r from-primary to-secondary" />
@@ -197,9 +191,7 @@ const HomePage = () => {
           viewport={{ once: true }}
           className="max-w-2xl mx-auto"
         >
-          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-6">
-            Let's build something
-          </h2>
+          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-6">Let's build something</h2>
           <p className="text-lg text-muted-foreground mb-8">
             Open to collaboration, freelancing, and contribution opportunities.
           </p>
@@ -210,10 +202,20 @@ const HomePage = () => {
             </ButtonLink>
           </div>
           <div className="flex justify-center gap-4 mt-8">
-            <a href="https://github.com/mohangowdatdev" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+            <a
+              href="https://github.com/mohangowdatdev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
               <Github className="w-6 h-6" />
             </a>
-            <a href="https://www.linkedin.com/in/mohangowdat/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+            <a
+              href="https://www.linkedin.com/in/mohangowdat/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-primary transition-colors"
+            >
               <Linkedin className="w-6 h-6" />
             </a>
           </div>
