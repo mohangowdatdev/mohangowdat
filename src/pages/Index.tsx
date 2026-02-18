@@ -96,7 +96,7 @@ const HomePage = () => {
       <Section>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: Users, label: 'Team Lead', value: '~5 Engineers' },
+            { icon: Users, label: 'Team Lead', value: 'Data Engineers & System Designers' },
             { icon: Database, label: 'Platform', value: 'Orchestration' },
             { icon: Cloud, label: 'Primary', value: 'Azure + IaC' },
             { icon: Brain, label: 'Direction', value: 'AI Systems' },
