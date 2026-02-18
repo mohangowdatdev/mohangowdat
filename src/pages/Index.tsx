@@ -5,8 +5,12 @@ import { Section, SectionHeader, GlassSection } from "@/components/Section";
 import { SignalCard, FeaturedCard } from "@/components/SignalCard";
 import { ButtonLink } from "@/components/CustomButton";
 import { HeroBackground } from "@/components/HeroBackground";
+import { MicroTilt } from "@/components/MicroTilt";
+import { useMouseParallax } from "@/hooks/use-mouse-parallax";
 
 const HomePage = () => {
+  const { containerRef, isActive } = useMouseParallax({ damping: 0.06 });
+
   return (
     <>
       <SEOHead
@@ -16,8 +20,8 @@ const HomePage = () => {
       />
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center pt-20">
-        <HeroBackground />
+      <section ref={containerRef as React.RefObject<HTMLElement>} className="relative min-h-screen flex items-center pt-20">
+        <HeroBackground isInteractive={isActive} />
 
         <div className="section-container relative z-10">
           <div className="max-w-4xl">
@@ -61,13 +65,17 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="flex flex-col sm:flex-row gap-4"
             >
-              <ButtonLink to="/systems" variant="hero" size="xl">
-                Featured Systems
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </ButtonLink>
-              <ButtonLink to="/works" variant="heroOutline" size="xl">
-                Indie Works
-              </ButtonLink>
+              <MicroTilt tiltDeg={4} liftPx={3}>
+                <ButtonLink to="/systems" variant="hero" size="xl">
+                  Featured Systems
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </ButtonLink>
+              </MicroTilt>
+              <MicroTilt tiltDeg={4} liftPx={3}>
+                <ButtonLink to="/works" variant="heroOutline" size="xl">
+                  Indie Works
+                </ButtonLink>
+              </MicroTilt>
             </motion.div>
           </div>
 
@@ -98,18 +106,19 @@ const HomePage = () => {
             { icon: Cloud, label: "Primary", value: "Azure + IaC" },
             { icon: Brain, label: "Direction", value: "AI Systems" },
           ].map((item, index) => (
-            <motion.div
-              key={item.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="glass-panel rounded-xl p-4 md:p-6 text-center"
-            >
-              <item.icon className="w-5 h-5 text-primary mx-auto mb-2" />
-              <div className="text-xs text-muted-foreground mb-1">{item.label}</div>
-              <div className="font-display text-foreground font-medium">{item.value}</div>
-            </motion.div>
+            <MicroTilt key={item.label} tiltDeg={2} liftPx={3}>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="glass-panel rounded-xl p-4 md:p-6 text-center"
+              >
+                <item.icon className="w-5 h-5 text-primary mx-auto mb-2" />
+                <div className="text-xs text-muted-foreground mb-1">{item.label}</div>
+                <div className="font-display text-foreground font-medium">{item.value}</div>
+              </motion.div>
+            </MicroTilt>
           ))}
         </div>
       </Section>
