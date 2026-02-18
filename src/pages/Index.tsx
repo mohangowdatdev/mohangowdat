@@ -5,6 +5,7 @@ import { Section, SectionHeader, GlassSection } from "@/components/Section";
 import { SignalCard, FeaturedCard } from "@/components/SignalCard";
 import { ButtonLink } from "@/components/CustomButton";
 import { HeroBackground } from "@/components/HeroBackground";
+import { RotatingHeadline } from "@/components/RotatingHeadline";
 
 const HomePage = () => {
   return (
@@ -21,15 +22,16 @@ const HomePage = () => {
 
         <div className="section-container relative z-10">
           <div className="max-w-4xl">
-            {/* Role tag */}
+            {/* Micro label */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel text-xs font-medium text-primary mb-6"
+              className="mb-6"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Senior Data Engineer @ Inclined Plane
+              <span className="font-display text-sm font-medium text-foreground tracking-wide">Mohan Gowda T</span>
+              <span className="mx-2 text-muted-foreground/40">·</span>
+              <span className="text-xs text-muted-foreground tracking-wide">Senior Data Engineer · AI-Native Data Platforms</span>
             </motion.div>
 
             {/* Main headline */}
@@ -39,8 +41,8 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-foreground mb-6 leading-[1.1]"
             >
-              I build <span className="text-gradient">data systems</span> and{" "}
-              <span className="text-gradient-reverse">AI-enabled tools</span>
+              I build{" "}
+              <RotatingHeadline />
             </motion.h1>
 
             {/* Subtext */}
@@ -50,8 +52,7 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10"
             >
-              Leading a team of ~5 engineers building an orchestration platform. Azure-centric, learning GCP, shipping
-              open-source tools. Open to collaboration and freelancing.
+              Senior Data Engineer leading teams of data engineers and system designers, building orchestration platforms and production-grade data systems.
             </motion.p>
 
             {/* CTAs */}
