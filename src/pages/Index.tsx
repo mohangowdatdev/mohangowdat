@@ -72,7 +72,7 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.15 }}
               className="font-display font-medium mb-8"
               style={{
-                fontSize: "clamp(2rem, 4.5vw, 3.5rem)",
+                fontSize: "clamp(1.75rem, 3.8vw, 2.85rem)",
                 lineHeight: 1.15,
                 letterSpacing: "-0.02em",
               }}
