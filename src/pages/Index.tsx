@@ -44,7 +44,7 @@ const HomePage = () => {
         <HeroBackground />
 
         <div className="section-container relative z-10">
-          <div className="max-w-[65%] max-lg:max-w-full">
+          <div className="max-w-full lg:max-w-[65%]">
             {/* Intro line */}
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -110,13 +110,13 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.35 }}
-              className="flex flex-row gap-4 items-center"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center"
             >
-              <ButtonLink to="/systems" variant="hero" size="xl">
+              <ButtonLink to="/systems" variant="hero" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
                 Featured Systems
                 <ArrowRight className="ml-2 h-4 w-4" />
               </ButtonLink>
-              <ButtonLink to="/works" variant="heroOutline" size="xl">
+              <ButtonLink to="/works" variant="heroOutline" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
                 Indie Works
               </ButtonLink>
             </motion.div>
