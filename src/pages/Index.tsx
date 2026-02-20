@@ -77,7 +77,9 @@ const HomePage = () => {
                 letterSpacing: "-0.02em",
               }}
             >
-              <span className="text-foreground">I build </span>
+              <span className="text-foreground">I build</span>
+              <br className="sm:hidden" />
+              <span className="hidden sm:inline"> </span>
               <span className="inline-block h-[1.2em] overflow-hidden align-bottom relative" style={{ minWidth: "10ch" }}>
                 <AnimatePresence mode="wait">
                   <motion.span
