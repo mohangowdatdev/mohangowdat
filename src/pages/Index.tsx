@@ -1,12 +1,36 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Layers, Brain, Users, Database, Cloud, Terminal, Github, Linkedin, Mail } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Section, SectionHeader, GlassSection } from "@/components/Section";
 import { SignalCard, FeaturedCard } from "@/components/SignalCard";
 import { ButtonLink } from "@/components/CustomButton";
 import { HeroBackground } from "@/components/HeroBackground";
+import { useState, useEffect } from "react";
+
+const ROTATING_PHRASES = [
+  "data ecosystems",
+  "orchestration platforms",
+  "AI-native pipelines",
+  "observability-first systems",
+  "production ML workflows",
+  "scalable data platforms",
+  "intelligent tooling",
+  "high-leverage systems",
+  "teams that ship",
+];
+
+const ROTATION_INTERVAL = 2800;
 
 const HomePage = () => {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPhraseIndex((prev) => (prev + 1) % ROTATING_PHRASES.length);
+    }, ROTATION_INTERVAL);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <>
       <SEOHead
@@ -20,35 +44,62 @@ const HomePage = () => {
         <HeroBackground />
 
         <div className="section-container relative z-10">
-          <div className="max-w-4xl">
-            {/* Role tag */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
+          <div className="max-w-[65%] max-lg:max-w-full">
+            {/* Intro line */}
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel text-xs font-medium text-primary mb-6"
+              className="font-body text-lg md:text-xl font-medium text-foreground/90 mb-2"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Senior Data Engineer @ Inclined Plane
-            </motion.div>
+              Hi, I'm Mohan Gowda T.
+            </motion.p>
 
-            {/* Main headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+            {/* Role line */}
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-foreground mb-6 leading-[1.1]"
+              transition={{ duration: 0.5, delay: 0.08 }}
+              className="font-body text-sm md:text-base text-muted-foreground tracking-wide mb-8"
             >
-              I build <span className="text-gradient">data systems</span> and{" "}
-              <span className="text-gradient-reverse">AI-enabled tools</span>
+              Senior Data Engineer · AI-Native Data Platforms
+            </motion.p>
+
+            {/* Main headline with rotating phrase */}
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="font-display font-medium mb-8"
+              style={{
+                fontSize: "clamp(2rem, 4.5vw, 3.5rem)",
+                lineHeight: 1.15,
+                letterSpacing: "-0.02em",
+              }}
+            >
+              <span className="text-foreground">I build </span>
+              <span className="inline-block h-[1.2em] overflow-hidden align-bottom relative" style={{ minWidth: "10ch" }}>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={phraseIndex}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.35, ease: "easeInOut" }}
+                    className="inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
+                  >
+                    {ROTATING_PHRASES[phraseIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
             </motion.h1>
 
             {/* Subtext */}
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10"
+              transition={{ duration: 0.6, delay: 0.25 }}
+              className="font-body text-base md:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed"
             >
               Leading a team of ~5 engineers building an orchestration platform. Azure-centric, learning GCP, shipping
               open-source tools. Open to collaboration and freelancing.
@@ -56,10 +107,10 @@ const HomePage = () => {
 
             {/* CTAs */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-col sm:flex-row gap-4"
+              transition={{ duration: 0.6, delay: 0.35 }}
+              className="flex flex-row gap-4 items-center"
             >
               <ButtonLink to="/systems" variant="hero" size="xl">
                 Featured Systems
