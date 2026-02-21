@@ -8,16 +8,16 @@ import { HeroBackground } from "@/components/HeroBackground";
 import { useState, useEffect } from "react";
 
 const ROTATING_PHRASES = [
-  "data ecosystems",
-  "orchestration platforms",
-  "AI-native pipelines",
-  "observability-first systems",
-  "production ML workflows",
-  "scalable data platforms",
-  "intelligent tooling",
-  "high-leverage systems",
-  "teams that ship",
-];
+"data ecosystems",
+"orchestration platforms",
+"AI-native pipelines",
+"observability-first systems",
+"production ML workflows",
+"scalable data platforms",
+"intelligent tooling",
+"high-leverage systems",
+"teams that ship"];
+
 
 const ROTATION_INTERVAL = 2800;
 
@@ -36,8 +36,8 @@ const HomePage = () => {
       <SEOHead
         title="Senior Data Engineer & AI Systems Builder"
         description="Senior Data Engineer at Inclined Plane, building orchestration platforms and production-grade data systems. Expanding into AI engineering and open-source tools."
-        path="/"
-      />
+        path="/" />
+
 
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center pt-20">
@@ -50,8 +50,8 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="font-body text-lg md:text-xl font-medium text-foreground/90 mb-2"
-            >
+              className="font-body text-lg md:text-xl font-medium text-foreground/90 mb-2">
+
               Hi, I'm Mohan Gowda T.
             </motion.p>
 
@@ -60,8 +60,8 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.08 }}
-              className="font-body text-sm md:text-base text-muted-foreground tracking-wide mb-8"
-            >
+              className="font-body text-sm md:text-base text-muted-foreground tracking-wide mb-8">
+
               Senior Data Engineer · AI-Native Data Platforms
             </motion.p>
 
@@ -74,9 +74,9 @@ const HomePage = () => {
               style={{
                 fontSize: "clamp(1.75rem, 3.8vw, 2.85rem)",
                 lineHeight: 1.15,
-                letterSpacing: "-0.02em",
-              }}
-            >
+                letterSpacing: "-0.02em"
+              }}>
+
               <span className="text-foreground">I build</span>
               <br className="sm:hidden" />
               <span className="hidden sm:inline"> </span>
@@ -88,8 +88,8 @@ const HomePage = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.35, ease: "easeInOut" }}
-                    className="inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
-                  >
+                    className="inline-block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+
                     {ROTATING_PHRASES[phraseIndex]}
                   </motion.span>
                 </AnimatePresence>
@@ -101,10 +101,10 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.25 }}
-              className="font-body text-base md:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed"
-            >
-              Leading a team of ~5 engineers building an orchestration platform. Azure-centric, learning GCP, shipping
-              open-source tools. Open to collaboration and freelancing.
+              className="font-body text-base md:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed">Architecting cloud-native data and AI systems with a multi-cloud, cloud-agnostic mindset, delivering scalable platforms that advance organizations to enterprise-grade maturity. I partner with teams to shape resilient architectures and contribute open-source systems grounded in craft.
+
+
+
             </motion.p>
 
             {/* CTAs */}
@@ -112,8 +112,8 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.35 }}
-              className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center"
-            >
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center">
+
               <ButtonLink to="/systems" variant="hero" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
                 Featured Systems
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -129,13 +129,13 @@ const HomePage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1, duration: 0.6 }}
-            className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden md:block"
-          >
+            className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden md:block">
+
             <motion.div
               animate={{ y: [0, 8, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              className="w-6 h-10 rounded-full border border-primary/30 flex items-start justify-center p-2"
-            >
+              className="w-6 h-10 rounded-full border border-primary/30 flex items-start justify-center p-2">
+
               <div className="w-1 h-2 rounded-full bg-primary/60" />
             </motion.div>
           </motion.div>
@@ -146,24 +146,24 @@ const HomePage = () => {
       <Section>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: Users, label: "Team Lead", value: "Data Engineers" },
-            { icon: Database, label: "Platform", value: "Orchestration" },
-            { icon: Cloud, label: "Primary", value: "Azure + IaC" },
-            { icon: Brain, label: "Direction", value: "AI Systems" },
-          ].map((item, index) => (
-            <motion.div
-              key={item.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="glass-panel rounded-xl p-4 md:p-6 text-center"
-            >
+          { icon: Users, label: "Team Lead", value: "Data Engineers" },
+          { icon: Database, label: "Platform", value: "Orchestration" },
+          { icon: Cloud, label: "Primary", value: "Azure + IaC" },
+          { icon: Brain, label: "Direction", value: "AI Systems" }].
+          map((item, index) =>
+          <motion.div
+            key={item.label}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.1 }}
+            className="glass-panel rounded-xl p-4 md:p-6 text-center">
+
               <item.icon className="w-5 h-5 text-primary mx-auto mb-2" />
               <div className="text-xs text-muted-foreground mb-1">{item.label}</div>
               <div className="font-display text-foreground font-medium">{item.value}</div>
             </motion.div>
-          ))}
+          )}
         </div>
       </Section>
 
@@ -172,28 +172,28 @@ const HomePage = () => {
         <SectionHeader
           label="What I Do"
           title="Systems & Leadership"
-          description="Deep technical work combined with team leadership and product thinking."
-        />
+          description="Deep technical work combined with team leadership and product thinking." />
+
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <SignalCard
             icon={<Layers className="w-7 h-7" />}
             title="Orchestration & Pipelines"
             description="Building metadata-driven data platforms with Azure Data Factory, Synapse, and Terraform. Dozens of metadata tables powering automated workflows."
-            delay={0}
-          />
+            delay={0} />
+
           <SignalCard
             icon={<Brain className="w-7 h-7" />}
             title="AI Systems Integration"
             description="Production ML pipelines, NLP tools, and multimodal AI systems. Focused on reliability, monitoring, and lifecycle management."
-            delay={0.1}
-          />
+            delay={0.1} />
+
           <SignalCard
             icon={<Terminal className="w-7 h-7" />}
             title="Open Source & Indie"
             description="Building developer tools and open-source projects. Learning by shipping, contributing back to the community."
-            delay={0.2}
-          />
+            delay={0.2} />
+
         </div>
       </Section>
 
@@ -222,16 +222,16 @@ const HomePage = () => {
 
           <GlassSection className="space-y-4">
             {[
-              "End-to-end ownership over tasks",
-              "Clear abstractions and boundaries",
-              "Reliability and observability first",
-              "Systems that age gracefully",
-            ].map((principle, i) => (
-              <div key={i} className="flex items-center gap-3">
+            "End-to-end ownership over tasks",
+            "Clear abstractions and boundaries",
+            "Reliability and observability first",
+            "Systems that age gracefully"].
+            map((principle, i) =>
+            <div key={i} className="flex items-center gap-3">
                 <span className="w-2 h-2 rounded-full bg-gradient-to-r from-primary to-secondary" />
                 <span className="text-foreground">{principle}</span>
               </div>
-            ))}
+            )}
           </GlassSection>
         </div>
       </Section>
@@ -242,8 +242,8 @@ const HomePage = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="max-w-2xl mx-auto"
-        >
+          className="max-w-2xl mx-auto">
+
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-6">Let's build something</h2>
           <p className="text-lg text-muted-foreground mb-8">
             Open to collaboration, freelancing, and contribution opportunities.
@@ -259,23 +259,23 @@ const HomePage = () => {
               href="https://github.com/mohangowdatdev"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
+              className="text-muted-foreground hover:text-primary transition-colors">
+
               <Github className="w-6 h-6" />
             </a>
             <a
               href="https://www.linkedin.com/in/mohangowdat/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
+              className="text-muted-foreground hover:text-primary transition-colors">
+
               <Linkedin className="w-6 h-6" />
             </a>
           </div>
         </motion.div>
       </Section>
-    </>
-  );
+    </>);
+
 };
 
 export default HomePage;
