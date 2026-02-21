@@ -52,8 +52,8 @@ const getCenter = (id: string) => {
   return { cx: n.x + NODE_W / 2, cy: n.y + NODE_H / 2 };
 };
 
-const SEGMENT_DURATION = 1200; // ms per segment
-const NODE_PAUSE = 600; // ms pause at each node
+const SEGMENT_DURATION = 2000; // ms per segment (slower)
+const NODE_PAUSE = 900; // ms pause at each node
 
 export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) => {
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
@@ -187,169 +187,153 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
   };
 
   return (
-    <div className="relative w-full h-full flex items-center justify-center">
-      <svg
-        viewBox="0 0 600 300"
-        className="w-full h-auto max-w-[600px]"
-        aria-hidden="true"
-        style={{ overflow: "visible" }}
-      >
-        <defs>
-          <linearGradient id="node-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.07" />
-            <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id="node-fill-active" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.04" />
-          </linearGradient>
-          <filter id="node-shadow" x="-10%" y="-10%" width="120%" height="130%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="hsl(var(--primary))" floodOpacity="0.06" />
-          </filter>
-          <filter id="node-shadow-active" x="-10%" y="-10%" width="120%" height="130%">
-            <feDropShadow dx="0" dy="3" stdDeviation="6" floodColor="hsl(var(--primary))" floodOpacity="0.15" />
-          </filter>
-          <radialGradient id="dot-glow">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.9" />
-            <stop offset="60%" stopColor="hsl(var(--primary))" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
-          </radialGradient>
-        </defs>
+    <div className="relative w-full h-full flex flex-col items-center justify-center gap-3">
+      <div className="relative border border-dashed border-muted-foreground/20 rounded-2xl p-4">
+        <svg
+          viewBox="0 0 600 300"
+          className="w-full h-auto max-w-[600px]"
+          aria-hidden="true"
+          style={{ overflow: "visible" }}
+        >
+          <defs>
+            <linearGradient id="node-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.07" />
+              <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="node-fill-active" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.03" />
+            </linearGradient>
+            <filter id="node-shadow" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="hsl(var(--primary))" floodOpacity="0.04" />
+            </filter>
+            <filter id="node-shadow-active" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="3" stdDeviation="5" floodColor="hsl(var(--primary))" floodOpacity="0.1" />
+            </filter>
+            <radialGradient id="dot-glow">
+              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.7" />
+              <stop offset="50%" stopColor="hsl(var(--primary))" stopOpacity="0.15" />
+              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+            </radialGradient>
+          </defs>
 
-        {/* Connections */}
-        {CONNECTIONS.map(({ from, to }) => {
-          const a = getCenter(from);
-          const b = getCenter(to);
-          const lit = isConnLit(from, to);
-          return (
-            <line
-              key={`${from}-${to}`}
-              x1={a.cx} y1={a.cy} x2={b.cx} y2={b.cy}
-              stroke={lit ? "hsl(var(--primary))" : "hsl(218 20% 42%)"}
-              strokeOpacity={lit ? 0.5 : 0.15}
-              strokeWidth={1}
-              className="transition-all duration-500 ease-out"
-            />
-          );
-        })}
-
-        {/* Traveling dot */}
-        {!reducedMotion && dotPos && !hoveredNode && (
-          <g>
-            <circle cx={dotPos.x} cy={dotPos.y} r={8} fill="url(#dot-glow)" />
-            <circle cx={dotPos.x} cy={dotPos.y} r={3} fill="hsl(var(--primary))" opacity={0.9} />
-          </g>
-        )}
-
-        {/* Nodes */}
-        {NODES.map((node) => {
-          const lit = isNodeLit(node.id);
-          const hovered = hoveredNode === node.id;
-
-          return (
-            <g
-              key={node.id}
-              onMouseEnter={() => setHoveredNode(node.id)}
-              onMouseLeave={() => setHoveredNode(null)}
-              style={{ cursor: "default" }}
-            >
-              <motion.rect
-                x={node.x} y={node.y}
-                width={NODE_W} height={NODE_H}
-                rx={10}
-                fill={lit ? "url(#node-fill-active)" : "url(#node-fill)"}
-                stroke={lit ? "hsl(var(--primary))" : "hsl(218 20% 36%)"}
-                strokeOpacity={lit ? 0.55 : 0.2}
-                strokeWidth={1}
-                filter={lit ? "url(#node-shadow-active)" : "url(#node-shadow)"}
-                animate={hovered ? { scale: 1.04 } : { scale: 1 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                style={{
-                  transformOrigin: `${node.x + NODE_W / 2}px ${node.y + NODE_H / 2}px`,
-                  transformBox: "fill-box",
-                }}
-              />
-
-              {lit && (
-                <rect
-                  x={node.x + 3} y={node.y + 3}
-                  width={NODE_W - 6} height={NODE_H - 6}
-                  rx={7} fill="none"
-                  stroke="hsl(var(--primary))" strokeOpacity={0.08} strokeWidth={0.5}
-                />
-              )}
-
-              <text
-                x={node.x + NODE_W / 2}
-                y={node.y + NODE_H / 2 + 1}
-                textAnchor="middle" dominantBaseline="central"
-                className="font-body select-none pointer-events-none"
-                fill={lit ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
-                fontSize={12.5} fontWeight={500}
-                style={{ transition: "fill 0.4s ease" }}
-              >
-                {node.label}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Tooltip on hover */}
-        <AnimatePresence>
-          {hoveredNode && (() => {
-            const node = NODES.find((n) => n.id === hoveredNode)!;
-            const tx = node.x + NODE_W / 2;
-            const ty = node.y - 8;
+          {/* Connections */}
+          {CONNECTIONS.map(({ from, to }) => {
+            const a = getCenter(from);
+            const b = getCenter(to);
+            const lit = isConnLit(from, to);
             return (
-              <motion.g
-                key={hoveredNode}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 4 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-              >
-                <rect
-                  x={tx - 105} y={ty - 44}
-                  width={210} height={38} rx={8}
-                  fill="hsl(var(--popover))"
-                  stroke="hsl(218 20% 30%)" strokeOpacity={0.25} strokeWidth={0.5}
-                  filter="url(#node-shadow)"
-                />
-                <text
-                  x={tx} y={ty - 31}
-                  textAnchor="middle" dominantBaseline="central"
-                  fill="hsl(var(--foreground))"
-                  fontSize={10.5} fontWeight={600}
-                  className="font-body select-none pointer-events-none"
-                >
-                  {node.tooltip}
-                </text>
-                <text
-                  x={tx} y={ty - 17}
-                  textAnchor="middle" dominantBaseline="central"
-                  fill="hsl(var(--muted-foreground))"
-                  fontSize={9.5}
-                  className="font-body select-none pointer-events-none"
-                >
-                  {node.impact}
-                </text>
-              </motion.g>
+              <line
+                key={`${from}-${to}`}
+                x1={a.cx} y1={a.cy} x2={b.cx} y2={b.cy}
+                stroke={lit ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
+                strokeOpacity={lit ? 0.4 : 0.12}
+                strokeWidth={1}
+                style={{ transition: "stroke-opacity 0.8s ease, stroke 0.8s ease" }}
+              />
             );
-          })()}
-        </AnimatePresence>
+          })}
 
-        {/* Full glow for "teams that ship" */}
-        {isFullGlow && !reducedMotion && (
-          <motion.rect
-            x={30} y={20} width={540} height={260} rx={16}
-            fill="none" stroke="hsl(var(--primary))"
-            strokeOpacity={0.08} strokeWidth={1}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0.3, 0.6, 0.3] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          />
-        )}
-      </svg>
+          {/* Traveling dot */}
+          {!reducedMotion && dotPos && !hoveredNode && (
+            <g style={{ transition: "opacity 0.4s ease" }}>
+              <circle cx={dotPos.x} cy={dotPos.y} r={10} fill="url(#dot-glow)" />
+              <circle cx={dotPos.x} cy={dotPos.y} r={2.5} fill="hsl(var(--primary))" opacity={0.8} />
+            </g>
+          )}
+
+          {/* Nodes */}
+          {NODES.map((node) => {
+            const lit = isNodeLit(node.id);
+            const hovered = hoveredNode === node.id;
+
+            return (
+              <g
+                key={node.id}
+                onMouseEnter={() => setHoveredNode(node.id)}
+                onMouseLeave={() => setHoveredNode(null)}
+                style={{ cursor: "default" }}
+              >
+                <motion.rect
+                  x={node.x} y={node.y}
+                  width={NODE_W} height={NODE_H}
+                  rx={10}
+                  fill={lit ? "url(#node-fill-active)" : "url(#node-fill)"}
+                  stroke={lit ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
+                  strokeOpacity={lit ? 0.45 : 0.15}
+                  strokeWidth={1}
+                  filter={lit ? "url(#node-shadow-active)" : "url(#node-shadow)"}
+                  animate={hovered ? { scale: 1.04 } : { scale: 1 }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
+                  style={{
+                    transformOrigin: `${node.x + NODE_W / 2}px ${node.y + NODE_H / 2}px`,
+                    transformBox: "fill-box",
+                  }}
+                />
+
+                <text
+                  x={node.x + NODE_W / 2}
+                  y={node.y + NODE_H / 2 + 1}
+                  textAnchor="middle" dominantBaseline="central"
+                  className="font-body select-none pointer-events-none"
+                  fill={lit ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
+                  fontSize={12.5} fontWeight={500}
+                  style={{ transition: "fill 0.6s ease" }}
+                >
+                  {node.label}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Tooltip on hover */}
+          <AnimatePresence>
+            {hoveredNode && (() => {
+              const node = NODES.find((n) => n.id === hoveredNode)!;
+              const tx = node.x + NODE_W / 2;
+              const ty = node.y - 8;
+              return (
+                <motion.g
+                  key={hoveredNode}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                >
+                  <rect
+                    x={tx - 105} y={ty - 44}
+                    width={210} height={38} rx={8}
+                    fill="hsl(var(--popover))"
+                    stroke="hsl(var(--muted-foreground))" strokeOpacity={0.15} strokeWidth={0.5}
+                    filter="url(#node-shadow)"
+                  />
+                  <text
+                    x={tx} y={ty - 31}
+                    textAnchor="middle" dominantBaseline="central"
+                    fill="hsl(var(--foreground))"
+                    fontSize={10.5} fontWeight={600}
+                    className="font-body select-none pointer-events-none"
+                  >
+                    {node.tooltip}
+                  </text>
+                  <text
+                    x={tx} y={ty - 17}
+                    textAnchor="middle" dominantBaseline="central"
+                    fill="hsl(var(--muted-foreground))"
+                    fontSize={9.5}
+                    className="font-body select-none pointer-events-none"
+                  >
+                    {node.impact}
+                  </text>
+                </motion.g>
+              );
+            })()}
+          </AnimatePresence>
+        </svg>
+      </div>
+      <p className="text-[11px] text-muted-foreground/50 tracking-wide font-body text-center">
+        End-to-end data & AI pipeline architecture
+      </p>
     </div>
   );
 };
