@@ -151,7 +151,7 @@ export const HeroBackground = () => {
           }
 
           ctx.strokeStyle = `hsla(${hue}, ${sat}%, ${light}%, ${opacity})`;
-          ctx.lineWidth = distSq < rSq ? 0.5 + 1 * (1 - Math.sqrt(distSq) / PROXIMITY_RADIUS) : 0.5;
+          ctx.lineWidth = 0.5;
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(x, segEnd);
@@ -193,7 +193,7 @@ export const HeroBackground = () => {
           }
 
           ctx.strokeStyle = `hsla(${hue}, ${sat}%, ${light}%, ${opacity})`;
-          ctx.lineWidth = distSq < rSq ? 0.5 + 1 * (1 - Math.sqrt(distSq) / PROXIMITY_RADIUS) : 0.5;
+          ctx.lineWidth = 0.5;
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(segEnd, y);
