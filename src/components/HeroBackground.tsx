@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 const GRID_SIZE = 48;
-const PROXIMITY_RADIUS = 140;
-const BASE_OPACITY = 0.05;
-const MAX_OPACITY = 0.25;
+const PROXIMITY_RADIUS = 160;
+const BASE_OPACITY = 0.06;
+const MAX_OPACITY = 0.4;
 const LERP_FACTOR = 0.08;
 
 export const HeroBackground = () => {
@@ -151,7 +151,7 @@ export const HeroBackground = () => {
           }
 
           ctx.strokeStyle = `hsla(${hue}, ${sat}%, ${light}%, ${opacity})`;
-          ctx.lineWidth = 0.5;
+          ctx.lineWidth = distSq < rSq ? 0.5 + 1 * (1 - Math.sqrt(distSq) / PROXIMITY_RADIUS) : 0.5;
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(x, segEnd);
@@ -193,7 +193,7 @@ export const HeroBackground = () => {
           }
 
           ctx.strokeStyle = `hsla(${hue}, ${sat}%, ${light}%, ${opacity})`;
-          ctx.lineWidth = 0.5;
+          ctx.lineWidth = distSq < rSq ? 0.5 + 1 * (1 - Math.sqrt(distSq) / PROXIMITY_RADIUS) : 0.5;
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(segEnd, y);
