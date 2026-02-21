@@ -6,45 +6,45 @@ interface HeroIllustrationProps {
 }
 
 const NODES = [
-  { id: "ingest", label: "Ingest", x: 50, y: 130, tooltip: "Stream and batch data ingestion", impact: "Reliable source connectivity" },
-  { id: "transform", label: "Transform", x: 190, y: 130, tooltip: "Clean, enrich, and reshape data", impact: "Quality-first processing" },
-  { id: "model", label: "Model", x: 330, y: 130, tooltip: "ML models and feature pipelines", impact: "Intelligence at scale" },
-  { id: "serve", label: "Serve", x: 470, y: 130, tooltip: "APIs, dashboards, and consumers", impact: "Production-grade delivery" },
-  { id: "observe", label: "Observe", x: 260, y: 40, tooltip: "Metrics, logs, and lineage tracking", impact: "Full-stack observability" },
-  { id: "automate", label: "Automate", x: 260, y: 220, tooltip: "Orchestration and self-healing", impact: "Zero-touch operations" },
-];
+{ id: "ingest", label: "Ingest", x: 50, y: 130, tooltip: "Stream and batch data ingestion", impact: "Reliable source connectivity" },
+{ id: "transform", label: "Transform", x: 190, y: 130, tooltip: "Clean, enrich, and reshape data", impact: "Quality-first processing" },
+{ id: "model", label: "Model", x: 330, y: 130, tooltip: "ML models and feature pipelines", impact: "Intelligence at scale" },
+{ id: "serve", label: "Serve", x: 470, y: 130, tooltip: "APIs, dashboards, and consumers", impact: "Production-grade delivery" },
+{ id: "observe", label: "Observe", x: 260, y: 40, tooltip: "Metrics, logs, and lineage tracking", impact: "Full-stack observability" },
+{ id: "automate", label: "Automate", x: 260, y: 220, tooltip: "Orchestration and self-healing", impact: "Zero-touch operations" }];
+
 
 const CONNECTIONS = [
-  { from: "ingest", to: "transform" },
-  { from: "transform", to: "model" },
-  { from: "model", to: "serve" },
-  { from: "observe", to: "transform" },
-  { from: "observe", to: "model" },
-  { from: "automate", to: "transform" },
-  { from: "automate", to: "model" },
-];
+{ from: "ingest", to: "transform" },
+{ from: "transform", to: "model" },
+{ from: "model", to: "serve" },
+{ from: "observe", to: "transform" },
+{ from: "observe", to: "model" },
+{ from: "automate", to: "transform" },
+{ from: "automate", to: "model" }];
+
 
 const NODE_W = 110;
 const NODE_H = 42;
 
 // Different route cycles the dot takes through the architecture
 const ROUTES = [
-  // Standard pipeline
-  ["ingest", "transform", "model", "serve"],
-  // Pipeline with observe detour
-  ["ingest", "transform", "observe", "model", "serve"],
-  // Pipeline with automate detour
-  ["ingest", "transform", "automate", "model", "serve"],
-  // Full architecture tour
-  ["ingest", "transform", "observe", "model", "automate", "transform", "model", "serve"],
-];
+// Standard pipeline
+["ingest", "transform", "model", "serve"],
+// Pipeline with observe detour
+["ingest", "transform", "observe", "model", "serve"],
+// Pipeline with automate detour
+["ingest", "transform", "automate", "model", "serve"],
+// Full architecture tour
+["ingest", "transform", "observe", "model", "automate", "transform", "model", "serve"]];
+
 
 const PHRASE_NODE_MAP: Record<number, string[]> = {
   3: ["observe"],
   1: ["transform"],
   2: ["model"],
   6: ["automate"],
-  8: ["ingest", "transform", "model", "serve", "observe", "automate"],
+  8: ["ingest", "transform", "model", "serve", "observe", "automate"]
 };
 
 const getCenter = (id: string) => {
@@ -62,8 +62,8 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
 
   // Animation state
   const [currentNodeId, setCurrentNodeId] = useState<string | null>(null);
-  const [dotPos, setDotPos] = useState<{ x: number; y: number } | null>(null);
-  const [activeSegment, setActiveSegment] = useState<{ from: string; to: string } | null>(null);
+  const [dotPos, setDotPos] = useState<{x: number;y: number;} | null>(null);
+  const [activeSegment, setActiveSegment] = useState<{from: string;to: string;} | null>(null);
 
   const animRef = useRef<number>(0);
   const routeIdxRef = useRef(0);
@@ -132,7 +132,7 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
             const startTime = performance.now();
             await new Promise<void>((resolve) => {
               const tick = (now: number) => {
-                if (cancelled) { resolve(); return; }
+                if (cancelled) {resolve();return;}
                 if (pausedRef.current) {
                   animRef.current = requestAnimationFrame(tick);
                   return;
@@ -143,10 +143,10 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
 
                 setDotPos({
                   x: from.cx + (to.cx - from.cx) * eased,
-                  y: from.cy + (to.cy - from.cy) * eased,
+                  y: from.cy + (to.cy - from.cy) * eased
                 });
 
-                if (t >= 1) { resolve(); return; }
+                if (t >= 1) {resolve();return;}
                 animRef.current = requestAnimationFrame(tick);
               };
               animRef.current = requestAnimationFrame(tick);
@@ -163,7 +163,7 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
     };
 
     runCycle();
-    return () => { cancelled = true; cancelAnimationFrame(animRef.current); };
+    return () => {cancelled = true;cancelAnimationFrame(animRef.current);};
   }, [isMobile, reducedMotion]);
 
   if (isMobile) return null;
@@ -179,8 +179,8 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
   const isConnLit = (from: string, to: string) => {
     if (hoveredNode) return from === hoveredNode || to === hoveredNode;
     if (activeSegment) {
-      return (activeSegment.from === from && activeSegment.to === to) ||
-        (activeSegment.from === to && activeSegment.to === from);
+      return activeSegment.from === from && activeSegment.to === to ||
+      activeSegment.from === to && activeSegment.to === from;
     }
     if (isFullGlow) return true;
     return false;
@@ -188,13 +188,13 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
 
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center gap-3">
-      <div className="relative border border-dashed border-muted-foreground/20 rounded-2xl p-4">
+      <div className="relative border border-dashed border-muted-foreground/20 rounded-2xl p-4 py-[16px]">
           <svg
           viewBox="0 0 600 300"
           className="w-full h-auto"
           aria-hidden="true"
-          style={{ overflow: "visible" }}
-        >
+          style={{ overflow: "visible" }}>
+
           <defs>
             <linearGradient id="node-fill" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.07" />
@@ -229,18 +229,18 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                 stroke={lit ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
                 strokeOpacity={lit ? 0.4 : 0.12}
                 strokeWidth={1}
-                style={{ transition: "stroke-opacity 0.8s ease, stroke 0.8s ease" }}
-              />
-            );
+                style={{ transition: "stroke-opacity 0.8s ease, stroke 0.8s ease" }} />);
+
+
           })}
 
           {/* Traveling dot */}
-          {!reducedMotion && dotPos && !hoveredNode && (
-            <g style={{ transition: "opacity 0.4s ease" }}>
+          {!reducedMotion && dotPos && !hoveredNode &&
+          <g style={{ transition: "opacity 0.4s ease" }}>
               <circle cx={dotPos.x} cy={dotPos.y} r={10} fill="url(#dot-glow)" />
               <circle cx={dotPos.x} cy={dotPos.y} r={2.5} fill="hsl(var(--primary))" opacity={0.8} />
             </g>
-          )}
+          }
 
           {/* Nodes */}
           {NODES.map((node) => {
@@ -252,8 +252,8 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                 key={node.id}
                 onMouseEnter={() => setHoveredNode(node.id)}
                 onMouseLeave={() => setHoveredNode(null)}
-                style={{ cursor: "default" }}
-              >
+                style={{ cursor: "default" }}>
+
                 <motion.rect
                   x={node.x} y={node.y}
                   width={NODE_W} height={NODE_H}
@@ -267,9 +267,9 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                   transition={{ duration: 0.4, ease: "easeOut" }}
                   style={{
                     transformOrigin: `${node.x + NODE_W / 2}px ${node.y + NODE_H / 2}px`,
-                    transformBox: "fill-box",
-                  }}
-                />
+                    transformBox: "fill-box"
+                  }} />
+
 
                 <text
                   x={node.x + NODE_W / 2}
@@ -278,12 +278,12 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                   className="font-body select-none pointer-events-none"
                   fill={lit ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
                   fontSize={12.5} fontWeight={500}
-                  style={{ transition: "fill 0.6s ease" }}
-                >
+                  style={{ transition: "fill 0.6s ease" }}>
+
                   {node.label}
                 </text>
-              </g>
-            );
+              </g>);
+
           })}
 
           {/* Tooltip on hover */}
@@ -298,22 +298,22 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                >
+                  transition={{ duration: 0.25, ease: "easeOut" }}>
+
                   <rect
                     x={tx - 105} y={ty - 44}
                     width={210} height={38} rx={8}
                     fill="hsl(var(--popover))"
                     stroke="hsl(var(--muted-foreground))" strokeOpacity={0.15} strokeWidth={0.5}
-                    filter="url(#node-shadow)"
-                  />
+                    filter="url(#node-shadow)" />
+
                   <text
                     x={tx} y={ty - 31}
                     textAnchor="middle" dominantBaseline="central"
                     fill="hsl(var(--foreground))"
                     fontSize={10.5} fontWeight={600}
-                    className="font-body select-none pointer-events-none"
-                  >
+                    className="font-body select-none pointer-events-none">
+
                     {node.tooltip}
                   </text>
                   <text
@@ -321,12 +321,12 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                     textAnchor="middle" dominantBaseline="central"
                     fill="hsl(var(--muted-foreground))"
                     fontSize={9.5}
-                    className="font-body select-none pointer-events-none"
-                  >
+                    className="font-body select-none pointer-events-none">
+
                     {node.impact}
                   </text>
-                </motion.g>
-              );
+                </motion.g>);
+
             })()}
           </AnimatePresence>
         </svg>
@@ -334,24 +334,24 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
       <p className="text-[11px] text-muted-foreground/50 tracking-wide font-body text-center">
         End-to-end data & AI pipeline architecture
       </p>
-    </div>
-  );
+    </div>);
+
 };
 
 // Utility: wait with pause/cancel support
 function waitMs(
-  ms: number,
-  isPaused: () => boolean,
-  isCancelled: () => boolean
-): Promise<void> {
+ms: number,
+isPaused: () => boolean,
+isCancelled: () => boolean)
+: Promise<void> {
   return new Promise((resolve) => {
     const start = performance.now();
     let elapsed = 0;
     const check = () => {
-      if (isCancelled()) { resolve(); return; }
-      if (isPaused()) { requestAnimationFrame(check); return; }
+      if (isCancelled()) {resolve();return;}
+      if (isPaused()) {requestAnimationFrame(check);return;}
       elapsed += performance.now() - start;
-      if (elapsed >= ms) { resolve(); return; }
+      if (elapsed >= ms) {resolve();return;}
       requestAnimationFrame(check);
     };
     requestAnimationFrame(check);
