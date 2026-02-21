@@ -133,7 +133,7 @@ const HomePage = () => {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="hidden lg:block w-[500px] xl:w-[600px]"
+            className="hidden lg:block w-[560px] xl:w-[680px] 2xl:w-[760px]"
           >
             <HeroIllustration activePhraseIndex={phraseIndex} />
           </motion.div>
