@@ -191,7 +191,7 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
       <div className="relative border border-dashed border-muted-foreground/20 rounded-2xl p-4">
           <svg
           viewBox="0 0 600 300"
-          className="w-full h-auto max-w-[720px]"
+          className="w-full h-auto"
           aria-hidden="true"
           style={{ overflow: "visible" }}
         >
