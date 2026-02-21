@@ -171,8 +171,9 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
   const isNodeLit = (id: string) => {
     if (hoveredNode) return hoveredNode === id;
     if (currentNodeId === id) return true;
-    if (isFullGlow) return true;
-    return highlightedNodes.includes(id);
+    // Only the dot and hover control node glow — no phrase-based highlighting
+    if (activeSegment && (activeSegment.from === id || activeSegment.to === id)) return true;
+    return false;
   };
 
   const isConnLit = (from: string, to: string) => {
