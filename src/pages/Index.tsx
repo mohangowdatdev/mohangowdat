@@ -79,11 +79,9 @@ const HomePage = () => {
                 letterSpacing: "-0.02em",
               }}
             >
-              <span className="text-foreground">I build</span>
-              <br className="sm:hidden" />
-              <span className="hidden sm:inline"> </span>
+              <span className="text-foreground block">I build</span>
               <span
-                className="inline-block h-[1.2em] overflow-hidden align-bottom relative"
+                className="block h-[1.2em] overflow-hidden relative"
                 style={{ minWidth: "10ch" }}
               >
                 <AnimatePresence mode="wait">
@@ -135,7 +133,7 @@ const HomePage = () => {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="hidden lg:block w-[440px] xl:w-[520px]"
+            className="hidden lg:block w-[500px] xl:w-[600px]"
           >
             <HeroIllustration activePhraseIndex={phraseIndex} />
           </motion.div>
