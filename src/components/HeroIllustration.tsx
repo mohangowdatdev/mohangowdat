@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface HeroIllustrationProps {
@@ -14,8 +14,6 @@ const NODES = [
   { id: "automate", label: "Automate", x: 260, y: 220, tooltip: "Orchestration and self-healing", impact: "Zero-touch operations" },
 ];
 
-const PIPELINE_PATH = ["ingest", "transform", "model", "serve"];
-
 const CONNECTIONS = [
   { from: "ingest", to: "transform" },
   { from: "transform", to: "model" },
@@ -28,6 +26,18 @@ const CONNECTIONS = [
 
 const NODE_W = 110;
 const NODE_H = 42;
+
+// Different route cycles the dot takes through the architecture
+const ROUTES = [
+  // Standard pipeline
+  ["ingest", "transform", "model", "serve"],
+  // Pipeline with observe detour
+  ["ingest", "transform", "observe", "model", "serve"],
+  // Pipeline with automate detour
+  ["ingest", "transform", "automate", "model", "serve"],
+  // Full architecture tour
+  ["ingest", "transform", "observe", "model", "automate", "transform", "model", "serve"],
+];
 
 const PHRASE_NODE_MAP: Record<number, string[]> = {
   3: ["observe"],
@@ -42,44 +52,25 @@ const getCenter = (id: string) => {
   return { cx: n.x + NODE_W / 2, cy: n.y + NODE_H / 2 };
 };
 
-// Dot traveling along connections
-interface FlowDot {
-  id: number;
-  fromId: string;
-  toId: string;
-  progress: number; // 0-1
-  stage: number; // pipeline stage index
-}
-
-const CYCLE_DURATION = 7000; // 7s full cycle
-const DOT_TRAVEL_TIME = 1200; // ms per connection
-const DOT_SPAWN_STAGGER = 1800; // ms between dots
-const MAX_DOTS = 4;
+const SEGMENT_DURATION = 1200; // ms per segment
+const NODE_PAUSE = 600; // ms pause at each node
 
 export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) => {
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [flowDots, setFlowDots] = useState<FlowDot[]>([]);
-  const [activeNodes, setActiveNodes] = useState<Set<string>>(new Set());
-  const dotIdRef = useRef(0);
-  const animFrameRef = useRef<number>(0);
-  const lastSpawnRef = useRef(0);
-  const dotsRef = useRef<FlowDot[]>([]);
-  const activeNodesRef = useRef<Set<string>>(new Set());
-  const speedMultRef = useRef(1);
+
+  // Animation state
+  const [currentNodeId, setCurrentNodeId] = useState<string | null>(null);
+  const [dotPos, setDotPos] = useState<{ x: number; y: number } | null>(null);
+  const [activeSegment, setActiveSegment] = useState<{ from: string; to: string } | null>(null);
+
+  const animRef = useRef<number>(0);
+  const routeIdxRef = useRef(0);
+  const pausedRef = useRef(false);
 
   const highlightedNodes = PHRASE_NODE_MAP[activePhraseIndex] || [];
   const isFullGlow = highlightedNodes.length === 6;
-
-  // Speed boost for "teams that ship"
-  useEffect(() => {
-    if (isFullGlow) {
-      speedMultRef.current = 1.6;
-      const timer = setTimeout(() => { speedMultRef.current = 1; }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [isFullGlow]);
 
   useEffect(() => {
     const rmq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -98,93 +89,100 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
     };
   }, []);
 
-  // Flow dot animation loop
+  // Pause animation on hover
+  useEffect(() => {
+    pausedRef.current = hoveredNode !== null;
+  }, [hoveredNode]);
+
+  // Main animation loop
   useEffect(() => {
     if (isMobile || reducedMotion) return;
 
-    let lastTime = performance.now();
+    let cancelled = false;
 
-    const tick = (now: number) => {
-      const dt = now - lastTime;
-      lastTime = now;
-      const speed = speedMultRef.current;
+    const runCycle = async () => {
+      while (!cancelled) {
+        const route = ROUTES[routeIdxRef.current % ROUTES.length];
+        routeIdxRef.current++;
 
-      // Spawn new dots
-      if (now - lastSpawnRef.current > DOT_SPAWN_STAGGER / speed && dotsRef.current.length < MAX_DOTS) {
-        lastSpawnRef.current = now;
-        const newDot: FlowDot = {
-          id: dotIdRef.current++,
-          fromId: PIPELINE_PATH[0],
-          toId: PIPELINE_PATH[1],
-          progress: 0,
-          stage: 0,
-        };
-        dotsRef.current = [...dotsRef.current, newDot];
-      }
+        for (let i = 0; i < route.length; i++) {
+          if (cancelled) return;
 
-      // Update dots
-      let changed = false;
-      const nextActive = new Set<string>();
-      const updatedDots: FlowDot[] = [];
+          const nodeId = route[i];
+          const center = getCenter(nodeId);
 
-      for (const dot of dotsRef.current) {
-        const newProgress = dot.progress + (dt / DOT_TRAVEL_TIME) * speed;
+          // Arrive at node — highlight it
+          setCurrentNodeId(nodeId);
+          setDotPos({ x: center.cx, y: center.cy });
+          setActiveSegment(null);
 
-        if (newProgress >= 1) {
-          // Dot reached destination - highlight node
-          nextActive.add(dot.toId);
+          // Pause at node
+          await waitMs(NODE_PAUSE, () => pausedRef.current, () => cancelled);
+          if (cancelled) return;
 
-          // Move to next stage
-          const nextStage = dot.stage + 1;
-          if (nextStage < PIPELINE_PATH.length - 1) {
-            updatedDots.push({
-              ...dot,
-              fromId: PIPELINE_PATH[nextStage],
-              toId: PIPELINE_PATH[nextStage + 1],
-              progress: 0,
-              stage: nextStage,
+          // Travel to next node
+          if (i < route.length - 1) {
+            const nextId = route[i + 1];
+            const from = getCenter(nodeId);
+            const to = getCenter(nextId);
+
+            setCurrentNodeId(null); // leaving current node
+            setActiveSegment({ from: nodeId, to: nextId });
+
+            const startTime = performance.now();
+            await new Promise<void>((resolve) => {
+              const tick = (now: number) => {
+                if (cancelled) { resolve(); return; }
+                if (pausedRef.current) {
+                  animRef.current = requestAnimationFrame(tick);
+                  return;
+                }
+                const elapsed = now - startTime;
+                const t = Math.min(elapsed / SEGMENT_DURATION, 1);
+                const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // easeInOutQuad
+
+                setDotPos({
+                  x: from.cx + (to.cx - from.cx) * eased,
+                  y: from.cy + (to.cy - from.cy) * eased,
+                });
+
+                if (t >= 1) { resolve(); return; }
+                animRef.current = requestAnimationFrame(tick);
+              };
+              animRef.current = requestAnimationFrame(tick);
             });
           }
-          // else dot completes and is removed
-          changed = true;
-        } else {
-          // Near arrival highlight
-          if (newProgress > 0.85) nextActive.add(dot.toId);
-          if (newProgress < 0.15) nextActive.add(dot.fromId);
-          updatedDots.push({ ...dot, progress: newProgress });
         }
+
+        // Brief pause between cycles
+        setCurrentNodeId(null);
+        setDotPos(null);
+        setActiveSegment(null);
+        await waitMs(800, () => pausedRef.current, () => cancelled);
       }
-
-      dotsRef.current = updatedDots;
-
-      // Batch state updates ~30fps
-      if (changed || Math.random() < 0.5) {
-        setFlowDots([...dotsRef.current]);
-      }
-
-      if (nextActive.size !== activeNodesRef.current.size ||
-        [...nextActive].some((n) => !activeNodesRef.current.has(n))) {
-        activeNodesRef.current = nextActive;
-        setActiveNodes(new Set(nextActive));
-      }
-
-      animFrameRef.current = requestAnimationFrame(tick);
     };
 
-    animFrameRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animFrameRef.current);
+    runCycle();
+    return () => { cancelled = true; cancelAnimationFrame(animRef.current); };
   }, [isMobile, reducedMotion]);
 
   if (isMobile) return null;
 
-  const isNodeHighlighted = (id: string) => highlightedNodes.includes(id);
-  const isNodeActive = (id: string) => activeNodes.has(id);
-  const isNodeHovered = (id: string) => hoveredNode === id;
-
-  const isConnectionActive = (from: string, to: string) => {
-    if (hoveredNode) return from === hoveredNode || to === hoveredNode;
+  const isNodeLit = (id: string) => {
+    if (hoveredNode) return hoveredNode === id;
+    if (currentNodeId === id) return true;
     if (isFullGlow) return true;
-    return highlightedNodes.includes(from) || highlightedNodes.includes(to);
+    return highlightedNodes.includes(id);
+  };
+
+  const isConnLit = (from: string, to: string) => {
+    if (hoveredNode) return from === hoveredNode || to === hoveredNode;
+    if (activeSegment) {
+      return (activeSegment.from === from && activeSegment.to === to) ||
+        (activeSegment.from === to && activeSegment.to === from);
+    }
+    if (isFullGlow) return true;
+    return false;
   };
 
   return (
@@ -196,84 +194,56 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
         style={{ overflow: "visible" }}
       >
         <defs>
-          <linearGradient id="pipe-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.08" />
-            <stop offset="50%" stopColor="hsl(var(--primary))" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.08" />
-          </linearGradient>
-
           <linearGradient id="node-fill" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.07" />
             <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="0.02" />
           </linearGradient>
-
           <linearGradient id="node-fill-active" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.14" />
             <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.04" />
           </linearGradient>
-
           <filter id="node-shadow" x="-10%" y="-10%" width="120%" height="130%">
             <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="hsl(var(--primary))" floodOpacity="0.06" />
           </filter>
-
           <filter id="node-shadow-active" x="-10%" y="-10%" width="120%" height="130%">
-            <feDropShadow dx="0" dy="2" stdDeviation="5" floodColor="hsl(var(--primary))" floodOpacity="0.12" />
+            <feDropShadow dx="0" dy="3" stdDeviation="6" floodColor="hsl(var(--primary))" floodOpacity="0.15" />
           </filter>
-
           <radialGradient id="dot-glow">
             <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.9" />
+            <stop offset="60%" stopColor="hsl(var(--primary))" stopOpacity="0.3" />
             <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Connection lines */}
+        {/* Connections */}
         {CONNECTIONS.map(({ from, to }) => {
           const a = getCenter(from);
           const b = getCenter(to);
-          const active = isConnectionActive(from, to);
-
+          const lit = isConnLit(from, to);
           return (
             <line
               key={`${from}-${to}`}
               x1={a.cx} y1={a.cy} x2={b.cx} y2={b.cy}
-              stroke={active ? "hsl(var(--primary))" : "hsl(218 20% 42%)"}
-              strokeOpacity={active ? 0.45 : 0.18}
+              stroke={lit ? "hsl(var(--primary))" : "hsl(218 20% 42%)"}
+              strokeOpacity={lit ? 0.5 : 0.15}
               strokeWidth={1}
-              className="transition-all duration-700 ease-out"
+              className="transition-all duration-500 ease-out"
             />
           );
         })}
 
-        {/* Gradient overlay on horizontal pipeline */}
-        {!reducedMotion && (
-          <line
-            x1={getCenter("ingest").cx} y1={getCenter("ingest").cy}
-            x2={getCenter("serve").cx} y2={getCenter("serve").cy}
-            stroke="url(#pipe-grad)" strokeWidth={1.5}
-          />
+        {/* Traveling dot */}
+        {!reducedMotion && dotPos && !hoveredNode && (
+          <g>
+            <circle cx={dotPos.x} cy={dotPos.y} r={8} fill="url(#dot-glow)" />
+            <circle cx={dotPos.x} cy={dotPos.y} r={3} fill="hsl(var(--primary))" opacity={0.9} />
+          </g>
         )}
-
-        {/* Flow dots */}
-        {!reducedMotion && flowDots.map((dot) => {
-          const a = getCenter(dot.fromId);
-          const b = getCenter(dot.toId);
-          const x = a.cx + (b.cx - a.cx) * dot.progress;
-          const y = a.cy + (b.cy - a.cy) * dot.progress;
-
-          return (
-            <g key={dot.id}>
-              <circle cx={x} cy={y} r={6} fill="url(#dot-glow)" opacity={0.5} />
-              <circle cx={x} cy={y} r={2.5} fill="hsl(var(--primary))" opacity={0.85} />
-            </g>
-          );
-        })}
 
         {/* Nodes */}
         {NODES.map((node) => {
-          const highlighted = isNodeHighlighted(node.id);
-          const hovered = isNodeHovered(node.id);
-          const flowActive = isNodeActive(node.id);
-          const lit = highlighted || hovered || flowActive;
+          const lit = isNodeLit(node.id);
+          const hovered = hoveredNode === node.id;
 
           return (
             <g
@@ -283,59 +253,39 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
               style={{ cursor: "default" }}
             >
               <motion.rect
-                x={node.x}
-                y={node.y}
-                width={NODE_W}
-                height={NODE_H}
+                x={node.x} y={node.y}
+                width={NODE_W} height={NODE_H}
                 rx={10}
                 fill={lit ? "url(#node-fill-active)" : "url(#node-fill)"}
                 stroke={lit ? "hsl(var(--primary))" : "hsl(218 20% 36%)"}
                 strokeOpacity={lit ? 0.55 : 0.2}
                 strokeWidth={1}
                 filter={lit ? "url(#node-shadow-active)" : "url(#node-shadow)"}
-                animate={
-                  hovered
-                    ? { scale: 1.04 }
-                    : !reducedMotion && node.id === "observe" && !flowActive
-                      ? { scale: [1, 1.01, 1] }
-                      : { scale: 1 }
-                }
-                transition={
-                  node.id === "observe" && !hovered
-                    ? { duration: 4, repeat: Infinity, ease: "easeInOut" }
-                    : { duration: 0.3, ease: "easeOut" }
-                }
+                animate={hovered ? { scale: 1.04 } : { scale: 1 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
                 style={{
                   transformOrigin: `${node.x + NODE_W / 2}px ${node.y + NODE_H / 2}px`,
                   transformBox: "fill-box",
                 }}
               />
 
-              {/* Inner highlight line */}
               {lit && (
                 <rect
-                  x={node.x + 3}
-                  y={node.y + 3}
-                  width={NODE_W - 6}
-                  height={NODE_H - 6}
-                  rx={7}
-                  fill="none"
-                  stroke="hsl(var(--primary))"
-                  strokeOpacity={0.08}
-                  strokeWidth={0.5}
+                  x={node.x + 3} y={node.y + 3}
+                  width={NODE_W - 6} height={NODE_H - 6}
+                  rx={7} fill="none"
+                  stroke="hsl(var(--primary))" strokeOpacity={0.08} strokeWidth={0.5}
                 />
               )}
 
               <text
                 x={node.x + NODE_W / 2}
                 y={node.y + NODE_H / 2 + 1}
-                textAnchor="middle"
-                dominantBaseline="central"
+                textAnchor="middle" dominantBaseline="central"
                 className="font-body select-none pointer-events-none"
                 fill={lit ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
-                fontSize={12.5}
-                fontWeight={500}
-                style={{ transition: "fill 0.5s ease" }}
+                fontSize={12.5} fontWeight={500}
+                style={{ transition: "fill 0.4s ease" }}
               >
                 {node.label}
               </text>
@@ -343,7 +293,7 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
           );
         })}
 
-        {/* Tooltips */}
+        {/* Tooltip on hover */}
         <AnimatePresence>
           {hoveredNode && (() => {
             const node = NODES.find((n) => n.id === hoveredNode)!;
@@ -358,17 +308,14 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                 transition={{ duration: 0.2, ease: "easeOut" }}
               >
                 <rect
-                  x={tx - 100} y={ty - 42}
-                  width={200} height={36}
-                  rx={8}
+                  x={tx - 105} y={ty - 44}
+                  width={210} height={38} rx={8}
                   fill="hsl(var(--popover))"
-                  stroke="hsl(218 20% 30%)"
-                  strokeOpacity={0.25}
-                  strokeWidth={0.5}
+                  stroke="hsl(218 20% 30%)" strokeOpacity={0.25} strokeWidth={0.5}
                   filter="url(#node-shadow)"
                 />
                 <text
-                  x={tx} y={ty - 30}
+                  x={tx} y={ty - 31}
                   textAnchor="middle" dominantBaseline="central"
                   fill="hsl(var(--foreground))"
                   fontSize={10.5} fontWeight={600}
@@ -377,7 +324,7 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
                   {node.tooltip}
                 </text>
                 <text
-                  x={tx} y={ty - 16}
+                  x={tx} y={ty - 17}
                   textAnchor="middle" dominantBaseline="central"
                   fill="hsl(var(--muted-foreground))"
                   fontSize={9.5}
@@ -394,10 +341,8 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
         {isFullGlow && !reducedMotion && (
           <motion.rect
             x={30} y={20} width={540} height={260} rx={16}
-            fill="none"
-            stroke="hsl(var(--primary))"
-            strokeOpacity={0.08}
-            strokeWidth={1}
+            fill="none" stroke="hsl(var(--primary))"
+            strokeOpacity={0.08} strokeWidth={1}
             initial={{ opacity: 0 }}
             animate={{ opacity: [0.3, 0.6, 0.3] }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
@@ -407,3 +352,23 @@ export const HeroIllustration = ({ activePhraseIndex }: HeroIllustrationProps) =
     </div>
   );
 };
+
+// Utility: wait with pause/cancel support
+function waitMs(
+  ms: number,
+  isPaused: () => boolean,
+  isCancelled: () => boolean
+): Promise<void> {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    let elapsed = 0;
+    const check = () => {
+      if (isCancelled()) { resolve(); return; }
+      if (isPaused()) { requestAnimationFrame(check); return; }
+      elapsed += performance.now() - start;
+      if (elapsed >= ms) { resolve(); return; }
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
+}
