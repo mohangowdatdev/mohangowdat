@@ -5,6 +5,7 @@ import { Section, SectionHeader, GlassSection } from "@/components/Section";
 import { SignalCard, FeaturedCard } from "@/components/SignalCard";
 import { ButtonLink } from "@/components/CustomButton";
 import { HeroBackground } from "@/components/HeroBackground";
+import { HeroIllustration } from "@/components/HeroIllustration";
 import { useState, useEffect } from "react";
 
 const ROTATING_PHRASES = [
@@ -44,7 +45,8 @@ const HomePage = () => {
         <HeroBackground />
 
         <div className="section-container relative z-10">
-          <div className="max-w-full lg:max-w-[65%]">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr,auto] gap-8 lg:gap-12 items-center">
+          <div className="max-w-full">
             {/* Intro line */}
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -126,6 +128,17 @@ const HomePage = () => {
                 Indie Works
               </ButtonLink>
             </motion.div>
+          </div>
+
+          {/* Architecture Illustration */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="hidden lg:block w-[440px] xl:w-[520px]"
+          >
+            <HeroIllustration activePhraseIndex={phraseIndex} />
+          </motion.div>
           </div>
 
           {/* Scroll indicator */}
