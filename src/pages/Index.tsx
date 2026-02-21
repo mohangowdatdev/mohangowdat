@@ -45,8 +45,8 @@ const HomePage = () => {
         <HeroBackground />
 
         <div className="section-container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_40%] gap-8 lg:gap-12 items-center">
-          <div className="max-w-full">
+          <div className="relative">
+          <div className="max-w-full lg:max-w-[55%]">
             {/* Intro line */}
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -128,12 +128,13 @@ const HomePage = () => {
             </motion.div>
           </div>
 
-          {/* Architecture Illustration */}
+          {/* Architecture Illustration - positioned independently */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="hidden lg:block w-full"
+            className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2"
+            style={{ width: "48%", maxWidth: "720px" }}
           >
             <HeroIllustration activePhraseIndex={phraseIndex} />
           </motion.div>
