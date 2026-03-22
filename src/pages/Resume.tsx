@@ -294,10 +294,22 @@ const ResumePage = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <div className="flex items-center gap-3 mb-12">
+            <div className="flex items-center gap-3 mb-4">
               <Briefcase className="w-5 h-5 text-primary" />
               <h2 className="font-display text-3xl md:text-4xl text-foreground">Experience</h2>
             </div>
+
+            {/* Promotion note */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="mb-12 p-4 rounded-lg border border-primary/20 bg-primary/5 max-w-2xl"
+            >
+              <p className="text-xs font-mono text-primary/70 uppercase tracking-wider mb-1">{promotionNote.label}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{promotionNote.text}</p>
+            </motion.div>
           </motion.div>
 
           <div className="relative">
@@ -330,7 +342,7 @@ const ResumePage = () => {
                       ? 'border-primary/30 bg-primary/5'
                       : 'border-border bg-card/50'
                   }`}>
-                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 mb-4">
+                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 mb-2">
                       <div>
                         <h3 className="font-display text-xl md:text-2xl text-foreground">{exp.role}</h3>
                         <p className="text-primary/80 font-medium text-sm">{exp.company}</p>
@@ -342,6 +354,10 @@ const ResumePage = () => {
                         )}
                       </div>
                     </div>
+
+                    {exp.subtitle && (
+                      <p className="text-xs italic text-primary/60 mb-4">{exp.subtitle}</p>
+                    )}
 
                     <ul className="space-y-2.5">
                       {exp.bullets.map((bullet, bi) => (
