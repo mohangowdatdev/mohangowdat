@@ -564,36 +564,49 @@ const HomePage = () => {
 
       {/* ═══ Live Feed — Industry Pulse ═══ */}
       <Section muted>
-        <SectionHeader label="Radar" title="What I'm Reading" description="Curated from Hacker News, dev blogs, and release notes. Updated regularly." />
+        <SectionHeader label="Radar" title="What I'm Reading" description="Live from Hacker News, filtered for data engineering, DevOps, and AI. Refreshes hourly." />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {LIVE_FEED.map((item, i) => (
-            <motion.a
-              key={i}
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.07 }}
-              className="glass-panel rounded-xl p-5 group hover:border-primary/20 transition-all cursor-pointer block"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">{item.tag}</span>
-                <span className="text-[10px] text-muted-foreground/50">{item.time}</span>
+        {hnLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="glass-panel rounded-xl p-5 animate-pulse">
+                <div className="h-3 w-16 bg-muted rounded mb-3" />
+                <div className="h-4 w-full bg-muted rounded mb-2" />
+                <div className="h-4 w-3/4 bg-muted rounded mb-3" />
+                <div className="h-3 w-20 bg-muted rounded" />
               </div>
-              <h3 className="text-sm font-medium text-foreground mb-2 group-hover:text-primary transition-colors leading-snug">
-                {item.title}
-              </h3>
-              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60">
-                <Newspaper className="w-3 h-3" />
-                <span>{item.source}</span>
-                <ExternalLink className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
-              </div>
-            </motion.a>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(hnStories.length > 0 ? hnStories.slice(0, 6).map(s => ({ source: s.source, title: s.title, url: s.url, tag: s.tag, time: s.time })) : FALLBACK_FEED).map((item, i) => (
+              <motion.a
+                key={i}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.07 }}
+                className="glass-panel rounded-xl p-5 group hover:border-primary/20 transition-all cursor-pointer block"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">{item.tag}</span>
+                  <span className="text-[10px] text-muted-foreground/50">{item.time}</span>
+                </div>
+                <h3 className="text-sm font-medium text-foreground mb-2 group-hover:text-primary transition-colors leading-snug">
+                  {item.title}
+                </h3>
+                <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60">
+                  <Newspaper className="w-3 h-3" />
+                  <span>{item.source}</span>
+                  <ExternalLink className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
+                </div>
+              </motion.a>
+            ))}
+          </div>
+        )}
       </Section>
 
       {/* ═══ GitHub Activity + Expertise ═══ */}
