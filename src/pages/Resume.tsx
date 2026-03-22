@@ -10,8 +10,9 @@ import { SEOHead } from '@/components/SEOHead';
 /* ─── Data ─────────────────────────────────────────── */
 
 const highlights = [
-  { value: '1.5yrs', label: 'Intern → Senior DE', icon: ArrowRight },
+  { value: '18mo', label: 'Intern to Senior DE', icon: ArrowRight },
   { value: '80M+', label: 'Rows / ETL Cycle', icon: Database },
+  { value: '500+', label: 'Tables Ingested Daily', icon: LineChart },
   { value: '5', label: 'Engineers Led', icon: Users },
   { value: '15+', label: 'Operating Companies', icon: Cloud },
   { value: '5', label: 'Azure Certifications', icon: Award },
@@ -23,43 +24,60 @@ const experience = [
     role: 'Senior Data Engineer & Team Lead',
     company: 'Sail Analytics (prev. Inclined Plane)',
     location: 'Bangalore, India',
-    period: 'Apr 2024 – Present',
+    period: 'Feb 2026 - Present',
     type: 'current',
+    subtitle: 'Responsibility caught up. Title followed.',
     bullets: [
-      'Lead a team of 5 engineers (2 Senior DEs, 3 DEs) building an enterprise data platform for a FTSE-listed conglomerate',
-      'Architected a schema-agnostic, multi-ERP data unification platform processing 80M+ rows per ETL cycle across 15+ operating companies',
-      'Designed 30+ metadata-driven ADF pipelines with parameterized linked services for multi-opco ingestion',
-      'Built Databricks (PySpark) transformation layer: snowflake schema of ~20 facts and ~40 dimensions',
-      'Established CI/CD across 9 environments (Dev×3 → Test×3 → Pre-Prod → UAT → Prod) with full promotion gates',
-      'Primary liaison between internal team and UK client engineering, handling sprint planning, PR approvals, and codebase governance',
-      'Conducted ~60 technical interviews as final-round evaluator for data engineering candidates',
+      'Lead a team of 5 engineers (2 Senior DEs, 3 DEs) owning the full platform lifecycle for a FTSE-listed conglomerate',
+      'Primary technical decision-maker across architecture, governance, CI/CD strategy, and codebase standards',
+      'Architected schema-agnostic, multi-ERP data unification processing 80M+ rows per ETL cycle across 15+ operating companies spanning EMEA',
+      'Designed and maintained 30+ metadata-driven ADF pipelines with parameterized linked services for multi-opco ingestion',
+      'Built and optimized Databricks (PySpark) transformation layer: snowflake schema of ~20 facts and ~40 dimensions with CDF-based incremental processing',
+      'Established CI/CD across 9 environments (Dev x3, Test x3, Pre-Prod, UAT, Prod) with full promotion gates and release governance',
+      'Primary liaison between internal team and UK client engineering; own sprint planning, PR approvals, and architecture reviews',
+      'Conducted 60+ technical interviews as final-round evaluator for data engineering hires across experience levels',
+      'Own hiring pipeline end-to-end: screening criteria, evaluation rubrics, and candidate recommendations to leadership',
     ],
   },
   {
     role: 'Data Engineer',
     company: 'Sail Analytics',
     location: 'Bangalore, India',
-    period: 'Jan 2024 – Mar 2024',
+    period: 'Dec 2024 - Feb 2026',
     type: 'past',
+    subtitle: 'Designing systems, not just executing tasks.',
     bullets: [
-      'Solo pilot engineer for the VMS programme, delivering end-to-end for a single operating company (EDM)',
-      'Built ingestion, transformation, and reporting layers from scratch with zero existing infrastructure',
-      'Pilot success directly triggered the 12-month EMEA-wide programme rollout',
+      'Transitioned from pilot phase to full-scale enterprise rollout across multiple operating companies in EMEA',
+      'Built multi-ERP ingestion framework processing 450-500 tables daily with metadata-driven orchestration',
+      'Designed and implemented medallion architecture (Bronze, Silver, Gold) with Delta Lake for reliable, auditable data flow',
+      'Built the entire Databricks transformation layer from scratch: schema design, fact/dimension modeling, and incremental loads',
+      'Drove Spark performance tuning and CDF-based change data capture, reducing pipeline runtimes and compute costs significantly',
+      'Scaled the platform from a single operating company to a multi-opco system serving cross-functional reporting needs',
+      'Began contributing to architectural decisions and system design discussions typically reserved for senior engineers',
     ],
   },
   {
     role: 'Data Engineering Intern',
     company: 'Inclined Plane / Sail Analytics',
     location: 'Bangalore, India',
-    period: 'Aug 2023 – Dec 2023',
+    period: 'Aug 2024 - Dec 2024',
     type: 'past',
+    subtitle: 'Solo engineer on a pilot that triggered a company-wide programme.',
     bullets: [
-      'Built data quality frameworks and automated validation pipelines',
-      'Contributed to client data maturity assessments and architecture proposals',
-      'Ramped up on Azure Data Factory, Databricks, and enterprise orchestration patterns',
+      'Operated as the sole engineer for the VMS pilot programme, delivering an end-to-end data platform for a single operating company (EDM)',
+      'Built ingestion, transformation, and reporting layers from scratch with zero existing infrastructure or templates',
+      'Designed data quality frameworks and automated validation pipelines that became the baseline for later rollouts',
+      'Contributed to client data maturity assessments and architecture proposals alongside senior consultants',
+      'Pilot success directly triggered the 12-month EMEA-wide programme rollout, validating the architecture and approach',
+      'Ramped up on Azure Data Factory, Databricks, Synapse, and enterprise orchestration patterns within the first month',
     ],
   },
 ];
+
+const promotionNote = {
+  label: 'On the trajectory',
+  text: 'Intern to Senior in 18 months. Not handed, earned. Each promotion followed months of already operating at the next level. The titles caught up to the responsibility, not the other way around.',
+};
 
 const skillCategories = [
   {
@@ -105,11 +123,11 @@ const certifications = [
 const education = {
   degree: 'B.E. in Computer Science & Engineering',
   university: 'Visvesvaraya Technological University (VTU)',
-  period: 'Aug 2021 – May 2025',
+  period: 'Aug 2021 - May 2025',
   gpa: '9.00 / 10',
   highlights: [
     'Vice Chairperson, IEEE Student Chapter',
-    'Co-founded STIC - largest multi-institute innovation club under VTU',
+    'Co-founded STIC, largest multi-institute innovation club under VTU',
     '1st place, Backslash Inter-College Coding Competition',
     'Smart India Hackathon (SIH) representative',
   ],
@@ -118,23 +136,27 @@ const education = {
 const projects = [
   {
     name: 'VMS: Visual Management System',
-    desc: 'Enterprise data unification platform - 80M+ rows, 15+ opcos, medallion architecture',
-    tags: ['ADF', 'Databricks', 'PySpark', 'Delta Lake', 'Synapse'],
+    desc: 'Enterprise data unification platform serving a FTSE-listed conglomerate. Processes 80M+ rows per cycle across 15+ operating companies with a medallion architecture on Azure.',
+    impact: 'Scaled from 1 opco pilot to full EMEA rollout. Now the single source of truth for cross-company reporting.',
+    tags: ['ADF', 'Databricks', 'PySpark', 'Delta Lake', 'Synapse', 'Terraform'],
   },
   {
     name: 'PipelineIQ',
-    desc: 'AI-powered pipeline observability - MTTD from 25min to <60s',
-    tags: ['LangChain', 'GPT-4o', 'Airflow', 'Grafana', 'Redis'],
+    desc: 'AI-powered pipeline observability system that detects anomalies, classifies root causes, and generates plain-English incident summaries using LLMs.',
+    impact: 'Reduced mean time to detection (MTTD) from 25 minutes to under 60 seconds.',
+    tags: ['LangChain', 'GPT-4o', 'Airflow', 'Grafana', 'Redis', 'FastAPI'],
   },
   {
     name: 'QueryMind',
-    desc: 'NL-to-SQL agent - 10x improvement in query validity',
-    tags: ['LangChain', 'DuckDB', 'FastAPI', 'HuggingFace'],
+    desc: 'Natural language to SQL agent that lets non-technical users query data warehouses conversationally. Validates, corrects, and explains generated queries.',
+    impact: '10x improvement in query validity over baseline. Used internally for ad-hoc reporting.',
+    tags: ['LangChain', 'DuckDB', 'FastAPI', 'HuggingFace', 'RAG'],
   },
   {
     name: 'StreamSentinel',
-    desc: 'Real-time CDC streaming + AI quality - <2s E2E latency',
-    tags: ['Kafka', 'Flink', 'Debezium', 'Great Expectations'],
+    desc: 'Real-time CDC streaming pipeline with AI-driven data quality checks. Captures changes via Debezium, streams through Kafka, processes in Flink.',
+    impact: 'Sub-2 second end-to-end latency with automated quality gates catching schema drift and anomalies.',
+    tags: ['Kafka', 'Flink', 'Debezium', 'Great Expectations', 'Docker'],
   },
 ];
 
