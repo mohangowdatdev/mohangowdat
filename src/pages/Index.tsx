@@ -128,16 +128,13 @@ const HomePage = () => {
             </motion.div>
           </div>
 
-          {/* Architecture Illustration - positioned independently */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
+          {/* Living Constellation Graph */}
+          <div
             className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2"
-            style={{ width: "48%", maxWidth: "720px" }}
+            style={{ width: "45%", height: "80%" }}
           >
-            <HeroIllustration activePhraseIndex={phraseIndex} />
-          </motion.div>
+            <ConstellationGraph />
+          </div>
           </div>
 
           {/* Scroll indicator */}
