@@ -35,7 +35,7 @@ const socials = [
     icon: Linkedin,
   },
   {
-    href: 'https://x.com/mohangowdat',
+    href: 'https://x.com/mohangowda_t',
     label: 'X / Twitter',
     icon: Twitter,
   },
