@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
+import { CyberBackground } from "@/components/CyberBackground";
 import { SEOHead } from "@/components/SEOHead";
 import { Section, SectionHeader } from "@/components/Section";
 import { ArrowLeft, ArrowRight, Calendar, Clock, Tag, ChevronRight } from "lucide-react";
