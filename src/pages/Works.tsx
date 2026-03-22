@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
-import { Activity, MessageSquare, Waves } from 'lucide-react';
+import { Activity, MessageSquare, Waves, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
+import { ButtonLink } from '@/components/CustomButton';
 
 const works = [
   {
@@ -10,6 +11,7 @@ const works = [
     tagline: 'AI-Powered Pipeline Observability',
     status: 'Building',
     statusClass: 'status-beta',
+    backstory: 'Born out of a Friday night incident where I spent 40 minutes reading through raw Airflow logs trying to find a single failed task. I thought, "there has to be a better way." There wasn\'t. So I\'m building it.',
     problem: 'Production pipelines fail silently. Engineers spend ~25 minutes per incident manually triaging failures from raw, unstructured logs. Existing monitoring tools are enterprise-heavy or require extensive setup.',
     solution: 'Real-time observability platform with LangChain + GPT-4o powered log analysis that auto-generates structured incident summaries, fires Slack alerts within 30 seconds, and tracks 50+ concurrent Airflow DAGs on live Grafana dashboards.',
     stack: ['Python', 'LangChain', 'GPT-4o', 'FastAPI', 'Redis', 'Airflow', 'Grafana', 'Prometheus', 'Docker'],
@@ -27,6 +29,7 @@ const works = [
     tagline: 'Conversational NL-to-SQL Agent',
     status: 'Building',
     statusClass: 'status-beta',
+    backstory: 'Watched a product manager struggle for 30 minutes trying to write a SQL query to get monthly revenue by region. They knew exactly what they wanted — they just couldn\'t speak the language. That stuck with me.',
     problem: 'Business analysts struggle to extract insights from large datasets. Off-the-shelf NL-to-SQL tools hallucinate columns, generate ~34% invalid queries, and lack multi-turn context.',
     solution: 'Production-grade conversational agent with schema-aware prompt architecture that dynamically injects real table structures, eliminating hallucinations. Runs live against a 5M+ row DuckDB dataset with confidence scoring on every response.',
     stack: ['Python', 'LangChain', 'GPT-4o', 'DuckDB', 'FastAPI', 'Streamlit', 'HuggingFace', 'Docker'],
@@ -44,6 +47,7 @@ const works = [
     tagline: 'Real-Time Streaming + AI Quality',
     status: 'Planned',
     statusClass: 'status-planning',
+    backstory: 'After building batch-first systems for 2 years, I kept hitting the same wall: "can we get this data faster?" This is me learning to build the real-time systems I keep wanting to reach for.',
     problem: 'Real-time data platforms need CDC capture, stream processing, and automated quality monitoring. Most teams bolt these on as afterthoughts, leading to fragile architectures with no lineage.',
     solution: 'End-to-end streaming platform using Debezium CDC through Kafka into Flink, with GPT-4o auto-generating quality rules and Apache Atlas providing full data lineage across 6 pipeline stages.',
     stack: ['Debezium', 'Kafka', 'Flink', 'Delta Lake', 'GPT-4o', 'Great Expectations', 'Apache Atlas', 'Docker'],
@@ -79,10 +83,11 @@ const WorksPage = () => {
               Indie Lab
             </span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground mb-6">
-              What I'm Building
+              Stuff I'm building<br />
+              <span className="text-muted-foreground text-3xl md:text-4xl lg:text-5xl">because I couldn't not.</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Independent projects built to solve real problems I've encountered in production. Each represents end-to-end ownership: architecture to deployment.
+              These aren't portfolio filler. Every project here started with a real problem that annoyed me enough to open a new repo on a Saturday morning. Some are almost ready. Some are still messy. All are honest.
             </p>
           </motion.div>
         </div>
@@ -115,6 +120,12 @@ const WorksPage = () => {
                     {work.title}
                   </h2>
                   <p className="text-sm text-primary/70 font-medium mb-4">{work.tagline}</p>
+
+                  {/* Backstory */}
+                  <div className="p-3 bg-muted/30 border border-border/50 rounded-lg mb-4">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-primary/60 block mb-1">Origin story</span>
+                    <p className="text-xs text-muted-foreground/80 italic leading-relaxed">{work.backstory}</p>
+                  </div>
 
                   <div className="flex flex-wrap gap-1.5">
                     {work.stack.map((t) => (
@@ -153,23 +164,46 @@ const WorksPage = () => {
         </div>
       </Section>
 
-      {/* Philosophy */}
-      <Section muted className="text-center">
+      {/* Why I Build Independently */}
+      <Section muted>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="max-w-2xl mx-auto"
+          className="max-w-2xl mx-auto text-center"
         >
           <h2 className="font-display text-2xl md:text-3xl text-foreground mb-6">
             Why I Build Independently
           </h2>
-          <p className="text-muted-foreground mb-4">
-            Building end-to-end teaches what no role in a large organization can. From architecture to deployment, from user experience to observability. Owning the full lifecycle builds intuition that transfers to any leadership role.
+          <div className="space-y-4 text-muted-foreground">
+            <p>
+              There's a specific feeling when you go from "I wonder if this would work" to a running system at 2am with a cup of cold coffee next to you. That feeling is why I build.
+            </p>
+            <p>
+              At work, I operate within constraints — client requirements, team velocity, enterprise compliance. That's valuable. But independently? I get to follow curiosity wherever it goes. Bad ideas become good architecture. Failed experiments become blog posts. And occasionally, something actually useful falls out.
+            </p>
+            <p className="text-sm italic text-muted-foreground/60">
+              These aren't side projects. They're the reason I'm getting better at the day job.
+            </p>
+          </div>
+        </motion.div>
+      </Section>
+
+      {/* CTA */}
+      <Section className="text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="max-w-xl mx-auto"
+        >
+          <p className="text-muted-foreground mb-6">
+            Want to see how I think about systems at enterprise scale?
           </p>
-          <p className="text-muted-foreground">
-            These aren't side projects. They're deliberate investments in depth, shipped to learn, not to demo.
-          </p>
+          <ButtonLink to="/systems" variant="heroOutline" size="lg">
+            View Case Studies
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </ButtonLink>
         </motion.div>
       </Section>
     </>

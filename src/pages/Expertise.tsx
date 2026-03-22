@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
-import { Database, Cpu, Cloud, Settings, LineChart, Shield } from 'lucide-react';
+import { Database, Cpu, Cloud, Settings, LineChart, Shield, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section, SectionHeader } from '@/components/Section';
+import { ButtonLink } from '@/components/CustomButton';
 
 const skillTiers = [
   {
@@ -126,7 +127,7 @@ const ExpertisePage = () => {
     <>
       <SEOHead
         title="AI & Data Expertise"
-        description="Deep expertise in data platform engineering, AI systems, cloud infrastructure, and production-grade DataOps. Built through shipping real enterprise systems."
+        description="Deep expertise in data platform engineering, AI systems, cloud infrastructure, and production-grade DataOps."
         path="/expertise"
       />
 
@@ -143,10 +144,10 @@ const ExpertisePage = () => {
               Technical Depth
             </span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground mb-6">
-              AI & Data Expertise
+              What I actually know.
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Not a list of buzzwords. This is what I can actually build, operate, and lead. Skills earned through shipping enterprise systems, not completing tutorials.
+              Not a list of buzzwords. Not "proficient in Microsoft Office." This is what I can build, operate, debug at 3am, and teach to someone else. Skills earned through shipping, not tutorials.
             </p>
           </motion.div>
         </div>
@@ -154,7 +155,7 @@ const ExpertisePage = () => {
 
       {/* Skill Tiers */}
       <Section muted>
-        <SectionHeader label="Stack" title="Technical Skills" description="Tiered by depth of hands-on experience." />
+        <SectionHeader label="Stack" title="Technical Skills" description="Tiered honestly — primary means I dream in it, working means I've shipped with it, exploring means I'm investing time." />
         <div className="space-y-8">
           {skillTiers.map((tier, idx) => (
             <motion.div
@@ -218,6 +219,24 @@ const ExpertisePage = () => {
             </motion.div>
           ))}
         </div>
+      </Section>
+
+      {/* CTA */}
+      <Section muted className="text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="max-w-xl mx-auto space-y-6"
+        >
+          <p className="text-muted-foreground italic text-sm">
+            "The best engineers I know aren't the ones with the longest skill lists. They're the ones who know which skills to reach for when."
+          </p>
+          <ButtonLink to="/works" variant="heroOutline" size="lg">
+            See what I'm building with this
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </ButtonLink>
+        </motion.div>
       </Section>
     </>
   );

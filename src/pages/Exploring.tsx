@@ -1,13 +1,15 @@
 import { motion } from 'framer-motion';
-import { Sparkles, BookOpen, Rocket, Brain } from 'lucide-react';
+import { Sparkles, BookOpen, Rocket, Brain, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section, SectionHeader } from '@/components/Section';
+import { ButtonLink } from '@/components/CustomButton';
 
 const explorations = [
   {
     icon: Sparkles,
     category: 'Data Engineering Frontier',
     title: 'Next-Gen Data Platforms',
+    note: 'The data landscape is shifting faster than any one person can track. I pick the bets that compound.',
     items: [
       { topic: 'Apache Iceberg & Project Nessie', description: 'Open table formats and catalog federation. Delta vs Iceberg tradeoffs are increasingly expected at senior level.', status: 'Evaluating' },
       { topic: 'Lakehouse Federation', description: 'Unity Catalog, Iceberg REST catalog, cross-platform querying without data movement.', status: 'Research' },
@@ -19,6 +21,7 @@ const explorations = [
     icon: Brain,
     category: 'AI & Agents',
     title: 'AI in Data Systems',
+    note: 'Everyone\'s building AI demos. I\'m interested in what happens after the demo works.',
     items: [
       { topic: 'AI Agents in Pipelines', description: 'Self-healing pipelines, LLM-powered data quality, natural language interfaces for data operations.', status: 'Building' },
       { topic: 'MCP & Agent Development Kit', description: 'Model Context Protocol and Google ADK for building production-grade AI agent systems.', status: 'Exploring' },
@@ -30,6 +33,7 @@ const explorations = [
     icon: Rocket,
     category: 'Data Ecosystem',
     title: 'Tools & Patterns',
+    note: 'I try things that seem promising, drop them if they don\'t fit, and double down on what sticks.',
     items: [
       { topic: 'dbt Semantic Layer + MetricFlow', description: 'Governed metric definitions becoming standard in enterprise data stacks.', status: 'Studying' },
       { topic: 'MotherDuck + DuckDB', description: 'Serverless analytical engine gaining traction for lightweight analytics and local-first development.', status: 'Using' },
@@ -41,6 +45,7 @@ const explorations = [
     icon: BookOpen,
     category: 'Certifications & Growth',
     title: 'Active Pursuits',
+    note: 'Structured learning keeps me honest. It\'s easy to think you know something until you sit for an exam.',
     items: [
       { topic: 'Databricks Data Engineer Professional', description: 'In progress. Deep certification validating production Databricks and Spark expertise.', status: 'In Progress' },
       { topic: 'Azure Solutions Architect Expert (AZ-305)', description: 'In progress. Expanding from data engineering into full cloud architecture scope.', status: 'In Progress' },
@@ -55,7 +60,7 @@ const ExploringPage = () => {
     <>
       <SEOHead
         title="What I'm Exploring"
-        description="Current areas of exploration: next-gen data platforms, AI agents, streaming architecture, and professional growth. Intentional learning aligned with where the industry is heading."
+        description="Current areas of exploration: next-gen data platforms, AI agents, streaming architecture, and professional growth."
         path="/exploring"
       />
 
@@ -72,10 +77,10 @@ const ExploringPage = () => {
               Current Focus
             </span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground mb-6">
-              What I'm Exploring
+              What I'm exploring
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Intentional growth, not scattered curiosity. Each area here compounds toward where data engineering and AI systems are heading. I choose what will matter in 5 years.
+              I'm not trying to learn everything. I'm trying to learn the things that will compound over the next 5 years. Some of these will become core skills. Some will become blog posts about what didn't work. Both are useful.
             </p>
           </motion.div>
         </div>
@@ -92,7 +97,7 @@ const ExploringPage = () => {
               viewport={{ once: true, margin: '-100px' }}
               transition={{ duration: 0.5 }}
             >
-              <div className="flex items-center gap-3 mb-8">
+              <div className="flex items-center gap-3 mb-3">
                 <div className="p-2 rounded-lg bg-primary/10 text-primary">
                   <section.icon className="w-5 h-5" />
                 </div>
@@ -101,6 +106,7 @@ const ExploringPage = () => {
                   <h2 className="font-display text-2xl text-foreground">{section.title}</h2>
                 </div>
               </div>
+              <p className="text-sm text-muted-foreground/60 italic mb-6 ml-12">{section.note}</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {section.items.map((item, itemIndex) => (
@@ -123,6 +129,24 @@ const ExploringPage = () => {
             </motion.div>
           ))}
         </div>
+      </Section>
+
+      {/* CTA */}
+      <Section muted className="text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="max-w-xl mx-auto space-y-6"
+        >
+          <p className="text-muted-foreground">
+            Want to see what I've already shipped with this stack?
+          </p>
+          <ButtonLink to="/expertise" variant="heroOutline" size="lg">
+            View Full Expertise
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </ButtonLink>
+        </motion.div>
       </Section>
     </>
   );

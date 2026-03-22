@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Mail, Linkedin, Github, Twitter, Award, GraduationCap, MapPin } from 'lucide-react';
+import { Mail, Linkedin, Github, Twitter, Award, GraduationCap, MapPin, Coffee, Dumbbell, BookOpen } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section, SectionHeader } from '@/components/Section';
 
@@ -50,21 +50,24 @@ const AboutPage = () => {
                 About Me
               </span>
               <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground mb-8">
-                Building with<br />purpose and clarity
+                The person behind<br />the systems
               </h1>
 
               <div className="space-y-5 text-muted-foreground">
                 <p>
-                  I'm Mohan Gowda T, a Senior Data Engineer at Sail Analytics in Bangalore. I lead a team of 5 engineers building an enterprise-scale data platform for a FTSE-listed global conglomerate, processing 80M+ rows per ETL cycle across 15+ operating companies in Europe and Africa.
+                  I'm Mohan Gowda T — a Senior Data Engineer at Sail Analytics in Bangalore. I lead a team of 5 engineers building an enterprise-scale data platform for a FTSE-listed global conglomerate. We process 80M+ rows per ETL cycle across 15+ operating companies in Europe and Africa.
                 </p>
                 <p>
-                  My work sits at the intersection of data engineering, orchestration, and AI-enabled systems. I don't see these as separate domains but as layers of the same discipline. I own architecture decisions, execution strategy, and delivery outcomes while staying deeply hands-on with the craft.
+                  But honestly? That's the LinkedIn version. Here's the real one:
                 </p>
                 <p>
-                  I approach engineering as a systems problem. I prioritize end-to-end ownership, clear abstractions, reliability, and maintainability. I prefer simple, boring, and correct systems over clever but fragile ones. I consistently think beyond whether something works to how it behaves under scale, failure, and change.
+                  I'm someone who genuinely enjoys building things that work well. Not flashy demos, not proof-of-concepts that live in a slide deck — actual systems that people rely on every day. The kind of stuff where if it breaks at 3am, you're the one getting the call. I've been that person. It changes how you build.
                 </p>
                 <p>
-                  Outside of work, I build independent tools and open-source projects driven by learning, contribution, and craft mastery. I also write about systems, data, and engineering decisions to clarify my thinking and share learnings.
+                  I went from intern to leading a team of 5 in about 18 months. Not because I had a plan, but because I kept showing up, kept taking ownership, and kept saying "I'll figure it out" when nobody else wanted to. Turns out that's most of engineering leadership — being the person who steps into the ambiguity.
+                </p>
+                <p>
+                  Outside work, I'm building indie tools that scratch my own itches. PipelineIQ started because I was tired of manually reading through failure logs. QueryMind started because I watched a PM struggle to write SQL for 30 minutes. I build things because problems bug me, and building is how I process the world.
                 </p>
               </div>
 
@@ -81,23 +84,45 @@ const AboutPage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="lg:col-span-5 space-y-6"
             >
-              {/* Values */}
               <div className="sticky top-32 space-y-6">
+                {/* Outside the Terminal */}
                 <div className="p-6 rounded-xl border border-border bg-card/50">
                   <h2 className="font-display text-lg text-foreground mb-4 flex items-center gap-2">
-                    Values
+                    <Coffee className="w-4 h-4 text-primary" />
+                    Outside the Terminal
+                  </h2>
+                  <ul className="space-y-3 text-sm text-muted-foreground">
+                    <li className="flex items-start gap-2.5">
+                      <Dumbbell className="w-4 h-4 text-primary/60 mt-0.5 shrink-0" />
+                      <span>Regular gym sessions — discipline in one area tends to leak into everything else</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <BookOpen className="w-4 h-4 text-primary/60 mt-0.5 shrink-0" />
+                      <span>Reading about systems thinking, startups, and occasionally philosophy I barely understand</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <Coffee className="w-4 h-4 text-primary/60 mt-0.5 shrink-0" />
+                      <span>Unhealthy relationship with filter coffee and late-night coding sessions</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Values */}
+                <div className="p-6 rounded-xl border border-border bg-card/50">
+                  <h2 className="font-display text-lg text-foreground mb-4">
+                    What I care about
                   </h2>
                   <ul className="space-y-3">
                     {[
-                      { title: 'Ownership', desc: 'I own outcomes, not just tasks.' },
-                      { title: 'Clarity', desc: 'Clear thinking, clear communication.' },
-                      { title: 'Depth', desc: 'Deep expertise over surface familiarity.' },
-                      { title: 'Craft', desc: 'Systems that age gracefully.' },
-                      { title: 'Impact', desc: 'What matters, not what\'s trendy.' },
+                      { title: 'Ownership', desc: 'I own outcomes, not tickets.' },
+                      { title: 'Clarity', desc: 'If I can\'t explain it simply, I don\'t understand it yet.' },
+                      { title: 'Depth', desc: 'I\'d rather know 5 things deeply than 50 things loosely.' },
+                      { title: 'Craft', desc: 'Code is temporary. The thinking behind it isn\'t.' },
+                      { title: 'Honesty', desc: 'I\'ll tell you what I don\'t know. That\'s a feature.' },
                     ].map((v) => (
                       <li key={v.title} className="flex items-start gap-2.5 text-sm">
                         <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-                        <span><span className="font-medium text-foreground">{v.title}</span> <span className="text-muted-foreground">- {v.desc}</span></span>
+                        <span><span className="font-medium text-foreground">{v.title}</span> <span className="text-muted-foreground">— {v.desc}</span></span>
                       </li>
                     ))}
                   </ul>
@@ -112,6 +137,9 @@ const AboutPage = () => {
                   <p className="text-sm text-foreground font-medium">B.E. in Computer Science</p>
                   <p className="text-sm text-muted-foreground">Visvesvaraya Technological University (VTU)</p>
                   <p className="text-xs text-muted-foreground mt-1">Aug 2021 - May 2025 · GPA: 9.00 / 10</p>
+                  <p className="text-xs text-muted-foreground/60 mt-2 italic">
+                    (Yes, I maintained a 9.0 while co-founding 4 clubs and doing 10+ hackathons. Sleep was... optional.)
+                  </p>
                 </div>
               </div>
             </motion.div>
@@ -119,9 +147,25 @@ const AboutPage = () => {
         </div>
       </section>
 
+      {/* Personal Note */}
+      <Section>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="max-w-3xl"
+        >
+          <blockquote className="border-l-2 border-primary/30 pl-6 py-2">
+            <p className="text-muted-foreground italic leading-relaxed">
+              "I think the best engineers are the ones who remember what it felt like to not understand something. That empathy — for the confused, the stuck, the overwhelmed — is what makes technical leadership actually work. I try to stay close to that feeling."
+            </p>
+          </blockquote>
+        </motion.div>
+      </Section>
+
       {/* Certifications */}
       <Section muted>
-        <SectionHeader label="Credentials" title="Certifications" />
+        <SectionHeader label="Credentials" title="Certifications" description="Proof I also do the structured learning thing." />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {certifications.map((cert, i) => (
             <motion.div
@@ -151,7 +195,8 @@ const AboutPage = () => {
       <Section>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div>
-            <h3 className="font-display text-xl text-foreground mb-5">Academic Highlights</h3>
+            <h3 className="font-display text-xl text-foreground mb-2">Academic Highlights</h3>
+            <p className="text-xs text-muted-foreground/60 mb-5 italic">The competitive streak that turned into engineering discipline</p>
             <ul className="space-y-3">
               {achievements.map((a, i) => (
                 <li key={i} className="flex items-start gap-2.5 text-sm">
@@ -162,7 +207,8 @@ const AboutPage = () => {
             </ul>
           </div>
           <div>
-            <h3 className="font-display text-xl text-foreground mb-5">Leadership & Community</h3>
+            <h3 className="font-display text-xl text-foreground mb-2">Leadership & Community</h3>
+            <p className="text-xs text-muted-foreground/60 mb-5 italic">Because building things is more fun when others are building too</p>
             <ul className="space-y-3">
               {leadership.map((l, i) => (
                 <li key={i} className="flex items-start gap-2.5 text-sm">
@@ -181,8 +227,8 @@ const AboutPage = () => {
           <SectionHeader
             centered
             label="Get in Touch"
-            title="Let's Connect"
-            description="Open to technical leadership roles, architecture consulting, freelance data & AI projects, and open-source collaboration."
+            title="Say hi. I mean it."
+            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated — I'd love to hear from you."
           />
 
           <motion.div
@@ -217,6 +263,10 @@ const AboutPage = () => {
                 </a>
               ))}
             </div>
+
+            <p className="text-xs text-muted-foreground/50 mt-4 italic">
+              P.S. — If you've read this far, we'd probably get along. Just saying.
+            </p>
           </motion.div>
         </div>
       </Section>

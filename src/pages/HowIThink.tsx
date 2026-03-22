@@ -1,31 +1,38 @@
 import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
+import { ButtonLink } from '@/components/CustomButton';
 
 const principles = [
   {
     title: 'Systems Over Tools',
-    content: 'I approach engineering primarily as a systems problem rather than a collection of tools or features. Tools change; principles persist. I think about how systems will age over time and how easily other engineers can understand, operate, and extend them. This mindset has shaped everything from metadata-driven pipeline design to 9-environment CI/CD architectures.',
+    content: 'I approach engineering primarily as a systems problem rather than a collection of tools or features. Tools change; principles persist. I think about how systems will age over time and how easily other engineers can understand, operate, and extend them.',
+    aside: 'I once spent 3 days choosing between two orchestration tools. Then realized the real question was whether we needed orchestration at all. We didn\'t.',
     insight: 'Technologies change. Principles persist.',
   },
   {
     title: 'Simple, Boring, and Correct',
-    content: 'I prefer simple, boring, and correct systems over clever but fragile ones. Every technical decision involves tradeoffs. I document decisions and their rationale, prefer reversible choices, and consistently think beyond whether something works to how it behaves under scale, failure, and changing requirements.',
+    content: 'I prefer simple, boring, and correct systems over clever but fragile ones. Every technical decision involves tradeoffs. I document decisions and their rationale, prefer reversible choices, and think beyond whether something works today.',
+    aside: 'My most reliable production system has zero clever hacks. It\'s so boring that nobody ever needs to debug it. That\'s the point.',
     insight: 'Clever breaks at 3am. Boring scales.',
   },
   {
     title: 'End-to-End Ownership',
-    content: 'I take full ownership of outcomes, not just deliverables. This means understanding the business context, owning architecture decisions, and staying accountable beyond the handoff. When I led the VMS programme, ownership meant everything from solo piloting a single opco to scaling the platform across 15+ operating companies with a team of 5.',
+    content: 'I take full ownership of outcomes, not just deliverables. This means understanding the business context, owning architecture decisions, and staying accountable beyond the handoff. When I led VMS, ownership meant everything from solo piloting a single opco to scaling across 15+.',
+    aside: 'I\'ve deployed my own code to production on a Sunday because waiting until Monday meant a client couldn\'t run their Monday reporting. Ownership isn\'t a 9-to-5 concept.',
     insight: 'Own the outcome, not the task.',
   },
   {
     title: 'AI is a Systems Problem',
-    content: 'My work in AI is grounded in real systems, not demos. I think about AI primarily in terms of integration, lifecycle management, monitoring, and reliability. PipelineIQ and QueryMind exist because I believe AI should be shipped as production infrastructure with observability, not as polished notebooks.',
+    content: 'My work in AI is grounded in real systems, not demos. I think about AI in terms of integration, lifecycle management, monitoring, and reliability. PipelineIQ and QueryMind exist because I believe AI should ship as production infrastructure with observability, not polished notebooks.',
+    aside: 'Every AI demo I\'ve seen works perfectly on stage. Every AI system I\'ve built has taught me that the model is 20% of the problem.',
     insight: 'A model without a system is a demo.',
   },
   {
     title: 'Clarity as a Force Multiplier',
-    content: 'Technical excellence means nothing without clear communication. I invest in clear documentation, well-structured proposals, and transparent status updates. As the primary liaison between our internal team and a UK client engineering team, I translate complexity for business stakeholders while maintaining precision for technical audiences.',
+    content: 'Technical excellence means nothing without clear communication. I invest in documentation, well-structured proposals, and transparent status updates. I translate complexity for business stakeholders while maintaining precision for technical audiences.',
+    aside: 'The best compliment I\'ve received: "I finally understand what the data team actually does." That took months of deliberate communication.',
     insight: 'If you can\'t explain it, you don\'t own it.',
   },
 ];
@@ -55,7 +62,7 @@ const HowIThinkPage = () => {
               How I Think
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Beyond technical skills, how someone approaches problems defines their impact. These are the principles I've built through shipping enterprise systems, leading teams, and making hard decisions under real constraints.
+              I've spent a lot of time thinking about how I think. Not in a navel-gazing way — but because the patterns behind decisions matter more than any individual decision. Here's what I've figured out so far.
             </p>
           </motion.div>
         </div>
@@ -79,12 +86,16 @@ const HowIThinkPage = () => {
                 </span>
               </div>
 
-              <div className="lg:col-span-7">
-                <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4">
+              <div className="lg:col-span-7 space-y-4">
+                <h2 className="font-display text-2xl md:text-3xl text-foreground">
                   {principle.title}
                 </h2>
                 <p className="text-muted-foreground leading-relaxed">
                   {principle.content}
+                </p>
+                {/* Personal aside */}
+                <p className="text-sm text-muted-foreground/60 italic border-l-2 border-border pl-4">
+                  {principle.aside}
                 </p>
               </div>
 
@@ -105,20 +116,30 @@ const HowIThinkPage = () => {
 
       {/* Quote */}
       <Section muted className="text-center">
-        <motion.blockquote
+        <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="max-w-3xl mx-auto"
+          className="max-w-3xl mx-auto space-y-8"
         >
-          <p className="font-display text-2xl md:text-3xl text-foreground mb-6 leading-relaxed">
-            "The best solutions come from understanding the problem deeply, not from having the best tools."
-          </p>
-          <cite className="text-muted-foreground not-italic font-mono text-sm">
-            — A principle I return to often
-          </cite>
-        </motion.blockquote>
+          <blockquote>
+            <p className="font-display text-2xl md:text-3xl text-foreground mb-6 leading-relaxed">
+              "The best solutions come from understanding the problem deeply, not from having the best tools."
+            </p>
+            <cite className="text-muted-foreground not-italic font-mono text-sm">
+              — A principle I return to often
+            </cite>
+          </blockquote>
+
+          <div className="pt-4">
+            <p className="text-sm text-muted-foreground mb-4">Curious how these principles show up in real systems?</p>
+            <ButtonLink to="/systems" variant="heroOutline" size="lg">
+              See it in practice
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </ButtonLink>
+          </div>
+        </motion.div>
       </Section>
     </>
   );

@@ -259,9 +259,12 @@ const HomePage = () => {
           viewport={{ once: true }}
           className="max-w-2xl mx-auto"
         >
-          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-6">Let's build something</h2>
-          <p className="text-lg text-muted-foreground mb-8">
+          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-4">Let's build something</h2>
+          <p className="text-lg text-muted-foreground mb-2">
             Open to collaboration, freelancing, and contribution opportunities.
+          </p>
+          <p className="text-sm text-muted-foreground/50 italic mb-8">
+            (Or just say hi. I read every email.)
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <ButtonLink to="/about" variant="hero" size="xl">
