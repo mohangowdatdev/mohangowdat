@@ -2,51 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
-/* MODERN DARK GLASSMORPHISM DESIGN SYSTEM
-   A design language for technical depth and modern confidence
-   All colors in HSL format
+/* ═══════════════════════════════════════════════════
+   DESIGN SYSTEM — Mohan Gowda T. Portfolio
+   ═══════════════════════════════════════════════════
+   Aesthetic: Dark glassmorphism, technical confidence
+   Primary: Teal/Cyan  |  Secondary: Soft Violet
+   Fonts: Space Grotesk (display) · Inter (body) · JetBrains Mono (code)
+   All colors in HSL format for consistency
 */
 
 @layer base {
   :root {
-    /* Core palette - Dark blue-black */
+    /* ── Core Palette ────────────────────────────── */
     --background: 222 47% 5%;
     --foreground: 216 12% 92%;
-    
-    /* Surface variations */
+
+    /* ── Surfaces ────────────────────────────────── */
     --card: 222 35% 8%;
     --card-foreground: 216 12% 92%;
     --popover: 222 35% 8%;
     --popover-foreground: 216 12% 92%;
-    
-    /* Primary - Teal/Cyan */
+
+    /* ── Primary — Teal/Cyan ─────────────────────── */
     --primary: 168 84% 63%;
     --primary-foreground: 222 47% 5%;
-    
-    /* Secondary - Soft Violet */
+
+    /* ── Secondary — Soft Violet ─────────────────── */
     --secondary: 263 70% 60%;
     --secondary-foreground: 0 0% 100%;
-    
-    /* Muted surfaces */
+
+    /* ── Muted ───────────────────────────────────── */
     --muted: 222 30% 12%;
     --muted-foreground: 218 11% 65%;
-    
-    /* Accent - Teal for interactions */
+
+    /* ── Accent — mirrors primary for interactions ─ */
     --accent: 168 84% 63%;
     --accent-foreground: 222 47% 5%;
-    
-    /* Low emphasis */
+
+    /* ── Low Emphasis ────────────────────────────── */
     --low-emphasis: 220 9% 46%;
-    
-    /* Functional */
+
+    /* ── Functional ──────────────────────────────── */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 222 20% 14%;
     --input: 222 20% 14%;
     --ring: 168 84% 63%;
     --radius: 0.75rem;
-    
-    /* Sidebar - matching theme */
+
+    /* ── Terminal Surface ────────────────────────── */
+    --terminal: 222 47% 4%;
+    --terminal-bar: 222 35% 7%;
+    --terminal-dot-red: 0 70% 55%;
+    --terminal-dot-yellow: 45 80% 55%;
+    --terminal-dot-green: 130 60% 45%;
+
+    /* ── Sidebar ─────────────────────────────────── */
     --sidebar-background: 222 35% 8%;
     --sidebar-foreground: 216 12% 92%;
     --sidebar-primary: 168 84% 63%;
@@ -55,13 +66,13 @@
     --sidebar-accent-foreground: 216 12% 92%;
     --sidebar-border: 222 20% 14%;
     --sidebar-ring: 168 84% 63%;
-    
-    /* Glassmorphism */
+
+    /* ── Glassmorphism ───────────────────────────── */
     --glass-bg: 0 0% 100% / 0.05;
     --glass-border: 0 0% 100% / 0.08;
     --glass-highlight: 0 0% 100% / 0.12;
-    
-    /* Gradients */
+
+    /* ── Gradients ───────────────────────────────── */
     --gradient-hero: radial-gradient(ellipse 80% 50% at 50% -20%, hsl(168 84% 63% / 0.15), transparent),
                      radial-gradient(ellipse 60% 40% at 80% 20%, hsl(263 70% 60% / 0.1), transparent);
     --gradient-glow-primary: radial-gradient(circle at center, hsl(168 84% 63% / 0.25), transparent 70%);
@@ -69,20 +80,20 @@
     --gradient-mesh: radial-gradient(at 40% 20%, hsl(168 84% 63% / 0.08) 0px, transparent 50%),
                      radial-gradient(at 80% 0%, hsl(263 70% 60% / 0.06) 0px, transparent 50%),
                      radial-gradient(at 0% 50%, hsl(168 84% 63% / 0.05) 0px, transparent 50%);
-    
-    /* Shadows */
+
+    /* ── Shadows ─────────────────────────────────── */
     --shadow-soft: 0 2px 8px -2px hsl(0 0% 0% / 0.2);
     --shadow-medium: 0 4px 16px -4px hsl(0 0% 0% / 0.3);
     --shadow-lift: 0 8px 30px -8px hsl(0 0% 0% / 0.4);
     --shadow-glow: 0 0 40px -10px hsl(168 84% 63% / 0.3);
-    
-    /* Typography */
-    --font-display: 'Space Grotesk', 'Sora', sans-serif;
+
+    /* ── Typography ──────────────────────────────── */
+    --font-display: 'Space Grotesk', sans-serif;
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
   }
 
-  /* Light mode - keeping dark as default */
+  /* ── Light Mode ──────────────────────────────── */
   .light {
     --background: 40 20% 98%;
     --foreground: 222 47% 11%;
@@ -100,6 +111,8 @@
     --accent-foreground: 0 0% 100%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
+    --terminal: 222 30% 6%;
+    --terminal-bar: 222 25% 10%;
     --glass-bg: 0 0% 0% / 0.02;
     --glass-border: 0 0% 0% / 0.05;
     --glass-highlight: 0 0% 0% / 0.08;
@@ -141,7 +154,7 @@
 }
 
 @layer components {
-  /* Glassmorphism panels */
+  /* ── Glass Panels ────────────────────────────── */
   .glass-panel {
     background: hsl(var(--glass-bg));
     backdrop-filter: blur(20px);
@@ -159,7 +172,7 @@
     box-shadow: var(--shadow-glow);
   }
 
-  /* Link underline animation */
+  /* ── Link Underline Animation ────────────────── */
   .link-underline {
     @apply relative inline-block;
   }
@@ -173,7 +186,7 @@
     @apply w-full;
   }
 
-  /* Card lift effect with glow */
+  /* ── Card Lift Effect ────────────────────────── */
   .card-lift {
     @apply transition-all duration-300 ease-out;
   }
@@ -183,12 +196,12 @@
     box-shadow: var(--shadow-lift), var(--shadow-glow);
   }
 
-  /* Section container */
+  /* ── Section Container ───────────────────────── */
   .section-container {
     @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
 
-  /* Stagger animation for reveals */
+  /* ── Stagger Reveal ──────────────────────────── */
   .stagger-reveal > * {
     opacity: 0;
     transform: translateY(20px);
@@ -202,12 +215,12 @@
   .stagger-reveal > *:nth-child(5) { animation-delay: 0.5s; }
   .stagger-reveal > *:nth-child(6) { animation-delay: 0.6s; }
 
-  /* Background variations */
+  /* ── Muted Section ───────────────────────────── */
   .section-muted {
     @apply bg-muted/30;
   }
 
-  /* Gradient text */
+  /* ── Gradient Text ───────────────────────────── */
   .text-gradient {
     @apply bg-gradient-to-r from-primary via-primary to-secondary bg-clip-text text-transparent;
   }
@@ -216,12 +229,12 @@
     @apply bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent;
   }
 
-  /* Accent line */
+  /* ── Accent Line ─────────────────────────────── */
   .accent-line {
     @apply h-[2px] bg-gradient-to-r from-primary to-secondary;
   }
 
-  /* Status badges */
+  /* ── Status Badges ───────────────────────────── */
   .status-active {
     @apply bg-emerald-500/20 text-emerald-400 border border-emerald-500/30;
   }
@@ -236,7 +249,7 @@
 }
 
 @layer utilities {
-  /* Hide scrollbar but allow scroll */
+  /* ── Scrollbar Hide ──────────────────────────── */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -246,7 +259,7 @@
     display: none;
   }
 
-  /* Noise texture overlay */
+  /* ── Noise Texture Overlay ───────────────────── */
   .noise-overlay::before {
     content: '';
     @apply absolute inset-0 pointer-events-none opacity-[0.07];
@@ -260,7 +273,7 @@
     background-size: 4px 4px;
   }
 
-  /* Grid pattern */
+  /* ── Grid Pattern ────────────────────────────── */
   .grid-pattern {
     background-image: 
       linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
@@ -268,7 +281,7 @@
     background-size: 48px 48px;
   }
 
-  /* Gradient backgrounds */
+  /* ── Gradient Backgrounds ────────────────────── */
   .bg-mesh-gradient {
     background: var(--gradient-mesh);
   }
@@ -278,7 +291,7 @@
   }
 }
 
-/* Keyframe animations */
+/* ── Keyframes ───────────────────────────────────── */
 @keyframes reveal {
   to {
     opacity: 1;
@@ -287,14 +300,8 @@
 }
 
 @keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fade-in {
@@ -303,29 +310,17 @@
 }
 
 @keyframes slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { 
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  50% { 
-    opacity: 0.8;
-    transform: scale(1.05);
-  }
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
+  0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-20px); }
 }
 
@@ -334,12 +329,12 @@
   100% { background-position: 200% 0; }
 }
 
-/* Focus visible styling */
+/* ── Focus Visible ───────────────────────────────── */
 :focus-visible {
   @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
 }
 
-/* Custom scrollbar for desktop */
+/* ── Custom Scrollbar (Desktop) ──────────────────── */
 @media (min-width: 768px) {
   ::-webkit-scrollbar {
     width: 6px;
