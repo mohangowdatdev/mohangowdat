@@ -13,6 +13,7 @@ import Expertise from "./pages/Expertise";
 import Leadership from "./pages/Leadership";
 import Exploring from "./pages/Exploring";
 import About from "./pages/About";
+import Resume from "./pages/Resume";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
