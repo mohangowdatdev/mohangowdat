@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { CyberBackground } from '@/components/CyberBackground';
 import { useState, useEffect } from 'react';
 import { Mail, Linkedin, Github, Twitter, MapPin, Coffee, Dumbbell, BookOpen, Gamepad2, Heart, Zap, Music, Utensils, Moon, Brain, Battery, Instagram } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
