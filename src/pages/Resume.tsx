@@ -241,7 +241,7 @@ const ResumePage = () => {
                 <MapPin className="w-4 h-4 text-primary/60" /> Bangalore, India
               </span>
               <span className="flex items-center gap-1.5">
-                <Briefcase className="w-4 h-4 text-primary/60" /> Sail Analytics
+                <Briefcase className="w-4 h-4 text-primary/60" /> Inclined Plane
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-primary/60" /> Since Aug 2024

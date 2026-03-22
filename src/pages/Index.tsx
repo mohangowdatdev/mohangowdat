@@ -64,7 +64,7 @@ const HomePage = () => {
               transition={{ duration: 0.5, delay: 0.08 }}
               className="font-body text-sm md:text-base text-muted-foreground tracking-wide mb-8"
             >
-              Senior Data Engineer · Sail Analytics · Bangalore
+              Senior Data Engineer · Inclined Plane · Bangalore
             </motion.p>
 
             {/* Main headline with rotating phrase */}

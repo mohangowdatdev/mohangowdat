@@ -75,7 +75,7 @@ const COMMANDS: Record<string, () => string> = {
   │    pipelines, Databricks transforms  │
   │                                      │
   │  ▸ Data Engineering Intern           │
-  │    Sail Analytics · Aug-Dec 2024     │
+  │    Sail Analytics LLP · Aug-Dec 2024 │
   │    Solo EDM pilot that triggered     │
   │    full EMEA programme rollout       │
   │                                      │
