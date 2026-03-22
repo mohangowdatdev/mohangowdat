@@ -1,41 +1,59 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Wrench, Lightbulb, Zap } from 'lucide-react';
+import { Activity, MessageSquare, Waves } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
 
 const works = [
   {
-    id: 'data-quality-monitor',
-    title: 'Data Quality Monitor',
-    status: 'Active',
-    statusColor: 'bg-emerald-500',
-    problem: 'Data teams spend too much time debugging data quality issues reactively.',
-    why: 'Early detection of data drift and schema changes prevents downstream chaos. Most monitoring tools are enterprise-heavy or require extensive setup.',
-    built: 'Lightweight CLI tool and dashboard for monitoring data pipelines. Integrates with common data warehouses. Configurable alerts for anomalies.',
-    direction: 'Expanding detection algorithms and adding collaborative features for teams.',
-    icon: Wrench,
+    id: 'pipelineiq',
+    title: 'PipelineIQ',
+    tagline: 'AI-Powered Pipeline Observability',
+    status: 'Building',
+    statusClass: 'status-beta',
+    problem: 'Production pipelines fail silently. Engineers spend ~25 minutes per incident manually triaging failures from raw, unstructured logs. Existing monitoring tools are enterprise-heavy or require extensive setup.',
+    solution: 'Real-time observability platform with LangChain + GPT-4o powered log analysis that auto-generates structured incident summaries, fires Slack alerts within 30 seconds, and tracks 50+ concurrent Airflow DAGs on live Grafana dashboards.',
+    stack: ['Python', 'LangChain', 'GPT-4o', 'FastAPI', 'Redis', 'Airflow', 'Grafana', 'Prometheus', 'Docker'],
+    highlights: [
+      'MTTD reduced from ~25min to <60 seconds',
+      '~91% root cause accuracy across 100+ failure scenarios',
+      'Sub-30s alerting from failure to delivered report',
+      'Redis-backed sub-second job state tracking',
+    ],
+    icon: Activity,
   },
   {
-    id: 'prompt-engineering-toolkit',
-    title: 'Prompt Engineering Toolkit',
-    status: 'Beta',
-    statusColor: 'bg-amber-500',
-    problem: 'Iterating on LLM prompts is tedious—no version control, no easy testing.',
-    why: 'Prompt engineering is becoming a critical skill, but tooling is immature. Teams need structured ways to develop, test, and deploy prompts.',
-    built: 'Local-first tool for managing prompt templates with variables. Supports A/B testing, version history, and export to common formats.',
-    direction: 'Adding team collaboration features and integration with major LLM providers.',
-    icon: Lightbulb,
+    id: 'querymind',
+    title: 'QueryMind',
+    tagline: 'Conversational NL-to-SQL Agent',
+    status: 'Building',
+    statusClass: 'status-beta',
+    problem: 'Business analysts struggle to extract insights from large datasets. Off-the-shelf NL-to-SQL tools hallucinate columns, generate ~34% invalid queries, and lack multi-turn context.',
+    solution: 'Production-grade conversational agent with schema-aware prompt architecture that dynamically injects real table structures, eliminating hallucinations. Runs live against a 5M+ row DuckDB dataset with confidence scoring on every response.',
+    stack: ['Python', 'LangChain', 'GPT-4o', 'DuckDB', 'FastAPI', 'Streamlit', 'HuggingFace', 'Docker'],
+    highlights: [
+      '10x improvement in query validity (34% to <3% invalid)',
+      'Multi-turn memory stable across 10+ query turns',
+      '200+ distinct NL query patterns handled',
+      '89% accuracy on ambiguous scenario flagging',
+    ],
+    icon: MessageSquare,
   },
   {
-    id: 'pipeline-cost-analyzer',
-    title: 'Pipeline Cost Analyzer',
-    status: 'Planning',
-    statusColor: 'bg-slate-400',
-    problem: 'Cloud data pipeline costs are opaque and often discovered too late.',
-    why: 'FinOps for data is nascent. Engineering teams need visibility into cost per pipeline, per query, per team before bills arrive.',
-    built: 'Designing a tool to connect to cloud cost APIs and data pipeline metadata to attribute costs accurately.',
-    direction: 'Early research phase. Validating approach with potential users.',
-    icon: Zap,
+    id: 'streamsentinel',
+    title: 'StreamSentinel',
+    tagline: 'Real-Time Streaming + AI Quality',
+    status: 'Planned',
+    statusClass: 'status-planning',
+    problem: 'Real-time data platforms need CDC capture, stream processing, and automated quality monitoring. Most teams bolt these on as afterthoughts, leading to fragile architectures with no lineage.',
+    solution: 'End-to-end streaming platform using Debezium CDC through Kafka into Flink, with GPT-4o auto-generating quality rules and Apache Atlas providing full data lineage across 6 pipeline stages.',
+    stack: ['Debezium', 'Kafka', 'Flink', 'Delta Lake', 'GPT-4o', 'Great Expectations', 'Apache Atlas', 'Docker'],
+    highlights: [
+      'CDC-to-dashboard latency under 2 seconds',
+      '10K+ events/sec with zero data loss',
+      'AI-generated quality rules covering 95%+ scenarios',
+      '8-container Docker Compose, single command deploy',
+    ],
+    icon: Waves,
   },
 ];
 
@@ -43,8 +61,8 @@ const WorksPage = () => {
   return (
     <>
       <SEOHead
-        title="Works - Indie Lab"
-        description="Independent tools and products I'm building. From data quality monitoring to prompt engineering—solving real problems in the data and AI space."
+        title="Indie Works"
+        description="Independent AI and data engineering tools I'm building. From pipeline observability to NL-to-SQL agents, solving real problems in the data space."
         path="/works"
       />
 
@@ -64,23 +82,22 @@ const WorksPage = () => {
               What I'm Building
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Independent products and tools. Not just experiments—focused attempts to solve 
-              real problems I've encountered. Each represents long-term thinking and product ownership.
+              Independent projects built to solve real problems I've encountered in production. Each represents end-to-end ownership: architecture to deployment.
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Works Grid */}
+      {/* Works */}
       <Section>
-        <div className="grid grid-cols-1 gap-8 md:gap-12">
+        <div className="grid grid-cols-1 gap-8 md:gap-10">
           {works.map((work, index) => (
             <motion.article
               key={work.id}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              transition={{ duration: 0.5, delay: index * 0.08 }}
               className="group p-6 md:p-8 lg:p-10 rounded-xl border border-border bg-card/50 hover:bg-card transition-all duration-300 card-lift"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -90,43 +107,44 @@ const WorksPage = () => {
                     <div className="p-2 rounded-lg bg-primary/10 text-primary">
                       <work.icon className="w-5 h-5" />
                     </div>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-white ${work.statusColor}`}>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${work.statusClass}`}>
                       {work.status}
                     </span>
                   </div>
-                  <h2 className="font-display text-2xl md:text-3xl text-foreground mb-2 group-hover:text-primary transition-colors">
+                  <h2 className="font-display text-2xl md:text-3xl text-foreground mb-1 group-hover:text-primary transition-colors">
                     {work.title}
                   </h2>
+                  <p className="text-sm text-primary/70 font-medium mb-4">{work.tagline}</p>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {work.stack.map((t) => (
+                      <span key={t} className="px-2 py-0.5 text-[10px] font-mono bg-muted text-muted-foreground rounded-full">{t}</span>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Content */}
-                <div className="lg:col-span-8 space-y-6">
+                <div className="lg:col-span-8 space-y-5">
                   <div>
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-primary mb-2">
-                      Problem
-                    </h3>
-                    <p className="text-muted-foreground">{work.problem}</p>
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-2">Problem</h3>
+                    <p className="text-muted-foreground text-sm">{work.problem}</p>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-primary mb-2">
-                      Why It Matters
-                    </h3>
-                    <p className="text-muted-foreground">{work.why}</p>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-primary mb-2">
-                      What I Built
-                    </h3>
-                    <p className="text-muted-foreground">{work.built}</p>
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-2">Solution</h3>
+                    <p className="text-muted-foreground text-sm">{work.solution}</p>
                   </div>
 
                   <div className="p-4 bg-muted/30 border border-border/50 rounded-lg">
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-amber mb-2">
-                      Current Direction
-                    </h3>
-                    <p className="text-foreground text-sm">{work.direction}</p>
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-3">Key Outcomes</h3>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {work.highlights.map((h, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm">
+                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary/60 shrink-0" />
+                          <span className="text-foreground/80">{h}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -147,12 +165,10 @@ const WorksPage = () => {
             Why I Build Independently
           </h2>
           <p className="text-muted-foreground mb-4">
-            Building products end-to-end teaches what no role in a large organization can. 
-            From user research to shipping, from marketing to support—owning the full lifecycle 
-            builds intuition that transfers to any leadership role.
+            Building end-to-end teaches what no role in a large organization can. From architecture to deployment, from user experience to observability. Owning the full lifecycle builds intuition that transfers to any leadership role.
           </p>
           <p className="text-muted-foreground">
-            These aren't side hustles. They're deliberate practice for the future.
+            These aren't side projects. They're deliberate investments in depth, shipped to learn, not to demo.
           </p>
         </motion.div>
       </Section>

@@ -1,68 +1,105 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Database, Cpu, Cloud, GitBranch } from 'lucide-react';
+import { Database, Cpu, Activity, Waves } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { Section, SectionHeader } from '@/components/Section';
+import { Section } from '@/components/Section';
 
 const caseStudies = [
   {
-    id: 'real-time-pipeline',
-    title: 'Real-Time Data Pipeline at Scale',
-    context: 'Enterprise financial services company processing millions of transactions daily.',
-    challenge: 'Legacy batch processing couldn\'t meet new regulatory requirements for near-real-time fraud detection.',
+    id: 'vms',
+    title: 'VMS: Visual Management System',
+    subtitle: 'Enterprise Flagship',
+    duration: '2024 - Present',
+    context: 'A FTSE-listed global industrial conglomerate needed to unify fragmented data across 15+ operating companies spanning Europe and Africa. Each opco ran different ERP systems with no shared schema or reporting layer.',
+    challenge: 'Legacy systems were siloed across JDE 8.11/9.2, Infor LN, SAP, Rascal, and MS Dynamics 365 CRM. No unified view existed. 20 fragmented dashboards served different teams with inconsistent numbers.',
     approach: [
-      'Designed event-driven architecture using Kafka for stream processing',
-      'Implemented exactly-once semantics to ensure data integrity',
-      'Built monitoring and alerting for pipeline health',
-      'Created graceful degradation patterns for system resilience',
+      'Designed a schema-agnostic, multi-ERP data unification platform using medallion architecture (Bronze > Silver > Gold)',
+      'Built 30+ parameterized, metadata-driven ADF pipelines with 10+ parameterized linked services for multi-opco ingestion',
+      'Engineered Databricks (PySpark) transformation layer delivering a snowflake schema of 5 facts and 12 dims (primary scope), with broader coverage of ~20 facts and ~40 dims',
+      'Implemented CDF-based incremental processing in Silver layer and RLS enforcement at Synapse + Power BI',
+      'Established CI/CD across 9 environments (Dev x3 > Test x3 > Pre-Prod > UAT > Prod) with full promotion gates and GDPR governance',
     ],
-    outcome: 'Reduced detection latency from 4 hours to under 30 seconds. System processes 2M+ events per hour with 99.9% uptime.',
-    tags: ['Kafka', 'Flink', 'PostgreSQL', 'Kubernetes'],
+    outcome: 'Processing 80M+ rows per ETL cycle across a terabyte-scale estate, 3x daily. Consolidated 20 dashboards into 1 unified Power BI report. Onboarded 15 previously invisible opcos. New opco onboarding reduced to 2-3 weeks (known ERP).',
+    metrics: [
+      { value: '80M+', label: 'Rows per ETL cycle' },
+      { value: '450+', label: 'Tables processed daily' },
+      { value: '15+', label: 'Operating companies' },
+      { value: '9', label: 'CI/CD environments' },
+    ],
+    tags: ['ADF', 'Databricks', 'PySpark', 'Delta Lake', 'Azure Synapse', 'Power BI', 'Terraform', 'DevOps'],
     icon: Database,
+    origin: 'Originated as a solo 4-month pilot on a single opco (EDM). Pilot success triggered the full 12-month EMEA programme rollout, subsequently led as team lead of 5 engineers.',
   },
   {
-    id: 'ml-infrastructure',
-    title: 'ML Model Serving Infrastructure',
-    context: 'E-commerce platform needing personalized recommendations at scale.',
-    challenge: 'Data science team had models in notebooks; needed production-grade serving with low latency.',
+    id: 'pipelineiq',
+    title: 'PipelineIQ',
+    subtitle: 'AI-Powered Pipeline Observability',
+    duration: '2025',
+    context: 'Production data pipelines running 50+ concurrent Airflow DAG jobs lacked intelligent monitoring. Teams spent ~25 minutes per incident manually triaging failures from raw logs.',
+    challenge: 'Raw failure logs are noisy and unstructured. Engineers waste time on manual root cause analysis, and critical SLA breaches go undetected until downstream impact surfaces.',
     approach: [
-      'Built feature store for consistent training/serving features',
-      'Designed model registry with versioning and rollback capabilities',
-      'Implemented A/B testing framework for safe model deployment',
-      'Created automated retraining pipelines with drift detection',
+      'Built a real-time observability platform monitoring 50+ concurrent Airflow DAG jobs with live Grafana dashboards (sub-10s refresh)',
+      'Engineered LangChain + GPT-4o log analysis engine that auto-generates structured incident summaries: root cause, affected stage, fix recommendation',
+      'Designed intelligent alerting layer delivering fully-written incident reports to Slack and email within 30 seconds of failure',
+      'Implemented Redis-backed job state store for sub-second status tracking across concurrent runs',
+      'Built Prometheus metrics pipeline: throughput, failure rate trends, anomaly spikes, 30-day rolling window',
     ],
-    outcome: 'Reduced model deployment time from weeks to hours. 15% improvement in recommendation click-through rates.',
-    tags: ['Python', 'MLflow', 'Redis', 'FastAPI'],
+    outcome: 'Cut mean-time-to-diagnosis from ~25 minutes to under 60 seconds. ~91% root cause accuracy across 100+ injected failure scenarios. Sub-30s alerting latency from failure to delivered report.',
+    metrics: [
+      { value: '<60s', label: 'Time to diagnosis' },
+      { value: '91%', label: 'RCA accuracy' },
+      { value: '50+', label: 'Concurrent DAGs' },
+      { value: '<30s', label: 'Alert latency' },
+    ],
+    tags: ['Python', 'LangChain', 'GPT-4o', 'FastAPI', 'Redis', 'Airflow', 'Grafana', 'Prometheus', 'Docker'],
+    icon: Activity,
+  },
+  {
+    id: 'querymind',
+    title: 'QueryMind',
+    subtitle: 'Conversational NL-to-SQL Agent',
+    duration: '2025',
+    context: 'Business analysts and non-technical stakeholders struggle to extract insights from large analytical datasets. Writing SQL requires training and context that most teams lack.',
+    challenge: 'Off-the-shelf NL-to-SQL tools hallucinate columns, generate invalid queries, and lack context awareness. A ~34% invalid SQL rate at baseline makes them unusable for production analytics.',
+    approach: [
+      'Built a production-grade conversational AI agent translating natural language into executable SQL against a 5M+ row DuckDB analytical dataset',
+      'Engineered schema-aware prompt architecture dynamically injecting real table structures at inference time, eliminating hallucinated columns',
+      'Implemented multi-turn conversation memory via LangChain session management, stable across 10+ query turns',
+      'Added confidence scoring and transparent assumption-flagging on every response',
+      'Dockerized with FastAPI backend and Streamlit frontend for one-command deployment',
+    ],
+    outcome: 'Reduced invalid SQL generation from ~34% baseline to under 3%, a 10x improvement. Multi-turn context retention stable across 10+ turns. 200+ distinct NL query patterns handled.',
+    metrics: [
+      { value: '10x', label: 'Query validity improvement' },
+      { value: '<3%', label: 'Invalid SQL rate' },
+      { value: '5M+', label: 'Row dataset' },
+      { value: '89%', label: 'Confidence accuracy' },
+    ],
+    tags: ['Python', 'LangChain', 'GPT-4o', 'DuckDB', 'FastAPI', 'Streamlit', 'HuggingFace', 'Docker'],
     icon: Cpu,
   },
   {
-    id: 'data-platform',
-    title: 'Multi-Cloud Data Platform',
-    context: 'Healthcare analytics company with strict compliance requirements.',
-    challenge: 'Data scattered across multiple clouds and on-premise systems. No unified governance.',
+    id: 'streamsentinel',
+    title: 'StreamSentinel',
+    subtitle: 'Real-Time Streaming + AI Quality',
+    duration: '2025',
+    context: 'Modern data platforms need real-time capabilities: CDC capture, stream processing, and automated quality monitoring. Most teams bolt these on as afterthoughts.',
+    challenge: 'Building a streaming platform that handles late-arriving events, out-of-order processing, and schema drift while maintaining data quality and full lineage is architecturally complex.',
     approach: [
-      'Designed medallion architecture for data quality progression',
-      'Implemented centralized data catalog with lineage tracking',
-      'Built access control layer meeting HIPAA requirements',
-      'Created self-service analytics layer for business users',
+      'Implemented Debezium CDC to capture row-level database changes, streaming through Kafka at 10,000+ events/sec into Apache Flink',
+      'Built Flink stateful operators handling late-arriving events, watermark management, and out-of-order processing',
+      'Designed AI-powered quality layer: GPT-4o introspects schemas and auto-generates validation rules (null checks, referential integrity, anomaly detection)',
+      'Integrated Great Expectations as execution engine with auto-regenerating rules on schema change',
+      'Added Apache Atlas for end-to-end data lineage across 6 pipeline stages, with Delta Lake sink for ACID guarantees and time-travel',
     ],
-    outcome: 'Unified 50+ data sources. Reduced compliance audit prep time by 80%. Enabled self-service analytics.',
-    tags: ['Databricks', 'Delta Lake', 'dbt', 'Terraform'],
-    icon: Cloud,
-  },
-  {
-    id: 'ci-cd-data',
-    title: 'DataOps Pipeline Transformation',
-    context: 'Fast-growing startup with fragile manual data processes.',
-    challenge: 'Data pipeline changes broke production frequently. No testing, no observability.',
-    approach: [
-      'Introduced data contract testing between producers and consumers',
-      'Built CI/CD pipeline for data transformations with staging environment',
-      'Implemented data quality checks with automated alerting',
-      'Created runbooks and incident response procedures',
+    outcome: 'End-to-end CDC-to-dashboard latency under 2 seconds. Sustaining 10,000+ events/sec with zero data loss. AI-generated quality rules covering 95%+ of standard validation scenarios.',
+    metrics: [
+      { value: '<2s', label: 'E2E latency' },
+      { value: '10K+', label: 'Events per second' },
+      { value: '95%+', label: 'Quality rule coverage' },
+      { value: '6', label: 'Lineage stages' },
     ],
-    outcome: 'Zero-downtime deployments. Reduced data incidents by 90%. Team velocity increased 3x.',
-    tags: ['dbt', 'GitHub Actions', 'Great Expectations', 'Airflow'],
-    icon: GitBranch,
+    tags: ['Debezium', 'Kafka', 'Flink', 'Delta Lake', 'GPT-4o', 'Great Expectations', 'Apache Atlas', 'Docker'],
+    icon: Waves,
   },
 ];
 
@@ -71,7 +108,7 @@ const SystemsPage = () => {
     <>
       <SEOHead
         title="Systems & Case Studies"
-        description="Deep dives into data engineering and AI systems I've designed and shipped. Real problems, architectural decisions, and outcomes."
+        description="Deep dives into enterprise data platforms, AI-powered observability, and production systems I've designed and shipped."
         path="/systems"
       />
 
@@ -91,8 +128,7 @@ const SystemsPage = () => {
               Systems & Case Studies
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Depth over breadth. Each project represents real challenges, thoughtful decisions, 
-              and measurable outcomes. Names and specifics are anonymized.
+              Enterprise platforms, AI-powered tools, and real-time systems. Each represents real engineering decisions, measurable outcomes, and production-grade craft.
             </p>
           </motion.div>
         </div>
@@ -100,7 +136,7 @@ const SystemsPage = () => {
 
       {/* Case Studies */}
       <Section>
-        <div className="space-y-16 md:space-y-24">
+        <div className="space-y-20 md:space-y-28">
           {caseStudies.map((study, index) => (
             <motion.article
               key={study.id}
@@ -113,23 +149,37 @@ const SystemsPage = () => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
                 {/* Left column - Meta */}
                 <div className="lg:col-span-4">
-                  <div className="sticky top-32">
+                  <div className="lg:sticky lg:top-32">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="p-2 rounded-lg bg-primary/10 text-primary">
                         <study.icon className="w-5 h-5" />
                       </div>
-                      <span className="text-xs font-medium tracking-widest uppercase text-muted-foreground">
-                        Case Study {String(index + 1).padStart(2, '0')}
+                      <span className="text-xs font-mono tracking-widest uppercase text-muted-foreground">
+                        {study.duration}
                       </span>
                     </div>
-                    <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4">
+                    <h2 className="font-display text-2xl md:text-3xl text-foreground mb-1">
                       {study.title}
                     </h2>
-                    <div className="flex flex-wrap gap-2">
+                    <p className="text-sm text-primary/80 font-medium mb-4">{study.subtitle}</p>
+
+                    {/* Metrics grid */}
+                    {study.metrics && (
+                      <div className="grid grid-cols-2 gap-3 mb-5">
+                        {study.metrics.map((m) => (
+                          <div key={m.label} className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                            <div className="font-display text-lg text-primary font-semibold">{m.value}</div>
+                            <div className="text-[11px] text-muted-foreground">{m.label}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-1.5">
                       {study.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-3 py-1 text-xs font-medium bg-muted text-muted-foreground rounded-full"
+                          className="px-2.5 py-1 text-[10px] font-mono font-medium bg-muted text-muted-foreground rounded-full"
                         >
                           {tag}
                         </span>
@@ -139,51 +189,55 @@ const SystemsPage = () => {
                 </div>
 
                 {/* Right column - Content */}
-                <div className="lg:col-span-8 space-y-8">
-                  {/* Context */}
+                <div className="lg:col-span-8 space-y-7">
+                  {study.origin && (
+                    <div className="p-4 bg-primary/5 border border-primary/15 rounded-lg">
+                      <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-1.5">
+                        Origin
+                      </h3>
+                      <p className="text-sm text-foreground/80">{study.origin}</p>
+                    </div>
+                  )}
+
                   <div>
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-primary mb-2">
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-2">
                       Context
                     </h3>
                     <p className="text-muted-foreground">{study.context}</p>
                   </div>
 
-                  {/* Challenge */}
                   <div>
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-primary mb-2">
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-2">
                       Challenge
                     </h3>
                     <p className="text-muted-foreground">{study.challenge}</p>
                   </div>
 
-                  {/* Approach */}
                   <div>
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-primary mb-3">
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-3">
                       Approach
                     </h3>
-                    <ul className="space-y-2">
+                    <ul className="space-y-2.5">
                       {study.approach.map((item, i) => (
                         <li key={i} className="flex items-start gap-3">
                           <span className="mt-2 w-1.5 h-1.5 rounded-full bg-primary/50 shrink-0" />
-                          <span className="text-muted-foreground">{item}</span>
+                          <span className="text-muted-foreground text-sm leading-relaxed">{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Outcome */}
-                  <div className="p-6 bg-muted/50 border border-border rounded-lg">
-                    <h3 className="text-sm font-medium uppercase tracking-wider text-primary mb-2">
+                  <div className="p-5 bg-muted/50 border border-border rounded-lg">
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-2">
                       Outcome
                     </h3>
-                    <p className="text-foreground font-medium">{study.outcome}</p>
+                    <p className="text-foreground font-medium text-sm leading-relaxed">{study.outcome}</p>
                   </div>
                 </div>
               </div>
 
-              {/* Divider */}
               {index < caseStudies.length - 1 && (
-                <div className="mt-16 md:mt-24 border-t border-border" />
+                <div className="mt-20 md:mt-28 border-t border-border" />
               )}
             </motion.article>
           ))}

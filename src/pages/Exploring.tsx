@@ -6,90 +6,46 @@ import { Section, SectionHeader } from '@/components/Section';
 const explorations = [
   {
     icon: Sparkles,
-    category: 'AI & LLMs',
-    title: 'Next-Generation AI Applications',
+    category: 'Data Engineering Frontier',
+    title: 'Next-Gen Data Platforms',
     items: [
-      {
-        topic: 'Agentic Systems',
-        description: 'Exploring architectures where LLMs can reason, plan, and execute multi-step tasks autonomously.',
-        status: 'Active research',
-      },
-      {
-        topic: 'RAG at Scale',
-        description: 'Advanced retrieval patterns, hybrid search, and knowledge graph integration for enterprise contexts.',
-        status: 'Building prototypes',
-      },
-      {
-        topic: 'Efficient Fine-tuning',
-        description: 'LoRA, QLoRA, and domain adaptation techniques for specialized use cases.',
-        status: 'Experimenting',
-      },
+      { topic: 'Apache Iceberg & Project Nessie', description: 'Open table formats and catalog federation. Delta vs Iceberg tradeoffs are increasingly expected at senior level.', status: 'Evaluating' },
+      { topic: 'Lakehouse Federation', description: 'Unity Catalog, Iceberg REST catalog, cross-platform querying without data movement.', status: 'Research' },
+      { topic: 'Microsoft Fabric', description: 'Unified analytics platform. DP-700 already held, leaning in hard on this ecosystem.', status: 'Active' },
+      { topic: 'Streaming-First Architecture', description: 'Flink SQL, Kafka Streams. Shifting from batch-first to stream-first thinking as default.', status: 'Building' },
     ],
   },
   {
     icon: Brain,
-    category: 'Technical Leadership',
-    title: 'Growing as a Leader',
+    category: 'AI & Agents',
+    title: 'AI in Data Systems',
     items: [
-      {
-        topic: 'Engineering Management',
-        description: 'Studying frameworks for team health, performance management, and creating high-trust environments.',
-        status: 'Ongoing study',
-      },
-      {
-        topic: 'Strategic Thinking',
-        description: 'Developing skills in roadmap planning, prioritization frameworks, and stakeholder alignment.',
-        status: 'Practicing',
-      },
-      {
-        topic: 'Organizational Design',
-        description: 'Understanding how team structures impact delivery, learning from team topologies and inverse Conway maneuver.',
-        status: 'Reading',
-      },
+      { topic: 'AI Agents in Pipelines', description: 'Self-healing pipelines, LLM-powered data quality, natural language interfaces for data operations.', status: 'Building' },
+      { topic: 'MCP & Agent Development Kit', description: 'Model Context Protocol and Google ADK for building production-grade AI agent systems.', status: 'Exploring' },
+      { topic: 'Vector Databases & Hybrid Search', description: 'pgvector, Pinecone, Weaviate moving into production RAG stacks. Evaluating for enterprise use cases.', status: 'Evaluating' },
+      { topic: 'Databricks Asset Bundles + MLflow', description: 'Production ML and data engineering convergence, replacing legacy deployment patterns.', status: 'Learning' },
     ],
   },
   {
     icon: Rocket,
-    category: 'Product & Business',
-    title: 'Building Products',
+    category: 'Data Ecosystem',
+    title: 'Tools & Patterns',
     items: [
-      {
-        topic: 'Developer Tools',
-        description: 'Understanding what makes developer tools successful—from adoption to retention.',
-        status: 'Applying learnings',
-      },
-      {
-        topic: 'Go-to-Market for Technical Products',
-        description: 'Learning how technical products find their audiences and achieve sustainable growth.',
-        status: 'Studying',
-      },
-      {
-        topic: 'Community Building',
-        description: 'Building engaged communities around technical products and open source.',
-        status: 'Early experiments',
-      },
+      { topic: 'dbt Semantic Layer + MetricFlow', description: 'Governed metric definitions becoming standard in enterprise data stacks.', status: 'Studying' },
+      { topic: 'MotherDuck + DuckDB', description: 'Serverless analytical engine gaining traction for lightweight analytics and local-first development.', status: 'Using' },
+      { topic: 'OpenTelemetry for Data', description: 'Standardized observability instrumentation for pipelines. Directly tied to PipelineIQ work.', status: 'Applying' },
+      { topic: 'Data Mesh Concepts', description: 'Decentralized domain-oriented data ownership. Directly relevant given multi-opco ERP background.', status: 'Studying' },
     ],
   },
   {
     icon: BookOpen,
-    category: 'Continuous Learning',
-    title: 'Always Learning',
+    category: 'Certifications & Growth',
+    title: 'Active Pursuits',
     items: [
-      {
-        topic: 'Systems Design Patterns',
-        description: 'Deepening knowledge of distributed systems patterns beyond what I\'ve directly implemented.',
-        status: 'Ongoing',
-      },
-      {
-        topic: 'Adjacent Technologies',
-        description: 'Keeping pulse on Rust, WebAssembly, and other technologies reshaping the data space.',
-        status: 'Exploring',
-      },
-      {
-        topic: 'Writing & Communication',
-        description: 'Investing in becoming a better technical writer and communicator.',
-        status: 'Daily practice',
-      },
+      { topic: 'Databricks Data Engineer Professional', description: 'In progress. Deep certification validating production Databricks and Spark expertise.', status: 'In Progress' },
+      { topic: 'Azure Solutions Architect Expert (AZ-305)', description: 'In progress. Expanding from data engineering into full cloud architecture scope.', status: 'In Progress' },
+      { topic: 'Technical Writing & Blogging', description: 'Building a writing habit around systems, data, and engineering decisions to clarify thinking.', status: 'Starting' },
+      { topic: 'Open Source Contributions', description: 'Targeting meaningful PRs to Airflow, Great Expectations, or dbt. Starting with documentation.', status: 'Planning' },
     ],
   },
 ];
@@ -99,7 +55,7 @@ const ExploringPage = () => {
     <>
       <SEOHead
         title="What I'm Exploring"
-        description="Current areas of exploration and learning. AI, leadership, product development—where I'm investing my attention."
+        description="Current areas of exploration: next-gen data platforms, AI agents, streaming architecture, and professional growth. Intentional learning aligned with where the industry is heading."
         path="/exploring"
       />
 
@@ -119,8 +75,7 @@ const ExploringPage = () => {
               What I'm Exploring
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Intentional growth across technical depth, leadership skills, and product thinking. 
-              Not scattered curiosity—focused exploration aligned with where I'm heading.
+              Intentional growth, not scattered curiosity. Each area here compounds toward where data engineering and AI systems are heading. I choose what will matter in 5 years.
             </p>
           </motion.div>
         </div>
@@ -129,7 +84,7 @@ const ExploringPage = () => {
       {/* Explorations */}
       <Section>
         <div className="space-y-16 md:space-y-20">
-          {explorations.map((section, sectionIndex) => (
+          {explorations.map((section) => (
             <motion.div
               key={section.category}
               initial={{ opacity: 0, y: 30 }}
@@ -137,66 +92,37 @@ const ExploringPage = () => {
               viewport={{ once: true, margin: '-100px' }}
               transition={{ duration: 0.5 }}
             >
-              {/* Section header */}
               <div className="flex items-center gap-3 mb-8">
                 <div className="p-2 rounded-lg bg-primary/10 text-primary">
                   <section.icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs font-medium tracking-widest uppercase text-muted-foreground block">
-                    {section.category}
-                  </span>
-                  <h2 className="font-display text-2xl text-foreground">
-                    {section.title}
-                  </h2>
+                  <span className="text-xs font-mono tracking-widest uppercase text-muted-foreground block">{section.category}</span>
+                  <h2 className="font-display text-2xl text-foreground">{section.title}</h2>
                 </div>
               </div>
 
-              {/* Items grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {section.items.map((item, itemIndex) => (
                   <motion.div
                     key={item.topic}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: itemIndex * 0.1 }}
-                    className="p-6 rounded-lg border border-border bg-card/30 hover:bg-card/60 transition-colors"
+                    transition={{ duration: 0.3, delay: itemIndex * 0.06 }}
+                    className="p-5 rounded-lg border border-border bg-card/30 hover:bg-card/60 transition-colors"
                   >
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="font-medium text-foreground">{item.topic}</h3>
-                      <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                        {item.status}
-                      </span>
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="font-medium text-foreground text-sm">{item.topic}</h3>
+                      <span className="text-[10px] font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded-full shrink-0 ml-2">{item.status}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {item.description}
-                    </p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
                   </motion.div>
                 ))}
               </div>
             </motion.div>
           ))}
         </div>
-      </Section>
-
-      {/* Philosophy */}
-      <Section muted className="text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="max-w-2xl mx-auto"
-        >
-          <h2 className="font-display text-2xl md:text-3xl text-foreground mb-6">
-            Learning With Intention
-          </h2>
-          <p className="text-muted-foreground">
-            I don't chase every new trend. I choose areas of exploration that compound—
-            skills and knowledge that will matter in 5 years, not just next quarter. 
-            The goal isn't to know everything, but to develop deep, transferable capabilities.
-          </p>
-        </motion.div>
       </Section>
     </>
   );

@@ -6,33 +6,33 @@ import { Section, SectionHeader } from '@/components/Section';
 const leadershipAreas = [
   {
     icon: Target,
-    title: 'Ownership & Decision-Making',
-    content: `I take full ownership of outcomes, not just deliverables. This means understanding the "why" behind every project, proactively identifying risks, and making decisions even with incomplete information. I believe leaders are defined by the decisions they make when things are uncertain.`,
-    example: 'Led architecture decisions for a critical migration with incomplete requirements, documenting assumptions and creating contingency plans that saved weeks when constraints changed.',
+    title: 'Technical Decision-Making',
+    content: 'I serve as the technical decision-maker across architecture, data modeling, orchestration, and platform design. I own platform reliability end-to-end: CI/CD across 9 environments with full promotion gates, feedback loops, and cost-aware scaling. When constraints are unclear, I make decisions, document assumptions, and create fallbacks.',
+    example: 'Led all architectural decisions for a FTSE-listed conglomerate\'s EMEA data platform, from schema-agnostic ERP ingestion patterns to 9-environment CI/CD promotion strategy.',
   },
   {
     icon: Users,
-    title: 'Mentorship & Team Development',
-    content: `Growing others is a force multiplier. I invest in helping team members develop both technical skills and professional judgment. This includes code reviews focused on teaching, 1:1s structured around growth, and creating environments where it's safe to make mistakes.`,
-    example: 'Mentored three junior engineers over two years, two of whom are now leading their own projects with high autonomy.',
+    title: 'Team Leadership & Mentorship',
+    content: 'I lead a team of 5 engineers (2 Senior DEs, 3 DEs), serving as both technical anchor and Scrum Master. Engineers come to me for architectural clarity, help untangling complex problems, and guidance when requirements are ambiguous. I invest in growing each person\'s technical judgment, not just their tool proficiency.',
+    example: 'Team grew from a solo pilot to 5 engineers over 12 months. Established code review culture, sprint planning rhythm, and cross-team delivery with UK client engineering.',
   },
   {
     icon: Compass,
     title: 'Driving Clarity in Ambiguity',
-    content: `Most valuable work happens in ambiguous spaces. I excel at breaking down vague problems into actionable chunks, defining success criteria, and creating momentum even when the path isn't clear. I ask the questions others aren't asking.`,
-    example: 'Took an undefined "improve data quality" initiative and turned it into a concrete roadmap with measurable outcomes, prioritized by business impact.',
+    content: 'Most valuable work happens in ambiguous spaces. I break vague problems into actionable chunks, define success criteria, and build momentum when the path isn\'t clear. The VMS programme itself started as an undefined pilot that I shaped into a structured, multi-opco rollout.',
+    example: 'Sole engineer on the EDM pilot. Delivered across ingestion fidelity, transformation accuracy, and pipeline stability. Outcome directly triggered the full EMEA-wide programme rollout.',
   },
   {
     icon: MessageSquare,
     title: 'Stakeholder Communication',
-    content: `Technical excellence means nothing without clear communication. I translate complex technical topics for business stakeholders, manage expectations proactively, and ensure alignment between what we're building and what the business needs.`,
-    example: 'Regularly present technical roadmaps to executive stakeholders, balancing technical accuracy with business relevance.',
+    content: 'I serve as primary liaison between our internal engineering team and the UK client engineering team, managing sprint planning, PR approvals, codebase governance, and cross-team delivery. I translate technical complexity for business stakeholders while maintaining precision for technical audiences.',
+    example: 'Conducted ~60 technical interviews as final-round evaluator for DE candidates. Led architecture proposals and data maturity assessments for ~10 enterprise client engagements.',
   },
   {
     icon: GitMerge,
-    title: 'Leading Through Influence',
-    content: `Not all leadership requires formal authority. I build trust through competence, collaborate across team boundaries, and drive alignment through shared understanding rather than mandates. I believe in leading by example.`,
-    example: 'Drove adoption of new testing practices across three teams by demonstrating value and building internal champions, without any formal authority over those teams.',
+    title: 'Community & Influence',
+    content: 'Leadership extends beyond the workplace. I co-founded 4 technical clubs in college including STIC, which grew into the largest multi-institute technical club under VTU spanning robotics, 3D printing, aerodynamics, and CUDA. I built an industry speaker network from the Bangalore tech community.',
+    example: 'Vice Chairperson of IEEE Student Chapter. One Docker-focused speaker session drew such demand it had to run twice in the same week. Active VTU Alumni Association member mentoring current students.',
   },
 ];
 
@@ -41,7 +41,7 @@ const LeadershipPage = () => {
     <>
       <SEOHead
         title="Leadership & Management"
-        description="My approach to leadership, team development, and driving outcomes. Building the skills to lead teams and organizations effectively."
+        description="Leading teams, driving architecture decisions, and building high-performing engineering cultures. Technical leadership grounded in craft."
         path="/leadership"
       />
 
@@ -61,9 +61,7 @@ const LeadershipPage = () => {
               Leadership & Management
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Technical expertise is the foundation. Leadership is the amplifier. 
-              I'm deliberately building the skills to lead teams, shape strategy, 
-              and drive organizational outcomes.
+              I function as a technical anchor for my team. My leadership style is calm, evidence-based, and outcome-focused. I value clear communication, explicit tradeoffs, and accountability.
             </p>
           </motion.div>
         </div>
@@ -81,33 +79,25 @@ const LeadershipPage = () => {
               transition={{ duration: 0.5 }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12"
             >
-              {/* Icon and title */}
               <div className="lg:col-span-4">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="p-2 rounded-lg bg-primary/10 text-primary">
                     <area.icon className="w-5 h-5" />
                   </div>
-                  <span className="text-xs font-medium tracking-widest uppercase text-muted-foreground">
+                  <span className="text-xs font-mono tracking-widest uppercase text-muted-foreground">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                 </div>
-                <h2 className="font-display text-2xl md:text-3xl text-foreground">
-                  {area.title}
-                </h2>
+                <h2 className="font-display text-2xl md:text-3xl text-foreground">{area.title}</h2>
               </div>
 
-              {/* Content */}
               <div className="lg:col-span-8 space-y-4">
-                <p className="text-muted-foreground leading-relaxed">
-                  {area.content}
-                </p>
-                <div className="p-4 bg-muted/30 border-l-2 border-amber rounded-r-lg">
-                  <span className="text-xs font-medium uppercase tracking-wider text-amber block mb-1">
+                <p className="text-muted-foreground leading-relaxed">{area.content}</p>
+                <div className="p-4 bg-primary/5 border-l-2 border-primary/30 rounded-r-lg">
+                  <span className="text-xs font-mono font-medium uppercase tracking-wider text-primary block mb-1">
                     In Practice
                   </span>
-                  <p className="text-sm text-foreground">
-                    {area.example}
-                  </p>
+                  <p className="text-sm text-foreground/80">{area.example}</p>
                 </div>
               </div>
             </motion.article>
@@ -118,21 +108,13 @@ const LeadershipPage = () => {
       {/* Vision */}
       <Section muted>
         <div className="max-w-3xl mx-auto text-center">
-          <SectionHeader
-            centered
-            label="Vision"
-            title="The Leader I'm Becoming"
-          />
-          <div className="space-y-6 text-muted-foreground">
+          <SectionHeader centered label="Vision" title="The Leader I'm Becoming" />
+          <div className="space-y-5 text-muted-foreground">
             <p>
-              I believe the best technical leaders maintain deep hands-on experience 
-              while developing the skills to scale their impact through others. 
-              They create environments where teams thrive, decisions are made 
-              close to the work, and outcomes matter more than output.
+              I see two paths that share the same foundation. One is leading high-performing teams on high-stakes AI and data systems, contributing to both technical outcomes and the growth of people. The other is founding my own company, delivering AI and data systems for serious clients while building products in parallel.
             </p>
             <p>
-              I'm building toward roles where I can shape not just systems, 
-              but the teams and organizations that build them.
+              Both paths rely on deep craft, trust, leadership, and systems ownership. I'm intentionally growing toward larger-scope technical leadership while remaining close to the craft.
             </p>
           </div>
         </div>

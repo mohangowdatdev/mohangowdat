@@ -52,7 +52,7 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="font-body text-lg md:text-xl font-medium text-foreground/90 mb-2"
+              className="font-body text-lg md:text-xl font-medium text-foreground/90 mb-2 tracking-tight"
             >
               Hi, I'm Mohan Gowda T.
             </motion.p>
@@ -64,7 +64,7 @@ const HomePage = () => {
               transition={{ duration: 0.5, delay: 0.08 }}
               className="font-body text-sm md:text-base text-muted-foreground tracking-wide mb-8"
             >
-              Senior Data Engineer · AI-Native Data Platforms
+              Senior Data Engineer · Sail Analytics · Bangalore
             </motion.p>
 
             {/* Main headline with rotating phrase */}
@@ -106,9 +106,9 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.25 }}
               className="font-body text-base md:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed"
             >
-              Architecting cloud-native data and AI systems with a multi-cloud, cloud-agnostic mindset, delivering
-              scalable platforms that advance organizations to enterprise-grade maturity. I partner with teams to shape
-              resilient architectures and contribute open-source systems grounded in craft.
+              Leading a team of 5 engineers building enterprise-scale data platforms on Azure.
+              Processing 80M+ rows per ETL cycle across 15+ operating companies. Actively building AI-powered
+              observability tools and open-source systems grounded in craft.
             </motion.p>
 
             {/* CTAs */}
@@ -159,10 +159,10 @@ const HomePage = () => {
       <Section>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: Users, label: "Team Lead", value: "Data Engineers" },
-            { icon: Database, label: "Platform", value: "Orchestration" },
-            { icon: Cloud, label: "Primary", value: "Azure + IaC" },
-            { icon: Brain, label: "Direction", value: "AI Systems" },
+            { icon: Users, label: "Team", value: "5 Engineers" },
+            { icon: Database, label: "Scale", value: "80M+ Rows/Cycle" },
+            { icon: Cloud, label: "Platform", value: "Azure · Multi-Cloud" },
+            { icon: Brain, label: "Building", value: "AI + Open Source" },
           ].map((item, index) => (
             <motion.div
               key={item.label}

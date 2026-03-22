@@ -3,77 +3,120 @@ import { Database, Cpu, Cloud, Settings, LineChart, Shield } from 'lucide-react'
 import { SEOHead } from '@/components/SEOHead';
 import { Section, SectionHeader } from '@/components/Section';
 
+const skillTiers = [
+  {
+    tier: 'Primary',
+    description: 'Daily production use, deep hands-on expertise',
+    items: [
+      'Python', 'SQL', 'PySpark', 'Bash',
+      'Azure Data Factory', 'Databricks', 'Delta Lake',
+      'Medallion Architecture', 'CDC / CDF',
+      'Metadata-Driven Pipelines',
+      'Azure Synapse Analytics', 'Azure DevOps',
+      'CI/CD Pipelines', 'Git',
+      'Power BI', 'RBAC / RLS', 'GDPR / PII Governance',
+    ],
+  },
+  {
+    tier: 'Working',
+    description: 'Built with, shipped in projects, confident to discuss',
+    items: [
+      'Apache Kafka', 'Apache Flink', 'Apache Airflow',
+      'dbt', 'Debezium', 'Spark Structured Streaming',
+      'Snowflake', 'BigQuery', 'DuckDB', 'PostgreSQL', 'MongoDB',
+      'Terraform', 'Docker', 'GitHub Actions',
+      'Prometheus', 'Grafana',
+      'FastAPI', 'Streamlit',
+      'LangChain', 'GPT-4o / OpenAI APIs', 'HuggingFace', 'RAG Pipelines',
+      'Great Expectations', 'Apache Atlas',
+      'AWS S3', 'AWS Glue', 'Redshift', 'ADLS',
+    ],
+  },
+  {
+    tier: 'Exploring',
+    description: 'Actively learning and evaluating',
+    items: [
+      'GCP Vertex AI', 'Azure AI Studio',
+      'MCP (Model Context Protocol)', 'ADK',
+      'Pinecone', 'Weaviate', 'pgvector',
+      'Microsoft Fabric', 'Apache Iceberg',
+      'dbt Semantic Layer', 'MotherDuck',
+      'OpenTelemetry', 'Data Mesh', 'Data Vault',
+    ],
+  },
+];
+
 const expertiseAreas = [
   {
     icon: Database,
-    title: 'Data Engineering Foundations',
-    description: 'Building reliable, scalable data infrastructure that supports analytics and ML workloads.',
+    title: 'Data Platform Engineering',
+    description: 'Designing and operating enterprise-scale data platforms with metadata-driven architecture, medallion lakehouse patterns, and multi-source ERP ingestion.',
     skills: [
-      'Distributed data processing (Spark, Flink)',
-      'Data warehousing & lake architectures',
-      'ETL/ELT pipeline design & orchestration',
-      'Data modeling & dimensional design',
-      'SQL performance optimization',
+      'Schema-agnostic pipeline design',
+      'Medallion architecture (Bronze > Silver > Gold)',
+      'Metadata-driven orchestration with ADF',
+      'Dimensional modeling (snowflake schema)',
+      'CDF-based incremental processing',
     ],
   },
   {
     icon: Cpu,
-    title: 'AI Systems Integration',
-    description: 'Moving ML models from notebooks to production with reliability and observability.',
+    title: 'AI Systems & LLM Engineering',
+    description: 'Building production AI tools: NL-to-SQL agents, LLM-powered observability, and RAG pipelines. AI is a systems problem first.',
     skills: [
-      'ML pipeline architecture',
-      'Feature store design & implementation',
-      'Model serving infrastructure',
-      'LLM application development',
-      'RAG system architecture',
+      'LangChain + GPT-4o integration',
+      'Schema-aware prompt architecture',
+      'RAG pipeline design',
+      'Confidence scoring & assumption flagging',
+      'Multi-turn conversation memory',
     ],
   },
   {
     icon: Cloud,
-    title: 'Cloud & Platform',
-    description: 'Designing cloud-native data platforms that balance cost, performance, and security.',
+    title: 'Cloud & Infrastructure',
+    description: 'Azure-primary with multi-cloud fluency. Terraform-managed infrastructure with full CI/CD across environments.',
     skills: [
-      'AWS, GCP, Azure data services',
-      'Infrastructure as Code (Terraform)',
-      'Kubernetes for data workloads',
-      'Cost optimization & FinOps',
-      'Multi-cloud strategies',
+      'Azure (ADF, Databricks, Synapse, ADLS, DevOps)',
+      'AWS (S3, Glue, Redshift)',
+      'GCP (BigQuery, Vertex AI)',
+      'Terraform for IaC',
+      '9-environment CI/CD pipelines',
     ],
   },
   {
     icon: Settings,
     title: 'DataOps & Reliability',
-    description: 'Applying software engineering best practices to data systems.',
+    description: 'Production-grade operations: monitoring, alerting, incident response, and cost-aware scaling with full governance.',
     skills: [
-      'CI/CD for data pipelines',
-      'Data quality testing frameworks',
-      'Incident response & runbooks',
-      'Monitoring & alerting systems',
-      'Documentation & knowledge sharing',
+      'Prometheus + Grafana observability',
+      'Data quality with Great Expectations',
+      'Automated incident reporting',
+      'PII/GDPR governance',
+      'Cost-aware pipeline scaling',
     ],
   },
   {
     icon: LineChart,
-    title: 'Production AI Mindset',
-    description: 'Understanding what it takes to run AI systems reliably at scale.',
+    title: 'Stream Processing',
+    description: 'Real-time data architectures with CDC capture, stateful stream processing, and event-driven pipelines.',
     skills: [
-      'Model monitoring & drift detection',
-      'A/B testing for ML systems',
-      'Rollback & canary deployment',
-      'Latency optimization',
-      'Cost-aware model selection',
+      'Debezium CDC capture',
+      'Apache Kafka (10K+ events/sec)',
+      'Apache Flink stateful operators',
+      'Watermark & late-arrival handling',
+      'Delta Lake ACID sinks',
     ],
   },
   {
     icon: Shield,
     title: 'Data Governance & Security',
-    description: 'Building data systems that meet compliance requirements without sacrificing usability.',
+    description: 'Enterprise-grade access control, lineage tracking, and compliance across multi-opco environments.',
     skills: [
-      'Access control & data masking',
-      'Audit logging & lineage',
-      'GDPR/HIPAA considerations',
-      'Data catalog implementation',
-      'Privacy-preserving techniques',
+      'Row-Level Security (Synapse + Power BI)',
+      'Apache Atlas data lineage',
+      'RBAC across 25-30 operating companies',
+      'PII classification & masking',
+      'Cross-environment promotion gates',
     ],
   },
 ];
@@ -83,7 +126,7 @@ const ExpertisePage = () => {
     <>
       <SEOHead
         title="AI & Data Expertise"
-        description="Deep technical expertise in data engineering, AI systems, and MLOps. Production-focused skills built through years of shipping real systems."
+        description="Deep expertise in data platform engineering, AI systems, cloud infrastructure, and production-grade DataOps. Built through shipping real enterprise systems."
         path="/expertise"
       />
 
@@ -103,15 +146,50 @@ const ExpertisePage = () => {
               AI & Data Expertise
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Skills built through years of designing, building, and maintaining production systems. 
-              Not a list of tools—an understanding of how to make things work at scale.
+              Not a list of buzzwords. This is what I can actually build, operate, and lead. Skills earned through shipping enterprise systems, not completing tutorials.
             </p>
           </motion.div>
         </div>
       </section>
 
+      {/* Skill Tiers */}
+      <Section muted>
+        <SectionHeader label="Stack" title="Technical Skills" description="Tiered by depth of hands-on experience." />
+        <div className="space-y-8">
+          {skillTiers.map((tier, idx) => (
+            <motion.div
+              key={tier.tier}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: idx * 0.1 }}
+              className="p-6 md:p-8 rounded-xl border border-border bg-card/50"
+            >
+              <div className="flex items-baseline gap-3 mb-1">
+                <h3 className="font-display text-lg text-foreground">{tier.tier}</h3>
+                <span className="text-xs text-muted-foreground font-mono">{tier.description}</span>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-4">
+                {tier.items.map((s) => (
+                  <span key={s} className={`px-3 py-1.5 text-xs font-mono rounded-full border ${
+                    idx === 0
+                      ? 'bg-primary/10 text-primary border-primary/20'
+                      : idx === 1
+                      ? 'bg-muted text-foreground/80 border-border'
+                      : 'bg-muted/50 text-muted-foreground border-border/50'
+                  }`}>
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </Section>
+
       {/* Expertise Grid */}
       <Section>
+        <SectionHeader label="Domains" title="Areas of Expertise" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {expertiseAreas.map((area, index) => (
             <motion.div
@@ -126,50 +204,19 @@ const ExpertisePage = () => {
                 <div className="p-2 rounded-lg bg-primary/10 text-primary">
                   <area.icon className="w-5 h-5" />
                 </div>
-                <h2 className="font-display text-xl text-foreground">
-                  {area.title}
-                </h2>
+                <h2 className="font-display text-lg text-foreground">{area.title}</h2>
               </div>
-              
-              <p className="text-muted-foreground mb-6">
-                {area.description}
-              </p>
-
+              <p className="text-sm text-muted-foreground mb-5">{area.description}</p>
               <ul className="space-y-2">
                 {area.skills.map((skill) => (
                   <li key={skill} className="flex items-start gap-2 text-sm">
-                    <span className="mt-2 w-1 h-1 rounded-full bg-primary shrink-0" />
+                    <span className="mt-1.5 w-1 h-1 rounded-full bg-primary shrink-0" />
                     <span className="text-muted-foreground">{skill}</span>
                   </li>
                 ))}
               </ul>
             </motion.div>
           ))}
-        </div>
-      </Section>
-
-      {/* Philosophy */}
-      <Section muted>
-        <div className="max-w-3xl mx-auto text-center">
-          <SectionHeader
-            centered
-            label="Approach"
-            title="Production Over Perfection"
-          />
-          <div className="space-y-6 text-muted-foreground">
-            <p>
-              I'm less interested in knowing every tool than in understanding the patterns 
-              that make systems work. Technologies change; principles persist.
-            </p>
-            <p>
-              My expertise comes from shipping—from debugging production incidents at 3am, 
-              from making tradeoffs under real constraints, from seeing what works and what 
-              doesn't when users depend on your systems.
-            </p>
-            <p className="text-foreground font-medium">
-              This is not a list of buzzwords. It's a reflection of what I can actually build.
-            </p>
-          </div>
         </div>
       </Section>
     </>
