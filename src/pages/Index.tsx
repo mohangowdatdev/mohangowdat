@@ -354,6 +354,7 @@ const HomePage = () => {
       {/* ═══ Hero Section ═══ */}
       <section className="relative min-h-screen flex items-center pt-20">
         <HeroBackground />
+        <FloatingHex />
         <div className="section-container relative z-10">
           <div className="relative">
             <div className="max-w-full lg:max-w-[55%]">
