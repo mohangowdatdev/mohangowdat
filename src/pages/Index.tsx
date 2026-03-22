@@ -436,7 +436,7 @@ const HomePage = () => {
       </section>
 
       {/* ═══ Marquee Ticker ═══ */}
-      <MarqueeTicker />
+      <MarqueeTicker headlines={hnStories.slice(0, 10).map(s => s.title)} />
 
       {/* ═══ Live Status Strip ═══ */}
       <Section>
