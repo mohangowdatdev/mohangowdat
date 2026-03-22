@@ -327,14 +327,17 @@ const AboutPage = () => {
         </motion.blockquote>
       </Section>
 
-      {/* Tic Tac Toe */}
+      {/* Games Section */}
       <Section muted>
         <SectionHeader
           centered
-          label="One More Game"
-          title="You've scrolled this far. Might as well play."
+          label="Arcade"
+          title="You've scrolled this far. Earn your stay."
         />
-        <TicTacToe />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+          <MemoryGame />
+          <TicTacToe />
+        </div>
         <motion.p
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -351,6 +354,9 @@ const AboutPage = () => {
           </a>.
         </motion.p>
       </Section>
+
+      {/* ADHD & FocusGlass - before you go */}
+      <FocusGlassStory />
 
       {/* Contact */}
       <Section>
