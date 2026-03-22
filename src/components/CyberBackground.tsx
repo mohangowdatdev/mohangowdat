@@ -103,41 +103,60 @@ export const CyberBackground = ({ variant = 'hero', className = '' }: CyberBackg
 
   return (
     <div className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}>
-      {/* Gradient radials from corners */}
+      {/* Soft gradient wash — subtle, not heavy */}
       <div className="absolute inset-0">
-        {/* Top-right corner radial — primary anchor glow */}
+        {/* Top-right primary glow — gentle */}
         <div
-          className="absolute -top-[20%] -right-[10%] w-[60%] h-[60%]"
+          className="absolute -top-[15%] -right-[10%] w-[55%] h-[55%]"
           style={{
-            background: `radial-gradient(ellipse at center, hsl(var(--primary) / ${isHero ? 0.12 : 0.04}), transparent 70%)`,
+            background: `radial-gradient(ellipse at center, hsl(var(--primary) / ${isHero ? 0.07 : 0.03}), transparent 70%)`,
           }}
         />
-        {/* Bottom-left corner radial */}
+        {/* Bottom-left secondary — very subtle */}
         <div
-          className="absolute -bottom-[15%] -left-[10%] w-[50%] h-[50%]"
+          className="absolute -bottom-[10%] -left-[8%] w-[40%] h-[40%]"
           style={{
-            background: `radial-gradient(ellipse at center, hsl(var(--secondary) / ${isHero ? 0.08 : 0.03}), transparent 70%)`,
+            background: `radial-gradient(ellipse at center, hsl(var(--secondary) / ${isHero ? 0.04 : 0.02}), transparent 70%)`,
           }}
         />
-        {/* Dim gradient wash across top — hero differentiator */}
-        <div
-          className="absolute inset-x-0 top-0 h-[60%]"
-          style={{
-            background: `linear-gradient(135deg, transparent 30%, hsl(var(--primary) / ${isHero ? 0.06 : 0.025}) 60%, hsl(var(--secondary) / ${isHero ? 0.04 : 0.015}) 100%)`,
-          }}
-        />
-        {isHero && (
-          <>
-            {/* Center glow */}
-            <div
-              className="absolute top-[20%] left-[30%] w-[40%] h-[40%]"
-              style={{
-                background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.04), transparent 60%)',
-              }}
-            />
-          </>
-        )}
       </div>
+
+      {/* ── Apple-style diagonal dot cascade: top-right → bottom-left ── */}
+      {/* Large dots — top right corner */}
+      <div
+        className="absolute -top-[5%] -right-[5%] w-[45%] h-[50%]"
+        style={{
+          opacity: isHero ? 0.18 : isSubtle ? 0.06 : 0.12,
+          backgroundImage: `radial-gradient(circle, hsl(var(--primary) / 0.5) 2px, transparent 2px)`,
+          backgroundSize: '28px 28px',
+          maskImage: 'linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 40%, transparent 70%)',
+          WebkitMaskImage: 'linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 40%, transparent 70%)',
+        }}
+      />
+      {/* Medium dots — mid layer */}
+      <div
+        className="absolute top-[5%] right-[5%] w-[50%] h-[55%]"
+        style={{
+          opacity: isHero ? 0.14 : isSubtle ? 0.04 : 0.09,
+          backgroundImage: `radial-gradient(circle, hsl(var(--primary) / 0.35) 1.2px, transparent 1.2px)`,
+          backgroundSize: '18px 18px',
+          backgroundPosition: '9px 9px',
+          maskImage: 'linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 50%, transparent 75%)',
+          WebkitMaskImage: 'linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 50%, transparent 75%)',
+        }}
+      />
+      {/* Fine dots — wide spread, very subtle */}
+      <div
+        className="absolute top-[10%] right-[0%] w-[60%] h-[65%]"
+        style={{
+          opacity: isHero ? 0.10 : isSubtle ? 0.03 : 0.06,
+          backgroundImage: `radial-gradient(circle, hsl(var(--primary) / 0.25) 0.7px, transparent 0.7px)`,
+          backgroundSize: '10px 10px',
+          backgroundPosition: '5px 5px',
+          maskImage: 'linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 45%, transparent 70%)',
+          WebkitMaskImage: 'linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 45%, transparent 70%)',
+        }}
+      />
 
       {/* Geometric shapes SVG overlay */}
       {!isSubtle && (
@@ -199,24 +218,13 @@ export const CyberBackground = ({ variant = 'hero', className = '' }: CyberBackg
         </svg>
       )}
 
-      {/* Salty dots / rough paper texture — denser on hero */}
+      {/* Micro paper texture — very subtle site-wide */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: isHero ? 0.12 : isSubtle ? 0.05 : 0.08,
-          backgroundImage: `radial-gradient(circle, hsl(var(--foreground) / 0.4) 0.5px, transparent 0.5px)`,
-          backgroundSize: '6px 6px',
-        }}
-      />
-
-      {/* Secondary finer dots layer for paper texture */}
-      <div
-        className="absolute inset-0"
-        style={{
-          opacity: isHero ? 0.06 : 0.03,
-          backgroundImage: `radial-gradient(circle, hsl(var(--foreground) / 0.2) 0.3px, transparent 0.3px)`,
-          backgroundSize: '3px 3px',
-          backgroundPosition: '1.5px 1.5px',
+          opacity: isHero ? 0.06 : isSubtle ? 0.03 : 0.04,
+          backgroundImage: `radial-gradient(circle, hsl(var(--foreground) / 0.3) 0.4px, transparent 0.4px)`,
+          backgroundSize: '5px 5px',
         }}
       />
 
