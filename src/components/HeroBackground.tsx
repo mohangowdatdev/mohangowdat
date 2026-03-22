@@ -219,6 +219,84 @@ export const HeroBackground = () => {
       {/* Mesh gradient for depth */}
       <div className="absolute inset-0 bg-mesh-gradient opacity-60" />
 
+      {/* Gradient radials from corners */}
+      <div
+        className="absolute -top-[15%] -right-[5%] w-[55%] h-[55%]"
+        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.1), transparent 70%)' }}
+      />
+      <div
+        className="absolute -bottom-[10%] -left-[8%] w-[45%] h-[45%]"
+        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--secondary) / 0.07), transparent 70%)' }}
+      />
+
+      {/* Geometric cyber shapes */}
+      <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1200 800">
+        {/* Hex outlines */}
+        {[
+          { cx: 1080, cy: 100, r: 70, rot: 15 },
+          { cx: 120, cy: 620, r: 55, rot: 30 },
+          { cx: 950, cy: 550, r: 40, rot: 0 },
+          { cx: 350, cy: 130, r: 30, rot: 10 },
+          { cx: 750, cy: 700, r: 50, rot: 25 },
+        ].map((h, i) => {
+          const pts = Array.from({ length: 6 }, (_, j) => {
+            const a = (Math.PI / 3) * j - Math.PI / 6;
+            return `${h.r * Math.cos(a)},${h.r * Math.sin(a)}`;
+          }).join(' ');
+          return (
+            <polygon
+              key={`hex-${i}`}
+              points={pts}
+              transform={`translate(${h.cx}, ${h.cy}) rotate(${h.rot})`}
+              fill="none"
+              stroke="hsl(var(--primary))"
+              strokeWidth="0.5"
+              opacity={0.08 - i * 0.01}
+            />
+          );
+        })}
+
+        {/* Pentagon outlines */}
+        {[
+          { cx: 1120, cy: 380, r: 45, rot: 20 },
+          { cx: 60, cy: 280, r: 35, rot: -15 },
+        ].map((p, i) => {
+          const pts = Array.from({ length: 5 }, (_, j) => {
+            const a = (2 * Math.PI / 5) * j - Math.PI / 2;
+            return `${p.r * Math.cos(a)},${p.r * Math.sin(a)}`;
+          }).join(' ');
+          return (
+            <polygon
+              key={`pent-${i}`}
+              points={pts}
+              transform={`translate(${p.cx}, ${p.cy}) rotate(${p.rot})`}
+              fill="none"
+              stroke="hsl(var(--secondary))"
+              strokeWidth="0.5"
+              opacity={0.06}
+            />
+          );
+        })}
+
+        {/* Diamond shapes */}
+        <rect x="935" y="235" width="28" height="28" transform="rotate(45, 949, 249)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" opacity="0.06" />
+        <rect x="688" y="88" width="22" height="22" transform="rotate(45, 699, 99)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" opacity="0.05" />
+
+        {/* Cyber connection lines */}
+        <line x1="1080" y1="100" x2="949" y2="249" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.08" />
+        <line x1="949" y1="249" x2="1120" y2="380" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.06" />
+        <line x1="120" y1="620" x2="60" y2="280" stroke="hsl(var(--secondary))" strokeWidth="0.3" opacity="0.05" />
+        <line x1="350" y1="130" x2="699" y2="99" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.04" />
+
+        {/* Dotted concentric circles from top-right */}
+        <circle cx="1150" cy="50" r="100" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" strokeDasharray="2 6" opacity="0.08" />
+        <circle cx="1150" cy="50" r="200" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1.5 8" opacity="0.05" />
+        <circle cx="1150" cy="50" r="340" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.03" />
+
+        {/* Dotted arc from bottom-left */}
+        <circle cx="50" cy="750" r="150" fill="none" stroke="hsl(var(--secondary))" strokeWidth="0.3" strokeDasharray="2 8" opacity="0.04" />
+      </svg>
+
       {/* Reactive grid canvas */}
       <canvas
         ref={canvasRef}
@@ -227,8 +305,24 @@ export const HeroBackground = () => {
         style={{ pointerEvents: isMobile ? 'none' : 'auto' }}
       />
 
-      {/* Noise texture */}
-      <div className="absolute inset-0 noise-overlay" />
+      {/* Rough paper / salty dots texture */}
+      <div
+        className="absolute inset-0"
+        style={{
+          opacity: 0.14,
+          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.4) 0.5px, transparent 0.5px)',
+          backgroundSize: '5px 5px',
+        }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          opacity: 0.07,
+          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.2) 0.3px, transparent 0.3px)',
+          backgroundSize: '3px 3px',
+          backgroundPosition: '1.5px 1.5px',
+        }}
+      />
 
       {/* Gradient fade to bottom */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
