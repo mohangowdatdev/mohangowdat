@@ -33,61 +33,72 @@ const COMMANDS: Record<string, () => string> = {
 ┌─ ABOUT ──────────────────────────────┐
 │                                      │
 │  Mohan Gowda T.                      │
-│  Lead Data Engineer @ Inclined Plane │
+│  Senior Data Engineer @ Sail Analytics│
+│  Bangalore, India                    │
 │                                      │
-│  I build data ecosystems, AI-native  │
-│  pipelines, and orchestration        │
-│  platforms. Systems-first thinker    │
-│  who stays hands-on with the craft.  │
+│  Building enterprise-scale data      │
+│  platforms on Azure. Leading a team  │
+│  of 5 engineers. Processing 80M+    │
+│  rows per ETL cycle across 15+      │
+│  operating companies in EMEA.       │
 │                                      │
-│  I lead a team of ~5 engineers,      │
-│  own architectural decisions, and    │
-│  ship production-grade systems.      │
+│  Systems-first thinker who stays    │
+│  hands-on with the craft.           │
 │                                      │
 └──────────────────────────────────────┘`,
 
   skills: () => `
   ╔══ CORE SKILLS ═══════════════════╗
   ║                                  ║
-  ║  Data Engineering    ████████░ 9 ║
-  ║  Cloud Architecture  ████████░ 8 ║
-  ║  AI/ML Systems       ███████░░ 7 ║
+  ║  Data Platforms      █████████ 9 ║
+  ║  Azure Ecosystem     █████████ 9 ║
+  ║  Pipeline Design     ████████░ 8 ║
+  ║  AI/LLM Systems      ███████░░ 7 ║
   ║  Team Leadership     ████████░ 8 ║
-  ║  DevOps & IaC        ████████░ 8 ║
+  ║  DevOps & Terraform  ████████░ 8 ║
   ║  System Design       █████████ 9 ║
-  ║  Open Source          ██████░░░ 6 ║
+  ║  Stream Processing   ██████░░░ 6 ║
   ║                                  ║
   ╚══════════════════════════════════╝`,
 
   experience: () => `
   ┌─ EXPERIENCE ─────────────────────────┐
   │                                      │
-  │  ▸ Lead Data Engineer                │
-  │    Inclined Plane · Current          │
-  │    Orchestration platform, Azure,    │
-  │    metadata-driven pipelines         │
+  │  ▸ Senior Data Engineer              │
+  │    Sail Analytics · Feb 2026-Present │
+  │    Team lead (5 engineers), EMEA     │
+  │    data platform, 9 env CI/CD       │
   │                                      │
   │  ▸ Data Engineer                     │
-  │    Sail Analytics · Previous         │
-  │    ETL systems, data warehousing,    │
-  │    analytics infrastructure          │
+  │    Sail Analytics · Dec 2024-Feb 2026│
+  │    450+ tables daily, 30+ ADF       │
+  │    pipelines, Databricks transforms  │
+  │                                      │
+  │  ▸ Data Engineering Intern           │
+  │    Sail Analytics · Aug-Dec 2024     │
+  │    Solo EDM pilot that triggered     │
+  │    full EMEA programme rollout       │
   │                                      │
   └──────────────────────────────────────┘`,
 
   projects: () => `
   ┌─ FEATURED SYSTEMS ───────────────────┐
   │                                      │
-  │  ◆ Data Orchestration Platform       │
-  │    Metadata-driven ETL with ADF      │
-  │    & dozens of control tables         │
+  │  ◆ VMS (Enterprise Flagship)         │
+  │    Schema-agnostic multi-ERP data    │
+  │    platform. 80M+ rows, 15+ opcos   │
   │                                      │
-  │  ◆ Multimodal AI Systems             │
-  │    NLP tools, ML classifiers in      │
-  │    production with monitoring        │
+  │  ◆ PipelineIQ                        │
+  │    AI-powered pipeline observability  │
+  │    LangChain + GPT-4o log analysis   │
   │                                      │
-  │  ◆ Open Source Tools                 │
-  │    Developer tools & community       │
-  │    contributions                     │
+  │  ◆ QueryMind                         │
+  │    NL-to-SQL agent. 10x improvement  │
+  │    in query validity over baseline   │
+  │                                      │
+  │  ◆ StreamSentinel                    │
+  │    Real-time CDC streaming + AI      │
+  │    quality monitoring platform       │
   │                                      │
   │  → Type 'links' for repositories    │
   └──────────────────────────────────────┘`,
