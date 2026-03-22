@@ -1,10 +1,148 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+
+/* ═══════════════════════════════════════════════════
+   HERO TERMINAL — Interactive portfolio CLI
+   Features: Typewriter output, staged loading,
+   virtual filesystem, 30+ commands
+   ═══════════════════════════════════════════════════ */
 
 interface HistoryEntry {
-  type: "input" | "output" | "error" | "system" | "ascii";
+  id: number;
+  type: "input" | "output" | "error" | "system" | "ascii" | "loading";
   content: string;
+  animate?: "typewriter" | "fade" | "none";
+  speed?: number; // ms per char for typewriter
 }
+
+let entryIdCounter = 0;
+const nextId = () => ++entryIdCounter;
+
+/* ─── Typewriter Component ────────────────────── */
+
+const TypewriterText = ({
+  text,
+  speed = 8,
+  onComplete,
+  className,
+}: {
+  text: string;
+  speed?: number;
+  onComplete?: () => void;
+  className?: string;
+}) => {
+  const [displayed, setDisplayed] = useState("");
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (text.length === 0) { setDone(true); onComplete?.(); return; }
+    let i = 0;
+    setDisplayed("");
+    const interval = setInterval(() => {
+      i++;
+      setDisplayed(text.slice(0, i));
+      if (i >= text.length) {
+        clearInterval(interval);
+        setDone(true);
+        onComplete?.();
+      }
+    }, speed);
+    return () => clearInterval(interval);
+  }, [text, speed]);
+
+  return (
+    <pre className={className} style={{ whiteSpace: "pre-wrap" }}>
+      {displayed}
+      {!done && <span className="inline-block w-[6px] h-[11px] bg-primary/80 animate-pulse ml-[1px] align-middle" />}
+    </pre>
+  );
+};
+
+/* ─── Loading Bar Component ───────────────────── */
+
+const LoadingBar = ({
+  label,
+  duration = 1200,
+  onComplete,
+}: {
+  label: string;
+  duration?: number;
+  onComplete?: () => void;
+}) => {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const steps = 20;
+    const stepTime = duration / steps;
+    let step = 0;
+    const interval = setInterval(() => {
+      step++;
+      setProgress(Math.min(step / steps, 1));
+      if (step >= steps) {
+        clearInterval(interval);
+        onComplete?.();
+      }
+    }, stepTime);
+    return () => clearInterval(interval);
+  }, [duration]);
+
+  const filled = Math.round(progress * 24);
+  const bar = "█".repeat(filled) + "░".repeat(24 - filled);
+  const pct = Math.round(progress * 100);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="font-mono text-[11px]"
+    >
+      <span className="text-muted-foreground/60">  {label} </span>
+      <span className="text-primary/80">[{bar}]</span>
+      <span className="text-muted-foreground/50"> {pct}%</span>
+      {pct === 100 && <span className="text-primary ml-1">✓</span>}
+    </motion.div>
+  );
+};
+
+/* ─── Spinner Component ───────────────────────── */
+
+const Spinner = ({ label, duration = 1500, onComplete }: {
+  label: string;
+  duration?: number;
+  onComplete?: () => void;
+}) => {
+  const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+  const [frame, setFrame] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const spinInterval = setInterval(() => {
+      setFrame(f => (f + 1) % frames.length);
+    }, 80);
+
+    const timeout = setTimeout(() => {
+      clearInterval(spinInterval);
+      setDone(true);
+      onComplete?.();
+    }, duration);
+
+    return () => { clearInterval(spinInterval); clearTimeout(timeout); };
+  }, [duration]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="font-mono text-[11px]"
+    >
+      {done ? (
+        <span className="text-primary">  ✓ {label}</span>
+      ) : (
+        <span className="text-primary/70">  {frames[frame]} {label}</span>
+      )}
+    </motion.div>
+  );
+};
 
 const ASCII_BANNER = `  ┌─────────────────────────────────┐
   │  mohan@portfolio ~ $           │
@@ -117,7 +255,7 @@ function getNode(path: string): FSNode | null {
   return node;
 }
 
-/* ─── Commands ────────────────────────────────── */
+/* ─── Data ────────────────────────────────────── */
 
 const fortunes = [
   '"The best systems are the ones nobody notices."',
@@ -200,7 +338,118 @@ const memes = [
    pages me at 3am."`,
 ];
 
-const MATRIX_ART = `
+/* ─── Staged Command Definitions ──────────────── */
+
+interface StagedStep {
+  type: 'spinner' | 'loading' | 'text';
+  label?: string;
+  content?: string;
+  duration?: number;
+  entryType?: HistoryEntry['type'];
+  animate?: HistoryEntry['animate'];
+  speed?: number;
+}
+
+function getHackStages(): StagedStep[] {
+  return [
+    { type: 'spinner', label: 'Initializing hack sequence...', duration: 800 },
+    { type: 'loading', label: 'Bypassing firewall', duration: 1000 },
+    { type: 'spinner', label: 'Accessing mainframe...', duration: 700 },
+    { type: 'loading', label: 'Decrypting credentials', duration: 1200 },
+    { type: 'spinner', label: 'Downloading secrets...', duration: 600 },
+    {
+      type: 'text',
+      entryType: 'ascii',
+      animate: 'typewriter',
+      speed: 6,
+      content: `
+  ╔══════════════════════════════════╗
+  ║                                  ║
+  ║  ACCESS GRANTED                  ║
+  ║                                  ║
+  ║  Secret: Mohan is just a guy     ║
+  ║  who really likes building       ║
+  ║  pipelines and drinking black    ║
+  ║  coffee at 2am.                  ║
+  ║                                  ║
+  ║  ... that's it. That's the hack. ║
+  ║                                  ║
+  ╚══════════════════════════════════╝`
+    },
+  ];
+}
+
+function getCoffeeStages(): StagedStep[] {
+  return [
+    { type: 'spinner', label: 'Grinding beans...', duration: 800 },
+    { type: 'loading', label: 'Brewing', duration: 1500 },
+    { type: 'spinner', label: 'Pouring...', duration: 500 },
+    {
+      type: 'text',
+      animate: 'typewriter',
+      speed: 10,
+      content: `
+  ╔═══════════════════════════╗
+  ║                           ║
+  ║    (  )   (  )   (  )    ║
+  ║   ╭─────────────────╮    ║
+  ║   │                 │    ║
+  ║   │  BLACK COFFEE   │    ║
+  ║   │  No sugar.      │    ║
+  ║   │                 │    ║
+  ║   ╰─────────────────╯    ║
+  ║     ═══════════════      ║
+  ║                           ║
+  ╚═══════════════════════════╝
+
+  ☕ Coffee ready. Time to build something.`
+    },
+  ];
+}
+
+function getPingStages(target: string): StagedStep[] {
+  return [
+    { type: 'text', content: `  PING ${target} (142.250.80.46): 56 data bytes`, animate: 'fade' },
+    { type: 'spinner', label: `Resolving ${target}...`, duration: 600 },
+    { type: 'text', content: `  64 bytes: icmp_seq=0 ttl=117 time=12.4ms`, animate: 'typewriter', speed: 12 },
+    { type: 'text', content: `  64 bytes: icmp_seq=1 ttl=117 time=11.8ms`, animate: 'typewriter', speed: 12 },
+    { type: 'text', content: `  64 bytes: icmp_seq=2 ttl=117 time=13.1ms`, animate: 'typewriter', speed: 12 },
+    { type: 'text', content: `  --- ping statistics ---\n  3 packets transmitted, 3 received, 0% loss\n\n  (This is fake. But my uptime is real.)`, animate: 'fade' },
+  ];
+}
+
+function getDockerStages(): StagedStep[] {
+  return [
+    { type: 'text', content: `  🐳 docker run mohan/career:latest`, animate: 'fade' },
+    { type: 'spinner', label: 'Pulling from mohan/career:latest...', duration: 800 },
+    { type: 'loading', label: 'Downloading layers', duration: 1200 },
+    { type: 'spinner', label: 'Extracting...', duration: 500 },
+    {
+      type: 'text',
+      animate: 'typewriter',
+      speed: 8,
+      content: `  Container started successfully.
+  EXPOSE 80M+ rows
+  EXPOSE unlimited-potential
+  HEALTHCHECK: passing ✓
+
+  Logs: "Currently building the future of
+         data engineering, one pipeline
+         at a time."`
+    },
+  ];
+}
+
+function getMatrixStages(): StagedStep[] {
+  return [
+    { type: 'spinner', label: 'Entering the matrix...', duration: 1000 },
+    { type: 'loading', label: 'Decoding reality', duration: 800 },
+    {
+      type: 'text',
+      entryType: 'ascii',
+      animate: 'typewriter',
+      speed: 5,
+      content: `
   ╔══════════════════════════════════╗
   ║ 01001000 01100101 01101100      ║
   ║ 01101100 01101111              ║
@@ -213,73 +462,67 @@ const MATRIX_ART = `
   ║ ▓▓▓▓░░▓▓░░▓▓▓▓░░▓▓░░▓▓        ║
   ║ ░░▓▓▓▓░░▓▓░░▓▓▓▓░░▓▓░░        ║
   ║ ▓▓░░▓▓▓▓░░▓▓░░▓▓▓▓░░▓▓        ║
-  ╚══════════════════════════════════╝`;
+  ╚══════════════════════════════════╝`
+    },
+  ];
+}
 
-const SNAKE_GAME = `
-  ┌── SNAKE (conceptual) ──────────┐
-  │                                │
-  │  ■ ■ ■ ■ ▸                    │
-  │              ●                 │
-  │                                │
-  │  Score: NaN  (it's a terminal) │
-  │                                │
-  │  JK. I built real games on the │
-  │  /about page though. Go check  │
-  │  out the typing speed test,    │
-  │  tic-tac-toe, memory game,     │
-  │  and reaction test!            │
-  │                                │
-  │  → /about                      │
-  └────────────────────────────────┘`;
+function getNeofetchStages(): StagedStep[] {
+  return [
+    { type: 'spinner', label: 'Fetching system info...', duration: 600 },
+    {
+      type: 'text',
+      animate: 'typewriter',
+      speed: 4,
+      content: `
+  ╭──────────────────────────────╮
+  │     ╱╲      mohan@portfolio  │
+  │    ╱  ╲     ──────────────── │
+  │   ╱    ╲    OS: Engineering  │
+  │  ╱──────╲   Shell: zsh 5.9  │
+  │ ╱        ╲  WM: systems     │
+  │╱──────────╲ Theme: dark     │
+  │            │ Editor: vscode  │
+  │  ▓▓▓▓▓▓▓  │ CPU: caffeine   │
+  │            │ GPU: ambition   │
+  │  ▓▓▓▓▓▓▓  │ Uptime: 4+ yrs │
+  │            │ Pkgs: too many  │
+  ╰──────────────────────────────╯
+   ████████████████████████████`
+    },
+  ];
+}
 
-const HACK_ART = `
-  [*] Initializing hack sequence...
-  [*] Bypassing firewall........... ✓
-  [*] Accessing mainframe.......... ✓
-  [*] Decrypting credentials....... ✓
-  [*] Downloading secrets.......... ✓
-
-  ╔══════════════════════════════════╗
-  ║                                  ║
-  ║  ACCESS GRANTED                  ║
-  ║                                  ║
-  ║  Secret: Mohan is just a guy     ║
-  ║  who really likes building       ║
-  ║  pipelines and drinking black    ║
-  ║  coffee at 2am.                  ║
-  ║                                  ║
-  ║  ... that's it. That's the hack. ║
-  ║                                  ║
-  ╚══════════════════════════════════╝`;
-
-const MOTIVATION = `
+function getSudoHireStages(): StagedStep[] {
+  return [
+    { type: 'text', content: '  [sudo] password for visitor: ********', animate: 'typewriter', speed: 30 },
+    { type: 'spinner', label: 'Verifying credentials...', duration: 800 },
+    { type: 'loading', label: 'Processing request', duration: 1000 },
+    {
+      type: 'text',
+      animate: 'typewriter',
+      speed: 8,
+      content: `
+  ✓ Request processed.
+  
   ┌─────────────────────────────────────┐
+  │  hiring_request.status = APPROVED   │
   │                                     │
-  │  "I started as a solo intern on a   │
-  │   4-month pilot. No templates, no   │
-  │   existing architecture, no senior  │
-  │   engineer to lean on.              │
+  │  Great choice! Send an email to:    │
+  │  hello@mohangowdat.com              │
   │                                     │
-  │   I built it end-to-end, delivered  │
-  │   it, and that success triggered    │
-  │   the full EMEA rollout.            │
-  │                                     │
-  │   I went from intern to leading a   │
-  │   team of 5 in 1.5 years.           │
-  │                                     │
-  │   100% salary hike in year 1.       │
-  │                                     │
-  │   The lesson? Nobody's coming to    │
-  │   save you. Build the thing."       │
-  │                                     │
-  │                    — Mohan Gowda T. │
-  └─────────────────────────────────────┘`;
+  │  Or better yet, DM on Instagram:    │
+  │  @mohangowda_t                      │
+  └─────────────────────────────────────┘`
+    },
+  ];
+}
 
 /* ─── Terminal Component ──────────────────────── */
 
 const INITIAL_HISTORY: HistoryEntry[] = [
-  { type: "ascii", content: ASCII_BANNER },
-  { type: "system", content: '  Welcome to my portfolio terminal! 🖥️\n  Type help or explore with ls, cd, cat.\n  Try: ls · cd projects · meme · hack · fortune' },
+  { id: nextId(), type: "ascii", content: ASCII_BANNER, animate: "none" },
+  { id: nextId(), type: "system", content: '  Welcome to my portfolio terminal! 🖥️\n  Type help or explore with ls, cd, cat.\n  Try: ls · cd projects · meme · hack · fortune', animate: "none" },
 ];
 
 export const HeroTerminal = () => {
@@ -289,6 +532,9 @@ export const HeroTerminal = () => {
   const [cmdHistoryIdx, setCmdHistoryIdx] = useState(-1);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [cwd, setCwd] = useState("/");
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [activeStages, setActiveStages] = useState<StagedStep[]>([]);
+  const [stageIndex, setStageIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -298,15 +544,46 @@ export const HeroTerminal = () => {
     'clear', 'whoami', 'uptime', 'fortune', 'neofetch', 'meme',
     'sudo', 'rm', 'git', 'ping', 'curl', 'make', 'vim', 'docker',
     '42', 'matrix', 'snake', 'hack', 'motivation', 'history',
+    'exit', 'quit', 'man', 'echo', 'date', 'top', 'htop',
   ];
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [history]);
+  }, [history, activeStages, stageIndex]);
 
-  const out = useCallback((content: string, type: HistoryEntry['type'] = 'output') => {
-    setHistory(prev => [...prev, { type, content }]);
+  const addEntry = useCallback((content: string, type: HistoryEntry['type'] = 'output', animate: HistoryEntry['animate'] = 'fade', speed?: number) => {
+    setHistory(prev => [...prev, { id: nextId(), type, content, animate, speed }]);
   }, []);
+
+  // Stage execution system
+  const runStages = useCallback((stages: StagedStep[]) => {
+    setIsProcessing(true);
+    setActiveStages(stages);
+    setStageIndex(0);
+  }, []);
+
+  const advanceStage = useCallback(() => {
+    setStageIndex(prev => {
+      const next = prev + 1;
+      if (next >= activeStages.length) {
+        // All stages done
+        setIsProcessing(false);
+        setActiveStages([]);
+        return 0;
+      }
+      return next;
+    });
+  }, [activeStages.length]);
+
+  // When a staged text completes, add it to history and advance
+  const handleStageComplete = useCallback(() => {
+    const stage = activeStages[stageIndex];
+    if (!stage) return;
+    if (stage.type === 'text') {
+      addEntry(stage.content || '', stage.entryType || 'output', 'none');
+    }
+    advanceStage();
+  }, [activeStages, stageIndex, addEntry, advanceStage]);
 
   const executeCommand = useCallback((raw: string) => {
     const trimmed = raw.replace(/^\//, "").trim();
@@ -314,7 +591,7 @@ export const HeroTerminal = () => {
     const cmd = parts[0]?.toLowerCase() || '';
     const args = parts.slice(1).join(' ');
 
-    setHistory(prev => [...prev, { type: "input", content: `${cwd === '/' ? '~' : '~' + cwd} ${raw}` }]);
+    addEntry(`${cwd === '/' ? '~' : '~' + cwd} ${raw}`, 'input', 'none');
     setSuggestions([]);
 
     if (!cmd) return;
@@ -327,54 +604,44 @@ export const HeroTerminal = () => {
       const target = args ? resolvePath(cwd, args) : cwd;
       const node = getNode(target);
       if (!node || node.type !== 'dir') {
-        out(`  ls: cannot access '${args || '.'}': Not a directory`, 'error');
+        addEntry(`  ls: cannot access '${args || '.'}': Not a directory`, 'error', 'fade');
         return;
       }
       const entries = Object.entries(node.children || {});
-      if (entries.length === 0) {
-        out('  (empty directory)');
-        return;
-      }
+      if (entries.length === 0) { addEntry('  (empty directory)', 'output', 'fade'); return; }
       const formatted = entries.map(([name, n]) =>
         n.type === 'dir' ? `  📁 ${name}/` : `  📄 ${name}`
       ).join('\n');
-      out(formatted);
+      addEntry(formatted, 'output', 'typewriter', 6);
       return;
     }
 
     if (cmd === 'cd') {
-      if (!args || args === '~' || args === '/') {
-        setCwd('/');
-        out('  ~');
-        return;
-      }
+      if (!args || args === '~' || args === '/') { setCwd('/'); addEntry('  ~', 'output', 'fade'); return; }
       const target = resolvePath(cwd, args);
       const node = getNode(target);
-      if (!node || node.type !== 'dir') {
-        out(`  cd: no such directory: ${args}`, 'error');
-        return;
-      }
+      if (!node || node.type !== 'dir') { addEntry(`  cd: no such directory: ${args}`, 'error', 'fade'); return; }
       setCwd(target);
-      out(`  ~${target}`);
+      addEntry(`  ~${target}`, 'output', 'fade');
       return;
     }
 
     if (cmd === 'cat') {
-      if (!args) { out('  cat: missing file argument', 'error'); return; }
+      if (!args) { addEntry('  cat: missing file argument', 'error', 'fade'); return; }
       const target = resolvePath(cwd, args);
       const node = getNode(target);
-      if (!node) { out(`  cat: ${args}: No such file or directory`, 'error'); return; }
-      if (node.type === 'dir') { out(`  cat: ${args}: Is a directory. Use 'ls' or 'cd'.`, 'error'); return; }
-      out(node.content || '  (empty file)');
+      if (!node) { addEntry(`  cat: ${args}: No such file or directory`, 'error', 'fade'); return; }
+      if (node.type === 'dir') { addEntry(`  cat: ${args}: Is a directory. Use 'ls' or 'cd'.`, 'error', 'fade'); return; }
+      addEntry(node.content || '  (empty file)', 'output', 'typewriter', 4);
       return;
     }
 
-    if (cmd === 'pwd') { out(`  ${cwd === '/' ? '/' : cwd}`); return; }
+    if (cmd === 'pwd') { addEntry(`  ${cwd === '/' ? '/' : cwd}`, 'output', 'fade'); return; }
 
     if (cmd === 'tree') {
       const target = args ? resolvePath(cwd, args) : cwd;
       const node = getNode(target);
-      if (!node || node.type !== 'dir') { out(`  tree: '${args || '.'}': Not a directory`, 'error'); return; }
+      if (!node || node.type !== 'dir') { addEntry(`  tree: '${args || '.'}': Not a directory`, 'error', 'fade'); return; }
       const lines: string[] = [];
       const walk = (n: FSNode, prefix: string, name: string) => {
         lines.push(`${prefix}${n.type === 'dir' ? '📁 ' : '📄 '}${name}`);
@@ -387,13 +654,13 @@ export const HeroTerminal = () => {
         }
       };
       walk(node, '  ', target === '/' ? '~' : target.split('/').pop() || '.');
-      out(lines.join('\n'));
+      addEntry(lines.join('\n'), 'output', 'typewriter', 3);
       return;
     }
 
     // ── Info commands ──
     if (cmd === 'help') {
-      out(`
+      addEntry(`
   ╔══ NAVIGATION ══════════════════════╗
   ║  ls [dir]      List directory      ║
   ║  cd <dir>      Change directory    ║
@@ -430,14 +697,14 @@ export const HeroTerminal = () => {
   ╚════════════════════════════════════╝
   
   💡 Pro tip: Navigate with ls/cd/cat
-     to discover hidden content!`);
+     to discover hidden content!`, 'output', 'typewriter', 2);
       return;
     }
 
     if (cmd === 'clear') { setHistory(INITIAL_HISTORY); return; }
 
     if (cmd === 'about') {
-      out(`
+      addEntry(`
   ┌─ ABOUT ──────────────────────────────┐
   │                                      │
   │  Mohan Gowda T.                      │
@@ -454,12 +721,12 @@ export const HeroTerminal = () => {
   │  hands-on with the craft.           │
   │                                      │
   │  → cd about/ for more details       │
-  └──────────────────────────────────────┘`);
+  └──────────────────────────────────────┘`, 'output', 'typewriter', 4);
       return;
     }
 
     if (cmd === 'skills') {
-      out(`
+      addEntry(`
   ╔══ CORE SKILLS ═══════════════════╗
   ║                                  ║
   ║  Data Platforms      █████████ 9 ║
@@ -473,12 +740,12 @@ export const HeroTerminal = () => {
   ║                                  ║
   ╚══════════════════════════════════╝
   
-  → cd skills/ then cat <file> for details`);
+  → cd skills/ then cat <file> for details`, 'output', 'typewriter', 3);
       return;
     }
 
     if (cmd === 'experience') {
-      out(`
+      addEntry(`
   ┌─ EXPERIENCE ─────────────────────────┐
   │                                      │
   │  ▸ Lead Data Engineer                │
@@ -498,12 +765,12 @@ export const HeroTerminal = () => {
   │                                      │
   │  Velocity: Intern → DE → Lead in    │
   │  1.5 years. 100% hike in Y1.        │
-  └──────────────────────────────────────┘`);
+  └──────────────────────────────────────┘`, 'output', 'typewriter', 3);
       return;
     }
 
     if (cmd === 'projects') {
-      out(`
+      addEntry(`
   ┌─ FEATURED SYSTEMS ───────────────────┐
   │                                      │
   │  ◆ VMS (Enterprise Flagship)         │
@@ -523,12 +790,12 @@ export const HeroTerminal = () => {
   │    quality monitoring platform       │
   │                                      │
   │  → cd projects/<name> for deep dives │
-  └──────────────────────────────────────┘`);
+  └──────────────────────────────────────┘`, 'output', 'typewriter', 3);
       return;
     }
 
     if (cmd === 'philosophy') {
-      out(`
+      addEntry(`
   "Simple, boring, and correct beats
    clever but fragile — every time."
 
@@ -542,12 +809,12 @@ export const HeroTerminal = () => {
   │  06  If it can't run at 3am without  │
   │      you, it's not production-ready  │
   │                                      │
-  └──────────────────────────────────────┘`);
+  └──────────────────────────────────────┘`, 'output', 'typewriter', 5);
       return;
     }
 
     if (cmd === 'stack') {
-      out(`
+      addEntry(`
   ┌─ TECH STACK ─────────────────────────┐
   │                                      │
   │  Cloud     Azure · AWS · GCP         │
@@ -560,12 +827,12 @@ export const HeroTerminal = () => {
   │  Tools     dbt · Airflow · Docker    │
   │  Frontend  React · TypeScript · Vite │
   │                                      │
-  └──────────────────────────────────────┘`);
+  └──────────────────────────────────────┘`, 'output', 'typewriter', 3);
       return;
     }
 
     if (cmd === 'contact') {
-      out(`
+      addEntry(`
   ┌─ CONTACT ────────────────────────────┐
   │                                      │
   │  📧  hello@mohangowdat.com           │
@@ -578,24 +845,24 @@ export const HeroTerminal = () => {
   │  and contribution opportunities.     │
   │  DMs always open on Instagram.       │
   │                                      │
-  └──────────────────────────────────────┘`);
+  └──────────────────────────────────────┘`, 'output', 'typewriter', 4);
       return;
     }
 
     if (cmd === 'links') {
-      out(`  GitHub   → github.com/mohangowdatdev
+      addEntry(`  GitHub   → github.com/mohangowdatdev
   LinkedIn → linkedin.com/in/mohangowdat
   Insta    → instagram.com/mohangowda_t
   Site     → mohangowdat.com
-  Email    → hello@mohangowdat.com`);
+  Email    → hello@mohangowdat.com`, 'output', 'typewriter', 6);
       return;
     }
 
     if (cmd === 'whoami') {
-      out(`  visitor@mohan-portfolio — guest session
+      addEntry(`  visitor@mohan-portfolio — guest session
   Access level: read-only
   Clearance: full portfolio access
-  Hint: try 'cd secret' for hidden content ;)`);
+  Hint: try 'cd secret' for hidden content ;)`, 'output', 'typewriter', 8);
       return;
     }
 
@@ -606,185 +873,221 @@ export const HeroTerminal = () => {
       const months = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
       const years = Math.floor(months / 12);
       const rem = months % 12;
-      out(`  Engineering uptime: ${years > 0 ? years + ' year' + (years > 1 ? 's' : '') + ', ' : ''}${rem} months
+      addEntry(`  Engineering uptime: ${years > 0 ? years + ' year' + (years > 1 ? 's' : '') + ', ' : ''}${rem} months
   Promotion velocity: Intern → DE → Lead in 1.5 years
   Status: operational ✓ | All systems nominal
   Performance: 100% salary hike in year 1
-  Coffee consumed: ${Math.floor(diff / (1000 * 60 * 60 * 24)) * 3} cups (estimated)`);
+  Coffee consumed: ${Math.floor(diff / (1000 * 60 * 60 * 24)) * 3} cups (estimated)`, 'output', 'typewriter', 6);
       return;
     }
 
     if (cmd === 'fortune') {
-      out(`\n  🎯 ${fortunes[Math.floor(Math.random() * fortunes.length)]}`);
+      addEntry(`\n  🎯 ${fortunes[Math.floor(Math.random() * fortunes.length)]}`, 'output', 'typewriter', 12);
       return;
     }
 
     if (cmd === 'meme') {
-      out(memes[Math.floor(Math.random() * memes.length)]);
+      addEntry(memes[Math.floor(Math.random() * memes.length)], 'output', 'typewriter', 4);
       return;
     }
 
-    if (cmd === 'neofetch') {
-      out(`
-  ╭──────────────────────────────╮
-  │     ╱╲      mohan@portfolio  │
-  │    ╱  ╲     ──────────────── │
-  │   ╱    ╲    OS: Engineering  │
-  │  ╱──────╲   Shell: zsh 5.9  │
-  │ ╱        ╲  WM: systems     │
-  │╱──────────╲ Theme: dark     │
-  │            │ Editor: vscode  │
-  │  ▓▓▓▓▓▓▓  │ CPU: caffeine   │
-  │            │ GPU: ambition   │
-  │  ▓▓▓▓▓▓▓  │ Uptime: 4+ yrs │
-  │            │ Pkgs: too many  │
-  ╰──────────────────────────────╯
-   ████████████████████████████`);
+    // ── Staged animated commands ──
+    if (cmd === 'neofetch') { runStages(getNeofetchStages()); return; }
+    if (cmd === 'matrix') { runStages(getMatrixStages()); return; }
+    if (cmd === 'hack') { runStages(getHackStages()); return; }
+    if (cmd === 'motivation') {
+      addEntry(`
+  ┌─────────────────────────────────────┐
+  │                                     │
+  │  "I started as a solo intern on a   │
+  │   4-month pilot. No templates, no   │
+  │   existing architecture, no senior  │
+  │   engineer to lean on.              │
+  │                                     │
+  │   I built it end-to-end, delivered  │
+  │   it, and that success triggered    │
+  │   the full EMEA rollout.            │
+  │                                     │
+  │   I went from intern to leading a   │
+  │   team of 5 in 1.5 years.           │
+  │                                     │
+  │   100% salary hike in year 1.       │
+  │                                     │
+  │   The lesson? Nobody's coming to    │
+  │   save you. Build the thing."       │
+  │                                     │
+  │                    — Mohan Gowda T. │
+  └─────────────────────────────────────┘`, 'output', 'typewriter', 6);
+      return;
+    }
+
+    if (cmd === 'snake') {
+      addEntry(`
+  ┌── SNAKE (conceptual) ──────────┐
+  │                                │
+  │  ■ ■ ■ ■ ▸                    │
+  │              ●                 │
+  │                                │
+  │  Score: NaN  (it's a terminal) │
+  │                                │
+  │  JK. I built real games on the │
+  │  /about page though. Go check  │
+  │  out the typing speed test,    │
+  │  tic-tac-toe, memory game,     │
+  │  and reaction test!            │
+  │                                │
+  │  → /about                      │
+  └────────────────────────────────┘`, 'output', 'typewriter', 4);
+      return;
+    }
+
+    if (cmd === '42') {
+      addEntry(`  The Answer to the Ultimate Question of Life,
+  the Universe, and Everything.
+
+  ...but what was the question?
+  (Hint: it's probably about data pipelines)`, 'output', 'typewriter', 10);
       return;
     }
 
     if (cmd === 'history') {
-      if (cmdHistory.length === 0) { out('  No command history yet.'); return; }
-      out(cmdHistory.slice(0, 15).map((c, i) => `  ${String(i + 1).padStart(3)}  ${c}`).reverse().join('\n'));
+      if (cmdHistory.length === 0) { addEntry('  No command history yet.', 'output', 'fade'); return; }
+      addEntry(cmdHistory.slice(0, 15).map((c, i) => `  ${String(i + 1).padStart(3)}  ${c}`).reverse().join('\n'), 'output', 'typewriter', 6);
       return;
     }
 
-    if (cmd === 'matrix') { out(MATRIX_ART, 'ascii'); return; }
-    if (cmd === 'snake') { out(SNAKE_GAME); return; }
-    if (cmd === 'hack') { out(HACK_ART, 'ascii'); return; }
-    if (cmd === 'motivation') { out(MOTIVATION); return; }
-    if (cmd === '42') { out('  The Answer to the Ultimate Question of Life,\n  the Universe, and Everything.\n\n  ...but what was the question?\n  (Hint: it\'s probably about data pipelines)'); return; }
-
-    // ── Easter egg commands ──
+    // ── Easter egg staged commands ──
     if (cmd === 'sudo') {
       if (args.toLowerCase().includes('hire')) {
-        out(`
-  [sudo] password for visitor: ********
-  
-  ✓ Request processed.
-  
-  ┌─────────────────────────────────────┐
-  │  hiring_request.status = APPROVED   │
-  │                                     │
-  │  Great choice! Send an email to:    │
-  │  hello@mohangowdat.com              │
-  │                                     │
-  │  Or better yet, DM on Instagram:    │
-  │  @mohangowda_t                      │
-  └─────────────────────────────────────┘`);
+        runStages(getSudoHireStages());
       } else {
-        out(`  [sudo] Nice try. You don't have permission.\n  But you can always try 'sudo hire mohan' ;)`);
+        addEntry(`  [sudo] Nice try. You don't have permission.\n  But you can always try 'sudo hire mohan' ;)`, 'output', 'typewriter', 10);
       }
       return;
     }
 
     if (cmd === 'rm') {
       if (trimmed.includes('-rf')) {
-        out(`  rm: permission denied. Nice try though! 🛡️\n\n  You can't delete my bugs.\n  They're not bugs, they're undocumented features.\n\n  (...okay, some of them are bugs)`);
+        addEntry(`  rm: permission denied. Nice try though! 🛡️\n\n  You can't delete my bugs.\n  They're not bugs, they're undocumented features.\n\n  (...okay, some of them are bugs)`, 'output', 'typewriter', 8);
       } else {
-        out(`  rm: this is a read-only portfolio terminal, friend.`);
+        addEntry(`  rm: this is a read-only portfolio terminal, friend.`, 'output', 'fade');
       }
       return;
     }
 
     if (cmd === 'git') {
       if (args.includes('blame')) {
-        out(`  git blame life\n\n  Author: Parents (initial commit)\n  Author: University (feature/education)\n  Author: Mohan (refactor/everything-else)\n\n  Commit message: "built different, shipped different"`);
+        addEntry(`  git blame life\n\n  Author: Parents (initial commit)\n  Author: University (feature/education)\n  Author: Mohan (refactor/everything-else)\n\n  Commit message: "built different, shipped different"`, 'output', 'typewriter', 8);
       } else if (args.includes('push') && args.includes('force')) {
-        out(`  ⚠️  git push --force?\n  That's a cry for help, not a deployment strategy.`);
+        addEntry(`  ⚠️  git push --force?\n  That's a cry for help, not a deployment strategy.`, 'output', 'typewriter', 10);
       } else if (args.includes('commit')) {
-        out(`  feat: portfolio terminal now has ${allCommands.length}+ commands\n  chore: added memes because life is short`);
+        addEntry(`  feat: portfolio terminal now has ${allCommands.length}+ commands\n  chore: added memes because life is short`, 'output', 'typewriter', 8);
       } else {
-        out(`  This isn't a real git repo (yet).\n  But if it were, it'd have zero merge conflicts\n  because I'd be the only contributor. 😎`);
+        addEntry(`  This isn't a real git repo (yet).\n  But if it were, it'd have zero merge conflicts\n  because I'd be the only contributor. 😎`, 'output', 'typewriter', 8);
       }
       return;
     }
 
     if (cmd === 'ping') {
-      out(`  PING ${args || 'google.com'} (142.250.80.46): 56 data bytes\n  64 bytes: icmp_seq=0 ttl=117 time=12.4ms\n  64 bytes: icmp_seq=1 ttl=117 time=11.8ms\n  64 bytes: icmp_seq=2 ttl=117 time=13.1ms\n  --- ping statistics ---\n  3 packets transmitted, 3 received, 0% packet loss\n\n  (This is fake. But my uptime is real.)`);
+      runStages(getPingStages(args || 'google.com'));
       return;
     }
 
     if (cmd === 'curl') {
       if (args.includes('happiness')) {
-        out(`  curl: (200) OK\n  {\n    "happiness": true,\n    "source": "building cool systems",\n    "side_effects": ["caffeine_dependency", "late_night_coding"],\n    "recommended_dosage": "daily"\n  }`);
+        runStages([
+          { type: 'spinner', label: 'Connecting...', duration: 600 },
+          { type: 'loading', label: 'Downloading happiness', duration: 1000 },
+          {
+            type: 'text', animate: 'typewriter', speed: 6,
+            content: `  curl: (200) OK
+  {
+    "happiness": true,
+    "source": "building cool systems",
+    "side_effects": ["caffeine_dependency", "late_night_coding"],
+    "recommended_dosage": "daily"
+  }`
+          },
+        ]);
       } else {
-        out(`  curl: simulated response from ${args || 'nowhere'}\n  HTTP/1.1 200 OK\n  Content-Type: application/json\n  X-Powered-By: Portfolio Terminal v2.0`);
+        addEntry(`  curl: simulated response from ${args || 'nowhere'}\n  HTTP/1.1 200 OK\n  Content-Type: application/json\n  X-Powered-By: Portfolio Terminal v2.0`, 'output', 'typewriter', 8);
       }
       return;
     }
 
     if (cmd === 'make') {
       if (args.includes('coffee')) {
-        out(`  ☕ Brewing...\n\n  ╔═══════════════════════════╗\n  ║                           ║\n  ║    (  )   (  )   (  )    ║\n  ║   ╭─────────────────╮    ║\n  ║   │                 │    ║\n  ║   │  BLACK COFFEE   │    ║\n  ║   │  No sugar.      │    ║\n  ║   │                 │    ║\n  ║   ╰─────────────────╯    ║\n  ║     ═══════════════      ║\n  ║                           ║\n  ╚═══════════════════════════╝\n\n  Coffee ready. Time to build something.`);
+        runStages(getCoffeeStages());
       } else {
-        out(`  make: *** No rule to make target '${args}'. Stop.\n  (but 'make coffee' always works)`);
+        addEntry(`  make: *** No rule to make target '${args}'. Stop.\n  (but 'make coffee' always works)`, 'output', 'fade');
       }
       return;
     }
 
     if (cmd === 'vim') {
       if (args.includes('emacs')) {
-        out(`  ⚔️  THE ETERNAL WAR ⚔️\n\n  Vim:   "I can exit faster"\n  Emacs: "I don't need to exit"\n  VS Code: *sips coffee quietly*\n\n  (I use VS Code btw. Fight me.)`);
+        addEntry(`  ⚔️  THE ETERNAL WAR ⚔️\n\n  Vim:   "I can exit faster"\n  Emacs: "I don't need to exit"\n  VS Code: *sips coffee quietly*\n\n  (I use VS Code btw. Fight me.)`, 'output', 'typewriter', 8);
       } else {
-        out(`  ~\n  ~\n  ~ VIM - Vi IMproved\n  ~\n  ~ type :q! to exit\n  ~ type :wq to save and exit\n  ~ type 'help' because you're stuck\n  ~\n  (JK, this is a portfolio terminal.\n   But I do know how to exit vim. AMA.)`);
+        addEntry(`  ~\n  ~\n  ~ VIM - Vi IMproved\n  ~\n  ~ type :q! to exit\n  ~ type :wq to save and exit\n  ~ type 'help' because you're stuck\n  ~\n  (JK, this is a portfolio terminal.\n   But I do know how to exit vim. AMA.)`, 'output', 'typewriter', 6);
       }
       return;
     }
 
     if (cmd === 'docker') {
       if (args.includes('run')) {
-        out(`  🐳 docker run mohan/career:latest\n\n  Pulling from mohan/career:latest...\n  Status: Image is up to date\n\n  Container started successfully.\n  EXPOSE 80M+ rows\n  EXPOSE unlimited-potential\n  HEALTHCHECK: passing ✓\n\n  Logs: "Currently building the future of\n         data engineering, one pipeline\n         at a time."`);
+        runStages(getDockerStages());
       } else {
-        out(`  🐳 Docker is life. 8-container compose files\n  are my love language.\n\n  Try: docker run career`);
+        addEntry(`  🐳 Docker is life. 8-container compose files\n  are my love language.\n\n  Try: docker run career`, 'output', 'typewriter', 8);
       }
       return;
     }
 
     if (cmd === 'exit' || cmd === 'quit') {
-      out(`  You can check out any time you like,\n  but you can never leave. 🎸\n\n  (Just kidding. But why would you want to leave?\n   There are ${allCommands.length}+ commands to explore!)`);
+      addEntry(`  You can check out any time you like,\n  but you can never leave. 🎸\n\n  (Just kidding. But why would you want to leave?\n   There are ${allCommands.length}+ commands to explore!)`, 'output', 'typewriter', 8);
       return;
     }
 
     if (cmd === 'man') {
-      out(`  man ${args || '???'}: No manual entry.\n  But honestly, who reads the manual?\n  \n  Try 'help' instead — it's friendlier.`);
+      addEntry(`  man ${args || '???'}: No manual entry.\n  But honestly, who reads the manual?\n  \n  Try 'help' instead — it's friendlier.`, 'output', 'typewriter', 8);
       return;
     }
 
     if (cmd === 'echo') {
-      out(`  ${args || '(silence...  even the terminal is judging you)'}`);
+      addEntry(`  ${args || '(silence...  even the terminal is judging you)'}`, 'output', 'fade');
       return;
     }
 
     if (cmd === 'date') {
-      out(`  ${new Date().toString()}\n  (Your time is valuable. Spend it wisely.\n   Like exploring this terminal. 😉)`);
+      addEntry(`  ${new Date().toString()}\n  (Your time is valuable. Spend it wisely.\n   Like exploring this terminal. 😉)`, 'output', 'typewriter', 6);
       return;
     }
 
     if (cmd === 'top' || cmd === 'htop') {
-      out(`  PID   COMMAND         CPU%   MEM%\n  001   data-pipelines  45.2   32.1\n  002   ai-systems      28.7   24.5\n  003   team-leadership  15.3   18.2\n  004   indie-projects    8.1   12.8\n  005   sleep             2.7    3.4\n\n  Load average: always-shipping`);
-      return;
-    }
+      addEntry(`  PID   COMMAND         CPU%   MEM%
+  001   data-pipelines  45.2   32.1
+  002   ai-systems      28.7   24.5
+  003   team-leadership  15.3   18.2
+  004   indie-projects    8.1   12.8
+  005   sleep             2.7    3.4
 
-    if (cmd === 'cat' && !args) {
-      out(`  🐱 meow.\n  (You need to specify a file. Try: cat about/bio.txt)`);
+  Load average: always-shipping`, 'output', 'typewriter', 4);
       return;
     }
 
     // ── Command not found ──
     const close = allCommands.filter(c => c.startsWith(cmd.slice(0, 2)));
-    out(`  command not found: ${cmd}${close.length ? `\n  Did you mean: ${close.join(", ")}?` : ""}\n  Type 'help' for available commands.`, 'error');
+    addEntry(`  command not found: ${cmd}${close.length ? `\n  Did you mean: ${close.join(", ")}?` : ""}\n  Type 'help' for available commands.`, 'error', 'fade');
 
-  }, [cwd, cmdHistory, out]);
+  }, [cwd, cmdHistory, addEntry, runStages, allCommands]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (isProcessing) { e.preventDefault(); return; }
     if (e.key === "Enter") {
       executeCommand(input);
       setInput("");
     } else if (e.key === "Tab") {
       e.preventDefault();
       const partial = input.replace(/^\//, "").toLowerCase();
-      // Also suggest directory contents for cd/cat
       let matches: string[] = [];
       const parts = partial.split(/\s+/);
       if ((parts[0] === 'cd' || parts[0] === 'cat' || parts[0] === 'ls') && parts.length > 1) {
@@ -837,6 +1140,9 @@ export const HeroTerminal = () => {
 
   const cwdDisplay = cwd === '/' ? '~' : '~' + cwd;
 
+  // Current stage being rendered
+  const currentStage = activeStages[stageIndex] || null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -857,8 +1163,17 @@ export const HeroTerminal = () => {
             mohan@portfolio:{cwdDisplay}
           </span>
           <div className="ml-auto flex items-center gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse" />
-            <span className="text-[9px] font-mono text-primary/60">live</span>
+            {isProcessing ? (
+              <>
+                <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span className="text-[9px] font-mono text-amber-400/80">processing</span>
+              </>
+            ) : (
+              <>
+                <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse" />
+                <span className="text-[9px] font-mono text-primary/60">live</span>
+              </>
+            )}
           </div>
         </div>
 
@@ -868,28 +1183,111 @@ export const HeroTerminal = () => {
           className="flex-1 overflow-y-auto overflow-x-hidden p-4 font-mono text-[11px] leading-relaxed scrollbar-hide"
           style={{ minHeight: 0 }}
         >
-          {history.map((entry, i) => (
-            <div key={i} className="mb-1">
-              {entry.type === "input" ? (
-                <div className="flex gap-2">
-                  <span className="text-primary shrink-0">❯</span>
-                  <span className="text-foreground/90">{entry.content}</span>
-                </div>
-              ) : entry.type === "error" ? (
-                <pre className="text-destructive/80 whitespace-pre-wrap">{entry.content}</pre>
-              ) : entry.type === "ascii" ? (
-                <pre className="text-primary/70 whitespace-pre">{entry.content}</pre>
-              ) : entry.type === "system" ? (
-                <pre className="text-muted-foreground/70 whitespace-pre-wrap">{entry.content}</pre>
-              ) : (
-                <pre className="text-foreground/80 whitespace-pre-wrap">{entry.content}</pre>
+          <AnimatePresence mode="popLayout">
+            {history.map((entry) => (
+              <motion.div
+                key={entry.id}
+                initial={entry.animate !== 'none' ? { opacity: 0, y: 6 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                className="mb-1"
+              >
+                {entry.type === "input" ? (
+                  <div className="flex gap-2">
+                    <span className="text-primary shrink-0">❯</span>
+                    <span className="text-foreground/90">{entry.content}</span>
+                  </div>
+                ) : entry.animate === 'typewriter' && entry.type !== 'input' ? (
+                  <TypewriterText
+                    text={entry.content}
+                    speed={entry.speed || 8}
+                    className={
+                      entry.type === 'error' ? 'text-destructive/80' :
+                      entry.type === 'ascii' ? 'text-primary/70' :
+                      entry.type === 'system' ? 'text-muted-foreground/70' :
+                      'text-foreground/80'
+                    }
+                  />
+                ) : entry.type === "error" ? (
+                  <pre className="text-destructive/80 whitespace-pre-wrap">{entry.content}</pre>
+                ) : entry.type === "ascii" ? (
+                  <pre className="text-primary/70 whitespace-pre">{entry.content}</pre>
+                ) : entry.type === "system" ? (
+                  <pre className="text-muted-foreground/70 whitespace-pre-wrap">{entry.content}</pre>
+                ) : (
+                  <pre className="text-foreground/80 whitespace-pre-wrap">{entry.content}</pre>
+                )}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+
+          {/* Active staged animation */}
+          {currentStage && (
+            <motion.div
+              key={`stage-${stageIndex}`}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className="mb-1"
+            >
+              {currentStage.type === 'spinner' && (
+                <Spinner
+                  label={currentStage.label || ''}
+                  duration={currentStage.duration || 1000}
+                  onComplete={() => {
+                    // Spinner complete, add to history and advance
+                    addEntry(`  ✓ ${currentStage.label}`, 'output', 'none');
+                    advanceStage();
+                  }}
+                />
               )}
-            </div>
-          ))}
+              {currentStage.type === 'loading' && (
+                <LoadingBar
+                  label={currentStage.label || ''}
+                  duration={currentStage.duration || 1200}
+                  onComplete={() => {
+                    addEntry(`  ✓ ${currentStage.label} — complete`, 'output', 'none');
+                    advanceStage();
+                  }}
+                />
+              )}
+              {currentStage.type === 'text' && (
+                currentStage.animate === 'typewriter' ? (
+                  <TypewriterText
+                    text={currentStage.content || ''}
+                    speed={currentStage.speed || 8}
+                    onComplete={handleStageComplete}
+                    className={
+                      currentStage.entryType === 'ascii' ? 'text-primary/70' :
+                      currentStage.entryType === 'error' ? 'text-destructive/80' :
+                      'text-foreground/80'
+                    }
+                  />
+                ) : (
+                  <motion.pre
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3 }}
+                    className={
+                      currentStage.entryType === 'ascii' ? 'text-primary/70 whitespace-pre' :
+                      'text-foreground/80 whitespace-pre-wrap'
+                    }
+                    onAnimationComplete={handleStageComplete}
+                  >
+                    {currentStage.content}
+                  </motion.pre>
+                )
+              )}
+            </motion.div>
+          )}
 
           {/* Autocomplete suggestions */}
-          {suggestions.length > 1 && (
-            <div className="flex gap-2 mb-1 flex-wrap">
+          {suggestions.length > 1 && !isProcessing && (
+            <motion.div
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex gap-2 mb-1 flex-wrap"
+            >
               {suggestions.map((s) => (
                 <button
                   key={s}
@@ -899,21 +1297,22 @@ export const HeroTerminal = () => {
                   {s}
                 </button>
               ))}
-            </div>
+            </motion.div>
           )}
 
           {/* Input line */}
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground/50 text-[10px] shrink-0">{cwdDisplay}</span>
-            <span className="text-primary shrink-0">❯</span>
+            <span className={`shrink-0 ${isProcessing ? 'text-muted-foreground/30' : 'text-primary'}`}>❯</span>
             <input
               ref={inputRef}
               type="text"
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
-              className="flex-1 bg-transparent outline-none text-foreground/90 caret-primary placeholder:text-muted-foreground/30 font-mono text-[11px]"
-              placeholder="type a command..."
+              disabled={isProcessing}
+              className="flex-1 bg-transparent outline-none text-foreground/90 caret-primary placeholder:text-muted-foreground/30 font-mono text-[11px] disabled:opacity-40"
+              placeholder={isProcessing ? "processing..." : "type a command..."}
               autoComplete="off"
               spellCheck={false}
             />
