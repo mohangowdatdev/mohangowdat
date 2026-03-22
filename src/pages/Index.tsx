@@ -15,6 +15,7 @@ import { FloatingHex } from "@/components/FloatingHex";
 import { HeroTerminal } from "@/components/HeroTerminal";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { useHackerNews } from "@/hooks/useHackerNews";
 
 /* ═══════════════════════════════════════════════════
    HOMEPAGE — Dynamic, opinionated, alive
@@ -128,19 +129,25 @@ const LiveClock = () => {
 
 /* ─── Marquee Ticker ──────────────────────────── */
 
-const MarqueeTicker = () => {
-  const items = [
-    "🔥 Databricks Unity Catalog GA",
-    "⚡ Kafka 4.0 drops ZooKeeper",
-    "🚀 Kubernetes 1.32 released",
-    "📦 AWS re:Invent 2025 highlights",
-    "🧠 OpenAI Agents SDK goes open-source",
-    "📊 dbt Cloud gets Iceberg support",
-    "🐳 Docker acquires Testcontainers",
-    "☁️ GCP BigQuery adds continuous queries",
-    "🔧 Terraform 2.0 preview",
-    "📡 Apache Flink 2.0 milestone",
-  ];
+const FALLBACK_TICKER = [
+  "🔥 Databricks Unity Catalog GA",
+  "⚡ Kafka 4.0 drops ZooKeeper",
+  "🚀 Kubernetes 1.32 released",
+  "📦 AWS re:Invent 2025 highlights",
+  "🧠 OpenAI Agents SDK goes open-source",
+  "📊 dbt Cloud gets Iceberg support",
+  "🐳 Docker acquires Testcontainers",
+  "☁️ GCP BigQuery adds continuous queries",
+  "🔧 Terraform 2.0 preview",
+  "📡 Apache Flink 2.0 milestone",
+];
+
+const TICKER_EMOJIS = ['🔥', '⚡', '🚀', '📦', '🧠', '📊', '🐳', '☁️', '🔧', '📡'];
+
+const MarqueeTicker = ({ headlines }: { headlines?: string[] }) => {
+  const items = headlines && headlines.length > 0
+    ? headlines.map((h, i) => `${TICKER_EMOJIS[i % TICKER_EMOJIS.length]} ${h}`)
+    : FALLBACK_TICKER;
 
   return (
     <div className="overflow-hidden py-3 border-y border-border/30 bg-muted/10">
@@ -253,13 +260,13 @@ const TechRadar = () => {
   );
 };
 
-/* ─── Live Feed Card ───────────────────────────── */
+/* ─── Fallback feed if HN returns nothing ───── */
 
-const LIVE_FEED = [
+const FALLBACK_FEED = [
   { source: "Hacker News", title: "Databricks open-sources Unity Catalog for multi-cloud lakehouse", url: "https://news.ycombinator.com", tag: "Data Engineering", time: "2h ago" },
   { source: "Dev.to", title: "Why Kafka 4.0 dropping ZooKeeper changes everything", url: "https://dev.to", tag: "Streaming", time: "5h ago" },
-  { source: "The New Stack", title: "Kubernetes Gateway API reaches GA — what it means for platform teams", url: "https://thenewstack.io", tag: "DevOps", time: "8h ago" },
-  { source: "AWS Blog", title: "Amazon Bedrock adds multi-agent collaboration framework", url: "https://aws.amazon.com/blogs", tag: "AI/ML", time: "12h ago" },
+  { source: "The New Stack", title: "Kubernetes Gateway API reaches GA", url: "https://thenewstack.io", tag: "DevOps", time: "8h ago" },
+  { source: "AWS Blog", title: "Amazon Bedrock adds multi-agent collaboration", url: "https://aws.amazon.com/blogs", tag: "AI/ML", time: "12h ago" },
   { source: "InfoQ", title: "Container-native CI/CD: Tekton vs GitHub Actions vs ArgoCD", url: "https://infoq.com", tag: "Containers", time: "1d ago" },
   { source: "Databricks", title: "Delta Lake 4.0: Row-level lineage and liquid clustering", url: "https://databricks.com/blog", tag: "Lakehouse", time: "1d ago" },
 ];
@@ -335,6 +342,7 @@ const DEEP_DIVES = [
 
 const HomePage = () => {
   const [phraseIndex, setPhraseIndex] = useState(0);
+  const { stories: hnStories, loading: hnLoading } = useHackerNews(10);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -428,7 +436,7 @@ const HomePage = () => {
       </section>
 
       {/* ═══ Marquee Ticker ═══ */}
-      <MarqueeTicker />
+      <MarqueeTicker headlines={hnStories.slice(0, 10).map(s => s.title)} />
 
       {/* ═══ Live Status Strip ═══ */}
       <Section>
@@ -556,36 +564,49 @@ const HomePage = () => {
 
       {/* ═══ Live Feed — Industry Pulse ═══ */}
       <Section muted>
-        <SectionHeader label="Radar" title="What I'm Reading" description="Curated from Hacker News, dev blogs, and release notes. Updated regularly." />
+        <SectionHeader label="Radar" title="What I'm Reading" description="Live from Hacker News, filtered for data engineering, DevOps, and AI. Refreshes hourly." />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {LIVE_FEED.map((item, i) => (
-            <motion.a
-              key={i}
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.07 }}
-              className="glass-panel rounded-xl p-5 group hover:border-primary/20 transition-all cursor-pointer block"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">{item.tag}</span>
-                <span className="text-[10px] text-muted-foreground/50">{item.time}</span>
+        {hnLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="glass-panel rounded-xl p-5 animate-pulse">
+                <div className="h-3 w-16 bg-muted rounded mb-3" />
+                <div className="h-4 w-full bg-muted rounded mb-2" />
+                <div className="h-4 w-3/4 bg-muted rounded mb-3" />
+                <div className="h-3 w-20 bg-muted rounded" />
               </div>
-              <h3 className="text-sm font-medium text-foreground mb-2 group-hover:text-primary transition-colors leading-snug">
-                {item.title}
-              </h3>
-              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60">
-                <Newspaper className="w-3 h-3" />
-                <span>{item.source}</span>
-                <ExternalLink className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
-              </div>
-            </motion.a>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(hnStories.length > 0 ? hnStories.slice(0, 6).map(s => ({ source: s.source, title: s.title, url: s.url, tag: s.tag, time: s.time })) : FALLBACK_FEED).map((item, i) => (
+              <motion.a
+                key={i}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.07 }}
+                className="glass-panel rounded-xl p-5 group hover:border-primary/20 transition-all cursor-pointer block"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">{item.tag}</span>
+                  <span className="text-[10px] text-muted-foreground/50">{item.time}</span>
+                </div>
+                <h3 className="text-sm font-medium text-foreground mb-2 group-hover:text-primary transition-colors leading-snug">
+                  {item.title}
+                </h3>
+                <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60">
+                  <Newspaper className="w-3 h-3" />
+                  <span>{item.source}</span>
+                  <ExternalLink className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
+                </div>
+              </motion.a>
+            ))}
+          </div>
+        )}
       </Section>
 
       {/* ═══ GitHub Activity + Expertise ═══ */}
