@@ -41,7 +41,7 @@ const experience = [
   },
   {
     role: 'Data Engineer',
-    company: 'Sail Analytics',
+    company: 'Inclined Plane (prev. Sail Analytics LLP)',
     location: 'Bangalore, India',
     period: 'Dec 2024 - Feb 2026',
     type: 'past',
