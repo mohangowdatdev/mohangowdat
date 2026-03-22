@@ -1,32 +1,32 @@
 import { motion } from 'framer-motion';
 import { SEOHead } from '@/components/SEOHead';
-import { Section, SectionHeader } from '@/components/Section';
+import { Section } from '@/components/Section';
 
 const principles = [
   {
-    title: 'Decomposing Ambiguity',
-    content: `When faced with unclear requirements or complex problems, I don't wait for perfect information. I break problems into smaller, testable hypotheses. I identify the highest-risk assumptions first and validate them before committing to architecture. This approach reduces costly late-stage pivots and builds confidence incrementally.`,
-    insight: 'Clarity is often found through action, not analysis.',
+    title: 'Systems Over Tools',
+    content: 'I approach engineering primarily as a systems problem rather than a collection of tools or features. Tools change; principles persist. I think about how systems will age over time and how easily other engineers can understand, operate, and extend them. This mindset has shaped everything from metadata-driven pipeline design to 9-environment CI/CD architectures.',
+    insight: 'Technologies change. Principles persist.',
   },
   {
-    title: 'Architectural Tradeoffs',
-    content: `Every technical decision involves tradeoffs. I think in terms of constraints—time, budget, team capabilities, scale requirements, maintainability. I document decisions and their rationale, making it easier to revisit them as constraints evolve. I prefer reversible decisions over perfect ones.`,
-    insight: 'The best architecture is one that can evolve.',
+    title: 'Simple, Boring, and Correct',
+    content: 'I prefer simple, boring, and correct systems over clever but fragile ones. Every technical decision involves tradeoffs. I document decisions and their rationale, prefer reversible choices, and consistently think beyond whether something works to how it behaves under scale, failure, and changing requirements.',
+    insight: 'Clever breaks at 3am. Boring scales.',
   },
   {
-    title: 'Balancing Speed, Quality, and Scale',
-    content: `Shipping fast doesn't mean shipping carelessly. I understand when to take shortcuts and when to invest in foundations. Early-stage products need velocity; scaling systems need reliability. I calibrate my approach based on the stage, stakes, and sustainability requirements of each project.`,
-    insight: 'Know what to optimize for at each stage.',
+    title: 'End-to-End Ownership',
+    content: 'I take full ownership of outcomes, not just deliverables. This means understanding the business context, owning architecture decisions, and staying accountable beyond the handoff. When I led the VMS programme, ownership meant everything from solo piloting a single opco to scaling the platform across 15+ operating companies with a team of 5.',
+    insight: 'Own the outcome, not the task.',
   },
   {
-    title: 'Ownership & Accountability',
-    content: `I take end-to-end ownership of outcomes, not just tasks. This means understanding the business context, communicating proactively with stakeholders, and staying accountable beyond the handoff. If something breaks in production, I'm there to fix it and prevent recurrence.`,
-    insight: 'Ownership extends beyond code to outcomes.',
+    title: 'AI is a Systems Problem',
+    content: 'My work in AI is grounded in real systems, not demos. I think about AI primarily in terms of integration, lifecycle management, monitoring, and reliability. PipelineIQ and QueryMind exist because I believe AI should be shipped as production infrastructure with observability, not as polished notebooks.',
+    insight: 'A model without a system is a demo.',
   },
   {
-    title: 'Communication as a Tool',
-    content: `Technical excellence means nothing if it can't be communicated. I invest in clear documentation, well-structured proposals, and transparent status updates. I translate complexity into actionable insights for non-technical stakeholders while maintaining precision for technical audiences.`,
-    insight: 'Communication is force multiplier for impact.',
+    title: 'Clarity as a Force Multiplier',
+    content: 'Technical excellence means nothing without clear communication. I invest in clear documentation, well-structured proposals, and transparent status updates. As the primary liaison between our internal team and a UK client engineering team, I translate complexity for business stakeholders while maintaining precision for technical audiences.',
+    insight: 'If you can\'t explain it, you don\'t own it.',
   },
 ];
 
@@ -35,7 +35,7 @@ const HowIThinkPage = () => {
     <>
       <SEOHead
         title="How I Think"
-        description="My approach to problem-solving, architectural decisions, and delivering outcomes. Principles that guide my work as a data engineer and emerging leader."
+        description="Systems-first thinking, end-to-end ownership, and engineering principles that guide my work as a data engineer and technical leader."
         path="/how-i-think"
       />
 
@@ -55,8 +55,7 @@ const HowIThinkPage = () => {
               How I Think
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Beyond technical skills, how someone approaches problems defines their impact. 
-              These principles guide my decisions, from architecture to leadership.
+              Beyond technical skills, how someone approaches problems defines their impact. These are the principles I've built through shipping enterprise systems, leading teams, and making hard decisions under real constraints.
             </p>
           </motion.div>
         </div>
@@ -74,14 +73,12 @@ const HowIThinkPage = () => {
               transition={{ duration: 0.5, delay: index * 0.05 }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12"
             >
-              {/* Number */}
               <div className="lg:col-span-2">
                 <span className="font-display text-5xl md:text-6xl text-primary/20">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               </div>
 
-              {/* Content */}
               <div className="lg:col-span-7">
                 <h2 className="font-display text-2xl md:text-3xl text-foreground mb-4">
                   {principle.title}
@@ -91,11 +88,10 @@ const HowIThinkPage = () => {
                 </p>
               </div>
 
-              {/* Insight */}
               <div className="lg:col-span-3">
                 <div className="p-4 border-l-2 border-primary/30 bg-muted/30 rounded-r-lg">
-                  <span className="text-xs font-medium uppercase tracking-wider text-primary mb-2 block">
-                    Key Insight
+                  <span className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-2 block">
+                    Core Belief
                   </span>
                   <p className="text-sm text-foreground italic">
                     {principle.insight}
@@ -107,7 +103,7 @@ const HowIThinkPage = () => {
         </div>
       </Section>
 
-      {/* Quote Section */}
+      {/* Quote */}
       <Section muted className="text-center">
         <motion.blockquote
           initial={{ opacity: 0, scale: 0.95 }}
@@ -117,10 +113,9 @@ const HowIThinkPage = () => {
           className="max-w-3xl mx-auto"
         >
           <p className="font-display text-2xl md:text-3xl text-foreground mb-6 leading-relaxed">
-            "The best solutions come from understanding the problem deeply, 
-            not from having the best tools."
+            "The best solutions come from understanding the problem deeply, not from having the best tools."
           </p>
-          <cite className="text-muted-foreground not-italic">
+          <cite className="text-muted-foreground not-italic font-mono text-sm">
             — A principle I return to often
           </cite>
         </motion.blockquote>
