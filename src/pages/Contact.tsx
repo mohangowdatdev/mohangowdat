@@ -234,25 +234,24 @@ const ContactPage = () => {
       />
 
       {/* Hero */}
-      <div className="relative overflow-hidden">
+      <section className="relative overflow-hidden pt-32 sm:pt-40 pb-8">
         <CyberBackground variant="hero" />
-        <Section className="pt-32 sm:pt-40 pb-8 relative z-10">
-        <div className="max-w-3xl">
-          <motion.p {...fadeUp(0)} className="text-xs font-mono text-primary uppercase tracking-widest mb-4">
-            Get In Touch
-          </motion.p>
-          <motion.h1 {...fadeUp(0.1)} className="font-display text-4xl sm:text-5xl md:text-6xl text-foreground leading-[1.1] mb-6">
-            Let's build something{' '}
-            <span className="text-primary">worth building.</span>
-          </motion.h1>
-          <motion.p {...fadeUp(0.2)} className="text-muted-foreground text-base sm:text-lg max-w-xl leading-relaxed">
-            Whether it's a complex data system, a collaboration idea, or just a conversation about
-            engineering craft — I'm always open to connecting with people who care about the work.
-          </motion.p>
+        <div className="section-container relative z-10">
+          <div className="max-w-3xl">
+            <motion.p {...fadeUp(0)} className="text-xs font-mono text-primary uppercase tracking-widest mb-4">
+              Get In Touch
+            </motion.p>
+            <motion.h1 {...fadeUp(0.1)} className="font-display text-4xl sm:text-5xl md:text-6xl text-foreground leading-[1.1] mb-6">
+              Let's build something{' '}
+              <span className="text-primary">worth building.</span>
+            </motion.h1>
+            <motion.p {...fadeUp(0.2)} className="text-muted-foreground text-base sm:text-lg max-w-xl leading-relaxed">
+              Whether it's a complex data system, a collaboration idea, or just a conversation about
+              engineering craft — I'm always open to connecting with people who care about the work.
+            </motion.p>
+          </div>
         </div>
-        </div>
-      </Section>
-      </div>
+      </section>
 
       {/* Form + Sidebar */}
       <Section className="pb-16">
