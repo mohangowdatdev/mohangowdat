@@ -33,7 +33,7 @@ const COMMANDS: Record<string, () => string> = {
 ┌─ ABOUT ──────────────────────────────┐
 │                                      │
 │  Mohan Gowda T.                      │
-│  Senior Data Engineer @ Sail Analytics│
+│  Senior Data Engineer @ Inclined Plane│
 │  Bangalore, India                    │
 │                                      │
 │  Building enterprise-scale data      │
