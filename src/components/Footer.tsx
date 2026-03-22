@@ -76,11 +76,11 @@ export const Footer = () => {
             className="max-w-3xl"
           >
             <p className="font-display text-xl md:text-2xl lg:text-3xl text-foreground leading-snug tracking-tight">
-              "Data without architecture is noise.{' '}
+              "Tools evolve. Frameworks fade. What endures is{' '}
               <span className="text-gradient">
-                AI without systems is a demo.
+                the architecture you had the discipline to get right.
               </span>{' '}
-              I build what ships, scales, and survives production."
+              I don't chase trends — I engineer what stays."
             </p>
             <cite className="not-italic block mt-4 text-sm text-muted-foreground font-mono">
               — Mohan Gowda T.
