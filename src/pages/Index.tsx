@@ -159,10 +159,10 @@ const HomePage = () => {
       <Section>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: Users, label: "Team Lead", value: "Data Engineers" },
-            { icon: Database, label: "Platform", value: "Orchestration" },
-            { icon: Cloud, label: "Primary", value: "Azure + IaC" },
-            { icon: Brain, label: "Direction", value: "AI Systems" },
+            { icon: Users, label: "Team", value: "5 Engineers" },
+            { icon: Database, label: "Scale", value: "80M+ Rows/Cycle" },
+            { icon: Cloud, label: "Platform", value: "Azure · Multi-Cloud" },
+            { icon: Brain, label: "Building", value: "AI + Open Source" },
           ].map((item, index) => (
             <motion.div
               key={item.label}
