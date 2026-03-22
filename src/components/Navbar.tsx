@@ -6,6 +6,7 @@ import { Menu, X, Github, Linkedin } from 'lucide-react';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/works', label: 'Works' },
+  { href: '/blog', label: 'Blog' },
   { href: '/how-i-think', label: 'Thinking' },
   { href: '/leadership', label: 'Leadership' },
   { href: '/resume', label: 'Resume' },
