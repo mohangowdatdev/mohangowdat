@@ -338,21 +338,6 @@ const AboutPage = () => {
           <MemoryGame />
           <TicTacToe />
         </div>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="text-center text-xs text-muted-foreground/50 mt-6"
-        >
-          If you enjoyed this, you'd probably enjoy my content too.{' '}
-          <a href="https://instagram.com/mohangowda_t" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">
-            @mohangowda_t
-          </a>{' '}
-          on Instagram, Threads, and{' '}
-          <a href="https://x.com/mohangowda_t" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">
-            X
-          </a>.
-        </motion.p>
       </Section>
 
       {/* ADHD & FocusGlass - before you go */}
