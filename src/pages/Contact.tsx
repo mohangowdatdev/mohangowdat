@@ -2,6 +2,7 @@ import { useState, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Send, Mail, MapPin, ArrowRight, Instagram, Linkedin, Github, Twitter, CheckCircle2, ChevronDown, Search } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
+import { CyberBackground } from '@/components/CyberBackground';
 import { Section } from '@/components/Section';
 
 const FORMSPREE_URL = 'https://formspree.io/f/xlgpydqj';
