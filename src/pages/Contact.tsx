@@ -189,20 +189,24 @@ const ContactPage = () => {
 
     const selectedCountry = countries.find((c) => c.code === form.country);
 
+    const formData = new FormData();
+    formData.append('name', form.name);
+    formData.append('email', form.email);
+    formData.append('country', selectedCountry ? `${selectedCountry.flag} ${selectedCountry.name}` : '');
+    formData.append('company', form.company || '(not provided)');
+    formData.append('linkedin', form.linkedin || '(not provided)');
+    formData.append('subject', form.subject);
+    formData.append('message', form.message);
+
     try {
       const res = await fetch(FORMSPREE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          country: selectedCountry ? `${selectedCountry.flag} ${selectedCountry.name}` : '',
-          company: form.company || '(not provided)',
-          linkedin: form.linkedin || '(not provided)',
-          subject: form.subject,
-          message: form.message,
-        }),
+        body: formData,
+        headers: { Accept: 'application/json' },
       });
+
+      // Minimum 2s sending animation for satisfying feel
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       if (res.ok) {
         setStatus('sent');
