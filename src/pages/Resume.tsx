@@ -1,4 +1,5 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { CyberBackground } from '@/components/CyberBackground';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -210,10 +211,11 @@ const ResumePage = () => {
         style={{ opacity: heroOpacity, scale: heroScale }}
         className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden"
       >
-        {/* Background glow */}
+        {/* Cyber background */}
+        <CyberBackground variant="hero" />
+        {/* Additional gradient glow */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-primary/10 blur-[120px]" />
-          <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] rounded-full bg-secondary/8 blur-[100px]" />
         </div>
 
         <div className="section-container relative z-10">

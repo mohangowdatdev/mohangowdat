@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
+import { CyberBackground } from "@/components/CyberBackground";
 import { SEOHead } from "@/components/SEOHead";
 import { Section, SectionHeader } from "@/components/Section";
 import { ArrowLeft, ArrowRight, Calendar, Clock, Tag, ChevronRight } from "lucide-react";
@@ -228,8 +229,9 @@ const BlogList = () => (
   <>
     <SEOHead title="Blog — Mohan Gowda T." description="Thoughts on data engineering, systems design, AI, and the craft of building reliable software." path="/blog" />
 
-    <section className="pt-32 pb-8">
-      <div className="section-container">
+    <section className="relative pt-32 pb-8 overflow-hidden">
+      <CyberBackground variant="hero" />
+      <div className="section-container relative z-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-primary mb-4">
             <span className="w-8 h-[1px] bg-gradient-to-r from-primary to-transparent" />
@@ -374,8 +376,9 @@ const BlogPostPage = ({ slug }: { slug: string }) => {
     <>
       <SEOHead title={`${post.title} — Mohan Gowda T.`} description={post.excerpt} path={`/blog/${post.slug}`} />
 
-      <section className="pt-32 pb-8">
-        <div className="section-container max-w-3xl">
+      <section className="relative pt-32 pb-8 overflow-hidden">
+        <CyberBackground variant="section" />
+        <div className="section-container max-w-3xl relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <Link to="/blog" className="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-8">
               <ArrowLeft className="w-4 h-4" /> All posts

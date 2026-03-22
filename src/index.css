@@ -134,6 +134,9 @@
     @apply bg-background text-foreground;
     font-family: var(--font-body);
     line-height: 1.7;
+    /* Site-wide rough paper texture */
+    background-image: radial-gradient(circle, hsl(var(--foreground) / 0.03) 0.5px, transparent 0.5px);
+    background-size: 8px 8px;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -154,12 +157,14 @@
 }
 
 @layer components {
-  /* ── Glass Panels ────────────────────────────── */
+  /* ── Glass Panels — matte with subtle texture ─── */
   .glass-panel {
     background: hsl(var(--glass-bg));
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid hsl(var(--glass-border));
+    background-image: radial-gradient(circle, hsl(var(--foreground) / 0.02) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
   }
 
   .glass-panel-hover {
@@ -167,7 +172,7 @@
   }
 
   .glass-panel-hover:hover {
-    background: hsl(var(--glass-highlight));
+    background-color: hsl(var(--glass-highlight));
     border-color: hsl(var(--primary) / 0.3);
     box-shadow: var(--shadow-glow);
   }

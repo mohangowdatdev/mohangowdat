@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CyberBackground } from '@/components/CyberBackground';
 import { motion } from 'framer-motion';
 import { Database, Activity, Cpu, Waves, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
@@ -214,8 +215,9 @@ const WorksPage = () => {
       />
 
       {/* Hero */}
-      <section className="pt-32 pb-16 md:pt-40 md:pb-20">
-        <div className="section-container">
+      <section className="relative pt-32 pb-16 md:pt-40 md:pb-20 overflow-hidden">
+        <CyberBackground variant="hero" />
+        <div className="section-container relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

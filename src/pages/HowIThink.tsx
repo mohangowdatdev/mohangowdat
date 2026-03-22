@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { CyberBackground } from '@/components/CyberBackground';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/CustomButton';
@@ -47,8 +48,9 @@ const HowIThinkPage = () => {
       />
 
       {/* Hero */}
-      <section className="pt-32 pb-16 md:pt-40 md:pb-20">
-        <div className="section-container">
+      <section className="relative pt-32 pb-16 md:pt-40 md:pb-20 overflow-hidden">
+        <CyberBackground variant="hero" />
+        <div className="section-container relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
