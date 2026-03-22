@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CyberBackground } from '@/components/CyberBackground';
 import { motion } from 'framer-motion';
 import { Database, Activity, Cpu, Waves, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
