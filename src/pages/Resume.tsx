@@ -22,7 +22,7 @@ const highlights = [
 const experience = [
   {
     role: 'Senior Data Engineer & Team Lead',
-    company: 'Sail Analytics (prev. Inclined Plane)',
+    company: 'Inclined Plane (prev. Sail Analytics LLP)',
     location: 'Bangalore, India',
     period: 'Feb 2026 - Present',
     type: 'current',
