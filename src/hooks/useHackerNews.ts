@@ -134,6 +134,7 @@ async function fetchHNStories(count: number = 10): Promise<HNStory[]> {
 export function useHackerNews(count: number = 10) {
   const [stories, setStories] = useState<HNStory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -141,10 +142,18 @@ export function useHackerNews(count: number = 10) {
       if (!cancelled) {
         setStories(s);
         setLoading(false);
+        // Read cache timestamp
+        try {
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached) {
+            const { ts } = JSON.parse(cached);
+            setLastUpdated(new Date(ts));
+          }
+        } catch { /* ignore */ }
       }
     });
     return () => { cancelled = true; };
   }, [count]);
 
-  return { stories, loading };
+  return { stories, loading, lastUpdated };
 }
