@@ -6,10 +6,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Layout } from "@/components/Layout";
 import Index from "./pages/Index";
-import HowIThink from "./pages/HowIThink";
+import Thesis from "./pages/Thesis";
 import Works from "./pages/Works";
 import Expertise from "./pages/Expertise";
-import Leadership from "./pages/Leadership";
 import Exploring from "./pages/Exploring";
 import About from "./pages/About";
 import Resume from "./pages/Resume";
@@ -29,11 +28,12 @@ const App = () => (
           <Layout>
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/how-i-think" element={<HowIThink />} />
+              <Route path="/thesis" element={<Thesis />} />
+              <Route path="/how-i-think" element={<Thesis />} />
+              <Route path="/leadership" element={<Thesis />} />
               <Route path="/works" element={<Works />} />
               <Route path="/systems" element={<Works />} />
               <Route path="/expertise" element={<Expertise />} />
-              <Route path="/leadership" element={<Leadership />} />
               <Route path="/exploring" element={<Exploring />} />
               <Route path="/about" element={<About />} />
               <Route path="/resume" element={<Resume />} />

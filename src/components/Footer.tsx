@@ -14,8 +14,7 @@ const navColumns = [
   {
     title: 'About',
     links: [
-      { href: '/how-i-think', label: 'How I Think' },
-      { href: '/leadership', label: 'Leadership' },
+      { href: '/thesis', label: 'Thesis' },
       { href: '/exploring', label: "What I'm Exploring" },
       { href: '/resume', label: 'Resume' },
       { href: '/about', label: 'About Me' },
@@ -59,9 +58,8 @@ const socials = [
 // Tiny page-specific sign-off quotes for non-home pages
 const pageQuotes: Record<string, string> = {
   '/works': 'Every system here taught me something no tutorial could.',
-  '/how-i-think': 'Still learning. Still questioning. That\'s the point.',
+  '/thesis': 'Still learning. Still questioning. That\'s the point.',
   '/expertise': 'The stack changes. The thinking doesn\'t.',
-  '/leadership': 'Leading is just teaching with higher stakes.',
   '/exploring': 'Half of these will matter in 5 years. I\'m betting on the right half.',
   '/about': 'Thanks for reading this far. Seriously.',
   '/resume': 'Same story. Better formatting. Fewer easter eggs.',

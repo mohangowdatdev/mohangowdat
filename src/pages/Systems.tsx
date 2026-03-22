@@ -262,7 +262,7 @@ const SystemsPage = () => {
           <p className="text-muted-foreground">
             These systems taught me that the best architecture is the one your team can operate at 3am without you.
           </p>
-          <ButtonLink to="/how-i-think" variant="heroOutline" size="lg">
+          <ButtonLink to='/thesis' variant="heroOutline" size="lg">
             How I Think About Systems
             <ArrowRight className="ml-2 h-4 w-4" />
           </ButtonLink>

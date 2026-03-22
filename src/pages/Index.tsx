@@ -757,7 +757,7 @@ const HomePage = () => {
               <p>Simple, boring, and correct beats clever but fragile. I think about how systems age, not just if they work today.</p>
             </div>
             <div className="mt-8">
-              <ButtonLink to="/how-i-think" variant="outline" size="lg">
+              <ButtonLink to='/thesis' variant="outline" size="lg">
                 How I Think <ArrowRight className="ml-2 h-4 w-4" />
               </ButtonLink>
             </div>
