@@ -62,7 +62,7 @@ const HowIThinkPage = () => {
               How I Think
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              I've spent a lot of time thinking about how I think. Not in a navel-gazing way — but because the patterns behind decisions matter more than any individual decision. Here's what I've figured out so far.
+              I've spent a lot of time thinking about how I think. Not in a navel-gazing way - but because the patterns behind decisions matter more than any individual decision. Here's what I've figured out so far.
             </p>
           </motion.div>
         </div>
@@ -128,7 +128,7 @@ const HowIThinkPage = () => {
               "The best solutions come from understanding the problem deeply, not from having the best tools."
             </p>
             <cite className="text-muted-foreground not-italic font-mono text-sm">
-              — A principle I return to often
+              - A principle I return to often
             </cite>
           </blockquote>
 

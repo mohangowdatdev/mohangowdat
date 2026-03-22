@@ -223,7 +223,7 @@ const HomePage = () => {
                 ownership, clear abstractions, and maintainability.
               </p>
               <p>
-                Simple, boring, and correct beats clever but fragile. I think about how systems age—not just if they
+                Simple, boring, and correct beats clever but fragile. I think about how systems age-not just if they
                 work today.
               </p>
             </div>

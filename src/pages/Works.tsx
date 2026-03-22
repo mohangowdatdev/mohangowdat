@@ -29,7 +29,7 @@ const works = [
     tagline: 'Conversational NL-to-SQL Agent',
     status: 'Building',
     statusClass: 'status-beta',
-    backstory: 'Watched a product manager struggle for 30 minutes trying to write a SQL query to get monthly revenue by region. They knew exactly what they wanted — they just couldn\'t speak the language. That stuck with me.',
+    backstory: 'Watched a product manager struggle for 30 minutes trying to write a SQL query to get monthly revenue by region. They knew exactly what they wanted - they just couldn\'t speak the language. That stuck with me.',
     problem: 'Business analysts struggle to extract insights from large datasets. Off-the-shelf NL-to-SQL tools hallucinate columns, generate ~34% invalid queries, and lack multi-turn context.',
     solution: 'Production-grade conversational agent with schema-aware prompt architecture that dynamically injects real table structures, eliminating hallucinations. Runs live against a 5M+ row DuckDB dataset with confidence scoring on every response.',
     stack: ['Python', 'LangChain', 'GPT-4o', 'DuckDB', 'FastAPI', 'Streamlit', 'HuggingFace', 'Docker'],
@@ -180,7 +180,7 @@ const WorksPage = () => {
               There's a specific feeling when you go from "I wonder if this would work" to a running system at 2am with a cup of cold coffee next to you. That feeling is why I build.
             </p>
             <p>
-              At work, I operate within constraints — client requirements, team velocity, enterprise compliance. That's valuable. But independently? I get to follow curiosity wherever it goes. Bad ideas become good architecture. Failed experiments become blog posts. And occasionally, something actually useful falls out.
+              At work, I operate within constraints - client requirements, team velocity, enterprise compliance. That's valuable. But independently? I get to follow curiosity wherever it goes. Bad ideas become good architecture. Failed experiments become blog posts. And occasionally, something actually useful falls out.
             </p>
             <p className="text-sm italic text-muted-foreground/60">
               These aren't side projects. They're the reason I'm getting better at the day job.

@@ -31,7 +31,7 @@ const experience = [
       'Designed 30+ metadata-driven ADF pipelines with parameterized linked services for multi-opco ingestion',
       'Built Databricks (PySpark) transformation layer: snowflake schema of ~20 facts and ~40 dimensions',
       'Established CI/CD across 9 environments (Dev×3 → Test×3 → Pre-Prod → UAT → Prod) with full promotion gates',
-      'Primary liaison between internal team and UK client engineering — sprint planning, PR approvals, codebase governance',
+      'Primary liaison between internal team and UK client engineering, handling sprint planning, PR approvals, and codebase governance',
       'Conducted ~60 technical interviews as final-round evaluator for data engineering candidates',
     ],
   },
@@ -42,7 +42,7 @@ const experience = [
     period: 'Jan 2024 – Mar 2024',
     type: 'past',
     bullets: [
-      'Solo pilot engineer for the VMS programme — delivered end-to-end for a single operating company (EDM)',
+      'Solo pilot engineer for the VMS programme, delivering end-to-end for a single operating company (EDM)',
       'Built ingestion, transformation, and reporting layers from scratch with zero existing infrastructure',
       'Pilot success directly triggered the 12-month EMEA-wide programme rollout',
     ],
@@ -109,7 +109,7 @@ const education = {
   gpa: '9.00 / 10',
   highlights: [
     'Vice Chairperson, IEEE Student Chapter',
-    'Co-founded STIC — largest multi-institute innovation club under VTU',
+    'Co-founded STIC - largest multi-institute innovation club under VTU',
     '1st place, Backslash Inter-College Coding Competition',
     'Smart India Hackathon (SIH) representative',
   ],
@@ -118,22 +118,22 @@ const education = {
 const projects = [
   {
     name: 'VMS: Visual Management System',
-    desc: 'Enterprise data unification platform — 80M+ rows, 15+ opcos, medallion architecture',
+    desc: 'Enterprise data unification platform - 80M+ rows, 15+ opcos, medallion architecture',
     tags: ['ADF', 'Databricks', 'PySpark', 'Delta Lake', 'Synapse'],
   },
   {
     name: 'PipelineIQ',
-    desc: 'AI-powered pipeline observability — MTTD from 25min to <60s',
+    desc: 'AI-powered pipeline observability - MTTD from 25min to <60s',
     tags: ['LangChain', 'GPT-4o', 'Airflow', 'Grafana', 'Redis'],
   },
   {
     name: 'QueryMind',
-    desc: 'NL-to-SQL agent — 10x improvement in query validity',
+    desc: 'NL-to-SQL agent - 10x improvement in query validity',
     tags: ['LangChain', 'DuckDB', 'FastAPI', 'HuggingFace'],
   },
   {
     name: 'StreamSentinel',
-    desc: 'Real-time CDC streaming + AI quality — <2s E2E latency',
+    desc: 'Real-time CDC streaming + AI quality - <2s E2E latency',
     tags: ['Kafka', 'Flink', 'Debezium', 'Great Expectations'],
   },
 ];
@@ -177,7 +177,7 @@ const ResumePage = () => {
     <>
       <SEOHead
         title="Resume"
-        description="Senior Data Engineer resume — enterprise data platforms, AI systems, team leadership. View my full professional background."
+        description="Senior Data Engineer resume - enterprise data platforms, AI systems, team leadership. View my full professional background."
         path="/resume"
       />
 
@@ -229,7 +229,7 @@ const ResumePage = () => {
             {/* Download CTA */}
             <a
               href="/resume"
-              onClick={(e) => { e.preventDefault(); /* placeholder — will redirect to Google Drive */ }}
+              onClick={(e) => { e.preventDefault(); /* placeholder - will redirect to Google Drive */ }}
               className="inline-flex items-center gap-3 px-6 py-3.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-all shadow-md hover:shadow-glow group"
             >
               <Download className="w-5 h-5 group-hover:animate-bounce" />

@@ -105,7 +105,7 @@ const COMMANDS: Record<string, () => string> = {
 
   philosophy: () => `
   "Simple, boring, and correct beats
-   clever but fragile — every time."
+   clever but fragile - every time."
 
   ┌─ PRINCIPLES ─────────────────────────┐
   │                                      │
@@ -150,7 +150,7 @@ const COMMANDS: Record<string, () => string> = {
   Site     → mohangowdat.com
   Email    → hello@mohangowdat.com`,
 
-  whoami: () => `visitor@mohan-portfolio — guest session
+  whoami: () => `visitor@mohan-portfolio - guest session
   Access level: read-only
   Hint: you already have all the access you need ;)`,
 
@@ -169,14 +169,14 @@ const COMMANDS: Record<string, () => string> = {
 
   fortune: () => {
     const fortunes = [
-      '"The best systems are the ones nobody notices." — Unknown',
-      '"Make it work, make it right, make it fast." — Kent Beck',
-      '"Premature optimization is the root of all evil." — Knuth',
-      '"A system is only as good as its failure modes." — Me',
-      '"Observability isn\'t optional, it\'s oxygen." — Also me',
-      '"Ship boring software. Save excitement for the architecture." — Wisdom',
-      '"If you can\'t explain it simply, you don\'t understand it." — Einstein',
-      '"Data is the new oil, but pipelines are the refinery." — Industry',
+      '"The best systems are the ones nobody notices." - Unknown',
+      '"Make it work, make it right, make it fast." - Kent Beck',
+      '"Premature optimization is the root of all evil." - Knuth',
+      '"A system is only as good as its failure modes." - Me',
+      '"Observability isn\'t optional, it\'s oxygen." - Also me',
+      '"Ship boring software. Save excitement for the architecture." - Wisdom',
+      '"If you can\'t explain it simply, you don\'t understand it." - Einstein',
+      '"Data is the new oil, but pipelines are the refinery." - Industry',
     ];
     return `\n  🎯 ${fortunes[Math.floor(Math.random() * fortunes.length)]}`;
   },
@@ -309,7 +309,7 @@ export const HeroTerminal = () => {
             <div className="w-2.5 h-2.5 rounded-full bg-terminal-dot-green" />
           </div>
           <span className="text-[10px] font-mono text-muted-foreground/60 ml-2 tracking-wider uppercase">
-            mohan@portfolio — zsh
+            mohan@portfolio - zsh
           </span>
           <div className="ml-auto flex items-center gap-1">
             <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse" />

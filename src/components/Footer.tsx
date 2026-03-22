@@ -81,7 +81,7 @@ export const Footer = () => {
       {/* Ambient glow */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full opacity-30 blur-[120px] bg-primary/20 pointer-events-none" />
 
-      {/* Signature quote band — full quote on home, tiny sign-off on inner pages */}
+      {/* Signature quote band - full quote on home, tiny sign-off on inner pages */}
       {isHomePage ? (
         <div className="relative border-b border-border/50">
           <div className="section-container py-12 md:py-16">
@@ -97,10 +97,10 @@ export const Footer = () => {
                 <span className="text-gradient">
                   the architecture you had the discipline to get right.
                 </span>{' '}
-                I don't chase trends — I engineer what stays."
+                I don't chase trends - I engineer what stays."
               </p>
               <cite className="not-italic block mt-4 text-sm text-muted-foreground font-mono">
-                — Mohan Gowda T.
+                - Mohan Gowda T.
               </cite>
             </motion.blockquote>
           </div>

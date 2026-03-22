@@ -155,7 +155,7 @@ const ExpertisePage = () => {
 
       {/* Skill Tiers */}
       <Section muted>
-        <SectionHeader label="Stack" title="Technical Skills" description="Tiered honestly — primary means I dream in it, working means I've shipped with it, exploring means I'm investing time." />
+        <SectionHeader label="Stack" title="Technical Skills" description="Tiered honestly - primary means I dream in it, working means I've shipped with it, exploring means I'm investing time." />
         <div className="space-y-8">
           {skillTiers.map((tier, idx) => (
             <motion.div
