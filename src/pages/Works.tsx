@@ -60,7 +60,7 @@ const allProjects: ProjectDetail[] = [
     subtitle: 'AI-Powered Pipeline Observability',
     category: 'indie',
     status: 'Building',
-    duration: '2025 · Indie Project',
+    duration: '2026 · Indie Project',
     icon: Activity,
     context: 'Production data pipelines running 50+ concurrent Airflow DAG jobs lacked intelligent monitoring. Teams spent roughly 25 minutes per incident manually triaging failures from raw logs. Existing tools were either enterprise-heavy with month-long onboarding, or too simplistic to surface root causes.',
     challenge: 'Raw failure logs are noisy and unstructured. Engineers waste time on manual root cause analysis while critical SLA breaches go undetected until downstream impact surfaces. By the time you find the problem, three other things have already broken because of it.',
