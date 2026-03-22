@@ -43,7 +43,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
 
   const isOpen = !!project;
 
-  return (
+  return createPortal(
     <>
       {/* Backdrop */}
       <AnimatePresence>
