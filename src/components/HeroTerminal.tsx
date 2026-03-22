@@ -121,10 +121,12 @@ const COMMANDS: Record<string, () => string> = {
   ┌─ TECH STACK ─────────────────────────┐
   │                                      │
   │  Cloud     Azure · AWS · GCP         │
-  │  Data      ADF · Synapse · Spark     │
+  │  Data      ADF · Databricks · Spark  │
+  │  Lake      Delta Lake · Synapse      │
   │  IaC       Terraform · DevOps        │
-  │  Lang      Python · SQL · TypeScript │
-  │  AI/ML     NLP · Multimodal · MLOps  │
+  │  Lang      Python · SQL · PySpark    │
+  │  AI        LangChain · GPT-4o · RAG  │
+  │  Stream    Kafka · Flink · Debezium  │
   │  Tools     dbt · Airflow · Docker    │
   │                                      │
   └──────────────────────────────────────┘`,
