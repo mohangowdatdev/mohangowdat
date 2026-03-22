@@ -747,6 +747,117 @@ const HomePage = () => {
         )}
       </Section>
 
+      {/* ═══ Stack Showcase ═══ */}
+      <Section muted>
+        <SectionHeader label="Arsenal" title="Stack & Tools" description="The tools I reach for daily — categorized by domain and battle-tested in production." />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[
+            {
+              category: "Data Engineering",
+              icon: Database,
+              tools: [
+                { name: "PySpark", level: 95 },
+                { name: "Azure Data Factory", level: 92 },
+                { name: "Databricks", level: 90 },
+                { name: "Synapse Serverless", level: 85 },
+                { name: "dbt", level: 70 },
+              ],
+            },
+            {
+              category: "Streaming & Orchestration",
+              icon: Activity,
+              tools: [
+                { name: "Apache Kafka", level: 80 },
+                { name: "Apache Airflow", level: 75 },
+                { name: "Apache Flink", level: 55 },
+                { name: "Azure Event Hubs", level: 70 },
+                { name: "Celery", level: 60 },
+              ],
+            },
+            {
+              category: "Cloud & Infra",
+              icon: Cloud,
+              tools: [
+                { name: "Azure", level: 90 },
+                { name: "AWS (S3, Glue, Bedrock)", level: 70 },
+                { name: "Terraform", level: 78 },
+                { name: "Docker", level: 82 },
+                { name: "Kubernetes", level: 65 },
+              ],
+            },
+            {
+              category: "Languages & Frameworks",
+              icon: Code2,
+              tools: [
+                { name: "Python", level: 95 },
+                { name: "SQL", level: 95 },
+                { name: "TypeScript", level: 65 },
+                { name: "Bash / Shell", level: 75 },
+                { name: "React", level: 55 },
+              ],
+            },
+            {
+              category: "AI & ML",
+              icon: Brain,
+              tools: [
+                { name: "Scikit-learn", level: 75 },
+                { name: "LangChain", level: 65 },
+                { name: "OpenAI / Azure AI", level: 70 },
+                { name: "MLflow", level: 60 },
+                { name: "Hugging Face", level: 55 },
+              ],
+            },
+            {
+              category: "DevOps & Tooling",
+              icon: Terminal,
+              tools: [
+                { name: "Git / GitHub Actions", level: 88 },
+                { name: "Azure DevOps", level: 85 },
+                { name: "VS Code", level: 95 },
+                { name: "Grafana / Prometheus", level: 60 },
+                { name: "ArgoCD", level: 50 },
+              ],
+            },
+          ].map((group, gi) => (
+            <motion.div
+              key={group.category}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: gi * 0.08 }}
+              className="glass-panel rounded-xl p-5 group hover:border-primary/20 transition-all"
+            >
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                  <group.icon className="w-4 h-4" />
+                </div>
+                <span className="font-display text-sm font-medium text-foreground">{group.category}</span>
+              </div>
+              <div className="space-y-3">
+                {group.tools.map((tool, ti) => (
+                  <div key={tool.name}>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-foreground/80 font-mono">{tool.name}</span>
+                      <span className="text-[10px] text-muted-foreground/60 font-mono">{tool.level}%</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-muted/40 overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${tool.level}%` }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 1, delay: gi * 0.08 + ti * 0.06, ease: "easeOut" }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </Section>
+
       {/* ═══ Visitor Counter ═══ */}
       {pageViews !== null && (
         <div className="fixed bottom-6 right-6 z-40">
