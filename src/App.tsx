@@ -28,11 +28,12 @@ const App = () => (
           <Layout>
             <Routes>
               <Route path="/" element={<Index />} />
-              <Route path="/how-i-think" element={<HowIThink />} />
+              <Route path="/thesis" element={<Thesis />} />
+              <Route path="/how-i-think" element={<Thesis />} />
+              <Route path="/leadership" element={<Thesis />} />
               <Route path="/works" element={<Works />} />
               <Route path="/systems" element={<Works />} />
               <Route path="/expertise" element={<Expertise />} />
-              <Route path="/leadership" element={<Leadership />} />
               <Route path="/exploring" element={<Exploring />} />
               <Route path="/about" element={<About />} />
               <Route path="/resume" element={<Resume />} />
