@@ -183,7 +183,7 @@ export const CyberBackground = ({ variant = 'hero', className = '' }: CyberBackg
                 fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3"
                 strokeDasharray="1 12"
                 initial={{ opacity: 0, scale: 0.5 }}
-                animate={{ opacity: 0.03, scale: 1 }}
+                animate={{ opacity: 0.05, scale: 1 }}
                 transition={{ duration: 3, delay: 0.9 }}
                 style={{ transformOrigin: '1100px 80px' }}
               />
