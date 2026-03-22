@@ -1197,7 +1197,7 @@ export const HeroTerminal = () => {
                     <span className="text-primary shrink-0">❯</span>
                     <span className="text-foreground/90">{entry.content}</span>
                   </div>
-                ) : entry.animate === 'typewriter' && entry.type !== 'input' ? (
+                ) : entry.animate === 'typewriter' ? (
                   <TypewriterText
                     text={entry.content}
                     speed={entry.speed || 8}
