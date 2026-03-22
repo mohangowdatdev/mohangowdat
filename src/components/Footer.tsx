@@ -60,7 +60,6 @@ const pageQuotes: Record<string, string> = {
   '/works': 'Every system here taught me something no tutorial could.',
   '/thesis': 'Still learning. Still questioning. That\'s the point.',
   '/expertise': 'The stack changes. The thinking doesn\'t.',
-  '/thesis': 'Leading is just teaching with higher stakes.',
   '/exploring': 'Half of these will matter in 5 years. I\'m betting on the right half.',
   '/about': 'Thanks for reading this far. Seriously.',
   '/resume': 'Same story. Better formatting. Fewer easter eggs.',
