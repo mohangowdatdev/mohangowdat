@@ -103,11 +103,11 @@ const AboutPage = () => {
           >
             {/* Primary CTA */}
             <a
-              href="mailto:hello@example.com"
+              href="mailto:hello@mohangowdat.com"
               className="inline-flex items-center gap-3 px-8 py-4 bg-foreground text-background rounded-lg hover:bg-foreground/90 transition-colors shadow-medium hover:shadow-lift"
             >
               <Mail className="w-5 h-5" />
-              <span className="font-medium">hello@example.com</span>
+              <span className="font-medium">hello@mohangowdat.com</span>
             </a>
 
             {/* Social links */}
