@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { CyberBackground } from '@/components/CyberBackground';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/CustomButton';
