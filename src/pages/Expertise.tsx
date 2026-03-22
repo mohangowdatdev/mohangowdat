@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { CyberBackground } from '@/components/CyberBackground';
 import { Database, Cpu, Cloud, Settings, LineChart, Shield, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section, SectionHeader } from '@/components/Section';
