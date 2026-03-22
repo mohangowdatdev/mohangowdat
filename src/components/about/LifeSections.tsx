@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Target, Plane, Flame, Battery, MapPin, Instagram } from 'lucide-react';
+import { Target, Plane, Flame, Battery, MapPin } from 'lucide-react';
 import { Section, SectionHeader } from '@/components/Section';
 
 /* ─── Running & Fitness ─────────────────────────── */
