@@ -342,7 +342,7 @@ const DEEP_DIVES = [
 
 const HomePage = () => {
   const [phraseIndex, setPhraseIndex] = useState(0);
-  const { stories: hnStories, loading: hnLoading } = useHackerNews(10);
+  const { stories: hnStories, loading: hnLoading, lastUpdated: hnLastUpdated } = useHackerNews(10);
 
   useEffect(() => {
     const timer = setInterval(() => {
