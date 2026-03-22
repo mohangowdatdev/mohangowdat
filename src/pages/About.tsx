@@ -265,7 +265,7 @@ const AboutPage = () => {
             {[
               { title: 'Craft over credentials', text: 'I\'d rather show you what I built than tell you where I went to school. The work speaks.' },
               { title: 'Depth over breadth', text: 'I\'d rather know 5 things deeply than 50 things loosely. T-shaped, not pancake-shaped.' },
-              { title: 'Honesty is underrated', text: 'I\'ll tell you what I don\'t know. I\'ll tell you when something is harder than expected. That\'s not weakness - that\'s how trust is built.' },
+              { title: 'Honesty is underrated', text: 'I\'ll tell you what I don\'t know. I\'ll tell you when something is harder than expected. That\'s not weakness; that\'s how trust is built.' },
               { title: 'Show up consistently', text: 'Talent gets you noticed. Consistency gets you trusted. I show up every day, especially the days I don\'t feel like it.' },
               { title: 'Have strong opinions, loosely held', text: 'I\'ll argue for what I believe in. But show me evidence and I\'ll change my mind mid-sentence. Ego is expensive.' },
             ].map((v, i) => (
