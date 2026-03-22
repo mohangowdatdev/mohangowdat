@@ -178,7 +178,7 @@ const CROSSLINKS = [
   },
 ];
 
-const Rocket = Workflow; // alias
+// Rocket alias removed - using Workflow directly
 
 const DECISION_STEPS = [
   { label: 'Define the Problem', icon: Target, detail: 'Not the symptom. The actual constraint or tradeoff.' },
