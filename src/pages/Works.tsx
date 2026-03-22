@@ -147,7 +147,7 @@ const allProjects: ProjectDetail[] = [
     subtitle: 'Real-Time Streaming + AI Quality',
     category: 'indie',
     status: 'Planned',
-    duration: '2025 · Indie Project',
+    duration: '2026 · Indie Project',
     icon: Waves,
     context: 'Modern data platforms increasingly need real-time capabilities: CDC capture, stream processing, and automated quality monitoring. Most teams bolt these on as afterthoughts, resulting in fragile architectures with no observability and no lineage. After 2 years of batch-first systems, I kept hitting the same wall: "can we get this data faster?"',
     challenge: 'Building a streaming platform that handles late-arriving events, out-of-order processing, and schema drift while maintaining data quality and full lineage is architecturally complex. Most tutorials cover the happy path. Production streaming is 90% edge cases.',
