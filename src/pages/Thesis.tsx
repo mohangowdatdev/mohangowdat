@@ -260,7 +260,7 @@ const ThesisPage = () => {
         <SectionHeader
           label="Foundation"
           title="Operating Principles"
-          subtitle="These aren't aspirational. They're how I actually make decisions every day."
+          description="These aren't aspirational. They're how I actually make decisions every day."
         />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {PRINCIPLES.map((p, i) => (
@@ -301,7 +301,7 @@ const ThesisPage = () => {
         <SectionHeader
           label="Leadership"
           title="Leadership DNA"
-          subtitle="I became a lead not because I asked for it, but because I was already doing it. Earned through craft, not credentials."
+          description="I became a lead not because I asked for it, but because I was already doing it. Earned through craft, not credentials."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
@@ -400,7 +400,7 @@ const ThesisPage = () => {
         <SectionHeader
           label="Framework"
           title="How I Make Decisions"
-          subtitle="Not a flowchart. More like a checklist I run in my head before committing to anything non-trivial."
+          description="Not a flowchart. More like a checklist I run in my head before committing to anything non-trivial."
         />
 
         {/* Pipeline visualization */}
@@ -458,7 +458,7 @@ const ThesisPage = () => {
         <SectionHeader
           label="Interconnections"
           title="Cross-Domain Wiring"
-          subtitle="The most interesting insights come from connecting things that don't obviously belong together."
+          description="The most interesting insights come from connecting things that don't obviously belong together."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -491,7 +491,7 @@ const ThesisPage = () => {
         <SectionHeader
           label="Personal"
           title="The Other Stack"
-          subtitle="Engineering is a discipline. So is everything else I invest in. They feed each other."
+          description="Engineering is a discipline. So is everything else I invest in. They feed each other."
         />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
