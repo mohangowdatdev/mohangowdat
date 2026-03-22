@@ -6,6 +6,7 @@ import { Section, SectionHeader } from '@/components/Section';
 import { FocusGlassStory } from '@/components/about/FocusGlassStory';
 import { RunningSection, BucketListSection, FuturePlansSection, BurnoutNote } from '@/components/about/LifeSections';
 import { TicTacToe } from '@/components/about/TicTacToe';
+import { MemoryGame, ReactionGame } from '@/components/about/MiniGames';
 
 /* ─── Typing Game ──────────────────────────────────── */
 
@@ -213,6 +214,7 @@ const AboutPage = () => {
             >
               <div className="sticky top-32 space-y-6">
                 <TypingGame />
+                <ReactionGame />
                 <ClickCounter />
               </div>
             </motion.div>
@@ -243,11 +245,8 @@ const AboutPage = () => {
         </div>
       </Section>
 
-      {/* ADHD & FocusGlass */}
-      <FocusGlassStory />
-
       {/* Fun Facts */}
-      <Section muted>
+      <Section>
         <SectionHeader label="Off The Record" title="Things that don't fit on a resume" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {funFacts.map((fact, i) => (
@@ -328,14 +327,17 @@ const AboutPage = () => {
         </motion.blockquote>
       </Section>
 
-      {/* Tic Tac Toe */}
+      {/* Games Section */}
       <Section muted>
         <SectionHeader
           centered
-          label="One More Game"
-          title="You've scrolled this far. Might as well play."
+          label="Arcade"
+          title="You've scrolled this far. Earn your stay."
         />
-        <TicTacToe />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+          <MemoryGame />
+          <TicTacToe />
+        </div>
         <motion.p
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -352,6 +354,9 @@ const AboutPage = () => {
           </a>.
         </motion.p>
       </Section>
+
+      {/* ADHD & FocusGlass - before you go */}
+      <FocusGlassStory />
 
       {/* Contact */}
       <Section>

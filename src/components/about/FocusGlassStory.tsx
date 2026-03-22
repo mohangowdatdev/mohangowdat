@@ -4,8 +4,8 @@ import { Section, SectionHeader } from '@/components/Section';
 
 export const FocusGlassStory = () => {
   return (
-    <Section>
-      <SectionHeader label="The ADHD Chapter" title="How my brain broke, and what I built from it" />
+    <Section muted>
+      <SectionHeader label="Before You Go" title="Something I built because my brain needed it" />
       <div className="max-w-3xl mx-auto space-y-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
