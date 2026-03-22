@@ -15,6 +15,7 @@ import { FloatingHex } from "@/components/FloatingHex";
 import { HeroTerminal } from "@/components/HeroTerminal";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { useHackerNews } from "@/hooks/useHackerNews";
 
 /* ═══════════════════════════════════════════════════
    HOMEPAGE — Dynamic, opinionated, alive
