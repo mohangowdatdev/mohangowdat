@@ -1,106 +1,205 @@
 import { Link } from 'react-router-dom';
-import { Github, Linkedin, Mail, ArrowUpRight } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUpRight, ArrowUp, Twitter } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 
-const footerLinks = [
-  { href: '/systems', label: 'Systems' },
-  { href: '/works', label: 'Works' },
-  { href: '/about', label: 'About' },
+const navColumns = [
+  {
+    title: 'Work',
+    links: [
+      { href: '/systems', label: 'Systems & Case Studies' },
+      { href: '/works', label: 'Indie Works' },
+      { href: '/expertise', label: 'AI & Data Expertise' },
+    ],
+  },
+  {
+    title: 'About',
+    links: [
+      { href: '/how-i-think', label: 'How I Think' },
+      { href: '/leadership', label: 'Leadership' },
+      { href: '/exploring', label: "What I'm Exploring" },
+      { href: '/about', label: 'About Me' },
+    ],
+  },
+];
+
+const socials = [
+  {
+    href: 'https://github.com/mohangowdatdev',
+    label: 'GitHub',
+    icon: Github,
+  },
+  {
+    href: 'https://www.linkedin.com/in/mohangowdat/',
+    label: 'LinkedIn',
+    icon: Linkedin,
+  },
+  {
+    href: 'https://x.com/mohangowdat',
+    label: 'X / Twitter',
+    icon: Twitter,
+  },
+  {
+    href: 'mailto:hello@mohangowdat.com',
+    label: 'Email',
+    icon: Mail,
+  },
 ];
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setShowScrollTop(window.scrollY > 400);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <footer className="border-t border-border bg-card/30">
-      <div className="section-container py-16 md:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
-          {/* Left - Brand & Statement */}
-          <div className="md:col-span-6 space-y-6">
-            <Link 
-              to="/" 
-              className="font-display text-lg font-medium tracking-tight text-foreground hover:text-primary transition-colors inline-block"
+    <footer className="relative border-t border-border bg-card/30 overflow-hidden">
+      {/* Ambient glow */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-radial from-primary/[0.04] to-transparent pointer-events-none" />
+
+      {/* Signature quote band */}
+      <div className="relative border-b border-border/50">
+        <div className="section-container py-12 md:py-16">
+          <motion.blockquote
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-3xl"
+          >
+            <p className="font-display text-xl md:text-2xl lg:text-3xl text-foreground leading-snug tracking-tight">
+              "Data without architecture is noise.{' '}
+              <span className="text-gradient">
+                AI without systems is a demo.
+              </span>{' '}
+              I build what ships, scales, and survives production."
+            </p>
+            <cite className="not-italic block mt-4 text-sm text-muted-foreground font-mono">
+              — Mohan Gowda T.
+            </cite>
+          </motion.blockquote>
+        </div>
+      </div>
+
+      {/* Main footer grid */}
+      <div className="section-container py-12 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">
+          {/* Brand column */}
+          <div className="md:col-span-4 space-y-5">
+            <Link
+              to="/"
+              className="font-display text-xl font-medium tracking-tight text-foreground hover:text-primary transition-colors inline-block"
             >
               <span className="text-primary font-bold">&lt;</span>
               <span className="font-bold tracking-tighter">mg</span>
               <span className="text-primary font-bold">/&gt;</span>
             </Link>
-            <p className="text-muted-foreground max-w-md">
-              Senior Data Engineer building orchestration platforms and production-grade data systems. 
-              Open to collaboration, freelancing, and contribution.
+
+            <p className="text-muted-foreground text-sm leading-relaxed max-w-sm">
+              Lead Data Engineer crafting orchestration platforms, production AI systems, and open-source tools. Based in India, building for the world.
             </p>
-            <div className="flex gap-4">
-              <a
-                href="https://github.com/mohangowdatdev"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg glass-panel-hover text-muted-foreground hover:text-primary"
-                aria-label="GitHub"
-              >
-                <Github className="w-5 h-5" />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/mohangowdat/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg glass-panel-hover text-muted-foreground hover:text-primary"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a
-                href="mailto:hello@example.com"
-                className="p-2 rounded-lg glass-panel-hover text-muted-foreground hover:text-primary"
-                aria-label="Email"
-              >
-                <Mail className="w-5 h-5" />
-              </a>
+
+            <a
+              href="mailto:hello@mohangowdat.com"
+              className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors group font-mono"
+            >
+              hello@mohangowdat.com
+              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </a>
+          </div>
+
+          {/* Navigation columns */}
+          {navColumns.map((col) => (
+            <div key={col.title} className="md:col-span-2">
+              <h3 className="text-xs font-semibold text-foreground mb-4 uppercase tracking-[0.15em] font-mono">
+                {col.title}
+              </h3>
+              <nav className="flex flex-col gap-2.5">
+                {col.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    className="text-muted-foreground hover:text-foreground transition-colors text-sm group inline-flex items-center gap-1"
+                  >
+                    {link.label}
+                    <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-0.5 group-hover:opacity-60 group-hover:translate-y-0 transition-all" />
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          ))}
+
+          {/* Connect column */}
+          <div className="md:col-span-4">
+            <h3 className="text-xs font-semibold text-foreground mb-4 uppercase tracking-[0.15em] font-mono">
+              Connect
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              {socials.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target={social.href.startsWith('mailto') ? undefined : '_blank'}
+                  rel={social.href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
+                  className="group flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-border/50 hover:border-primary/30 hover:bg-primary/5 transition-all text-sm text-muted-foreground hover:text-foreground"
+                  aria-label={social.label}
+                >
+                  <social.icon className="w-4 h-4 text-primary/70 group-hover:text-primary transition-colors" />
+                  <span>{social.label}</span>
+                </a>
+              ))}
+            </div>
+
+            <div className="mt-5 p-3 rounded-lg border border-dashed border-border/50">
+              <p className="text-xs text-muted-foreground/70 leading-relaxed">
+                Open for technical leadership roles, architecture consulting, freelance data & AI projects, and open-source collaboration.
+              </p>
             </div>
           </div>
-
-          {/* Middle - Navigation */}
-          <div className="md:col-span-3">
-            <h3 className="text-sm font-semibold text-foreground mb-4 uppercase tracking-wider">
-              Navigate
-            </h3>
-            <nav className="flex flex-col gap-3">
-              {footerLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className="text-muted-foreground hover:text-primary transition-colors text-sm group inline-flex items-center gap-1"
-                >
-                  {link.label}
-                  <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {/* Right - Contact */}
-          <div className="md:col-span-3">
-            <h3 className="text-sm font-semibold text-foreground mb-4 uppercase tracking-wider">
-              Get in Touch
-            </h3>
-            <a
-              href="mailto:hello@example.com"
-              className="text-muted-foreground hover:text-primary transition-colors text-sm block mb-4"
-            >
-              hello@example.com
-            </a>
-            <p className="text-xs text-muted-foreground/70">
-              Open for leadership roles,<br />
-              technical collaborations,<br />
-              and freelance projects.
-            </p>
-          </div>
         </div>
+      </div>
 
-        {/* Bottom */}
-        <div className="mt-16 pt-8 border-t border-border/50 flex flex-col sm:flex-row justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {currentYear} All rights reserved.</p>
-          <p className="text-muted-foreground/50">
-            Built with intention.
-          </p>
+      {/* Bottom bar */}
+      <div className="border-t border-border/50">
+        <div className="section-container py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground/60">
+            <span>© {currentYear} Mohan Gowda T.</span>
+            <span className="hidden sm:inline text-border">·</span>
+            <a
+              href="https://mohangowdat.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline hover:text-primary transition-colors"
+            >
+              mohangowdat.com
+            </a>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <span className="text-xs text-muted-foreground/40 font-mono flex items-center gap-1.5">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500/80 animate-pulse" />
+              systems operational
+            </span>
+
+            {/* Scroll to top */}
+            <button
+              onClick={scrollToTop}
+              className={`p-2 rounded-lg border border-border/50 hover:border-primary/40 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all ${
+                showScrollTop ? 'opacity-100' : 'opacity-40'
+              }`}
+              aria-label="Scroll to top"
+            >
+              <ArrowUp className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>
