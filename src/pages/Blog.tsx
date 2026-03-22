@@ -231,7 +231,7 @@ const BlogList = () => (
 
     <section className="relative pt-32 pb-8 overflow-hidden">
       <CyberBackground variant="hero" />
-      <div className="section-container">
+      <div className="section-container relative z-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-primary mb-4">
             <span className="w-8 h-[1px] bg-gradient-to-r from-primary to-transparent" />
