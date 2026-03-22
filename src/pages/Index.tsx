@@ -5,7 +5,7 @@ import { Section, SectionHeader, GlassSection } from "@/components/Section";
 import { SignalCard, FeaturedCard } from "@/components/SignalCard";
 import { ButtonLink } from "@/components/CustomButton";
 import { HeroBackground } from "@/components/HeroBackground";
-import { HeroIllustration } from "@/components/HeroIllustration";
+import { ConstellationGraph } from "@/components/ConstellationGraph";
 import { useState, useEffect } from "react";
 
 const ROTATING_PHRASES = [
