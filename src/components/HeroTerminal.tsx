@@ -70,7 +70,7 @@ const COMMANDS: Record<string, () => string> = {
   │    data platform, 9 env CI/CD       │
   │                                      │
   │  ▸ Data Engineer                     │
-  │    Sail Analytics · Dec 2024-Feb 2026│
+  │    Inclined Plane · Dec 2024-Feb 2026│
   │    450+ tables daily, 30+ ADF       │
   │    pipelines, Databricks transforms  │
   │                                      │
