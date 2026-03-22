@@ -54,15 +54,20 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
             className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
           />
 
-          {/* Modal */}
+          {/* Modal - slides up from bottom */}
           <motion.div
             key="modal"
-            initial={{ opacity: 0, y: 40, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.96 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="fixed inset-0 sm:inset-2 md:inset-6 lg:inset-y-6 lg:inset-x-[8%] z-50 sm:rounded-2xl border border-border bg-card flex flex-col"
+            initial={{ opacity: 0, y: '100%' }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: '100%' }}
+            transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+            className="fixed bottom-0 left-0 right-0 z-50 h-[85vh] sm:h-[80vh] md:h-[78vh] rounded-t-2xl sm:rounded-t-3xl border border-border border-b-0 bg-card flex flex-col shadow-2xl"
           >
+            {/* Drag handle */}
+            <div className="flex justify-center pt-3 pb-1 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-muted-foreground/20" />
+            </div>
+
             {/* Header */}
             <div className="flex items-start justify-between p-4 sm:p-6 md:p-8 border-b border-border/50 shrink-0">
               <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
