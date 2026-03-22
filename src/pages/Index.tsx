@@ -129,19 +129,25 @@ const LiveClock = () => {
 
 /* ─── Marquee Ticker ──────────────────────────── */
 
-const MarqueeTicker = () => {
-  const items = [
-    "🔥 Databricks Unity Catalog GA",
-    "⚡ Kafka 4.0 drops ZooKeeper",
-    "🚀 Kubernetes 1.32 released",
-    "📦 AWS re:Invent 2025 highlights",
-    "🧠 OpenAI Agents SDK goes open-source",
-    "📊 dbt Cloud gets Iceberg support",
-    "🐳 Docker acquires Testcontainers",
-    "☁️ GCP BigQuery adds continuous queries",
-    "🔧 Terraform 2.0 preview",
-    "📡 Apache Flink 2.0 milestone",
-  ];
+const FALLBACK_TICKER = [
+  "🔥 Databricks Unity Catalog GA",
+  "⚡ Kafka 4.0 drops ZooKeeper",
+  "🚀 Kubernetes 1.32 released",
+  "📦 AWS re:Invent 2025 highlights",
+  "🧠 OpenAI Agents SDK goes open-source",
+  "📊 dbt Cloud gets Iceberg support",
+  "🐳 Docker acquires Testcontainers",
+  "☁️ GCP BigQuery adds continuous queries",
+  "🔧 Terraform 2.0 preview",
+  "📡 Apache Flink 2.0 milestone",
+];
+
+const TICKER_EMOJIS = ['🔥', '⚡', '🚀', '📦', '🧠', '📊', '🐳', '☁️', '🔧', '📡'];
+
+const MarqueeTicker = ({ headlines }: { headlines?: string[] }) => {
+  const items = headlines && headlines.length > 0
+    ? headlines.map((h, i) => `${TICKER_EMOJIS[i % TICKER_EMOJIS.length]} ${h}`)
+    : FALLBACK_TICKER;
 
   return (
     <div className="overflow-hidden py-3 border-y border-border/30 bg-muted/10">
