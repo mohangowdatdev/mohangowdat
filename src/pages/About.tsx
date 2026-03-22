@@ -133,7 +133,7 @@ const funFacts = [
   { icon: Heart, text: 'Dog person. Would adopt every stray if my landlord allowed. One day.' },
   { icon: Brain, text: 'ADHD brain. Opens laptop for "one thing", ends up reading about sourdough history.' },
   { icon: Battery, text: 'Cycles between shipping at absurd speed and not opening VS Code for a week. No in-between.' },
-  { icon: Instagram, text: 'Planning a content creation arc. It\'ll either be great or abandoned in 2 weeks.' },
+  { icon: Zap, text: 'Planning a content creation arc. It\'ll either be great or abandoned in 2 weeks.' },
   { icon: MapPin, text: 'Dream of riding a motorcycle through Ladakh. Have not started planning. Classic.' },
 ];
 
