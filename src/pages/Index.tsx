@@ -11,6 +11,7 @@ import { Section, SectionHeader, GlassSection } from "@/components/Section";
 import { SignalCard, FeaturedCard } from "@/components/SignalCard";
 import { ButtonLink } from "@/components/CustomButton";
 import { HeroBackground } from "@/components/HeroBackground";
+import { FloatingHex } from "@/components/FloatingHex";
 import { HeroTerminal } from "@/components/HeroTerminal";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
