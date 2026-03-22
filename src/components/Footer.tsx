@@ -7,8 +7,7 @@ const navColumns = [
   {
     title: 'Work',
     links: [
-      { href: '/systems', label: 'Systems & Case Studies' },
-      { href: '/works', label: 'Indie Works' },
+      { href: '/works', label: 'Works & Systems' },
       { href: '/expertise', label: 'AI & Data Expertise' },
     ],
   },
