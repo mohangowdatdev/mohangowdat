@@ -133,7 +133,7 @@ const funFacts = [
   { icon: Heart, text: 'Dog person. Would adopt every stray if my landlord allowed. One day.' },
   { icon: Brain, text: 'ADHD brain. Opens laptop for "one thing", ends up reading about sourdough history.' },
   { icon: Battery, text: 'Cycles between shipping at absurd speed and not opening VS Code for a week. No in-between.' },
-  { icon: Instagram, text: 'Planning a content creation arc. It\'ll either be great or abandoned in 2 weeks.' },
+  { icon: Zap, text: 'Planning a content creation arc. It\'ll either be great or abandoned in 2 weeks.' },
   { icon: MapPin, text: 'Dream of riding a motorcycle through Ladakh. Have not started planning. Classic.' },
 ];
 
@@ -338,34 +338,19 @@ const AboutPage = () => {
           <MemoryGame />
           <TicTacToe />
         </div>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="text-center text-xs text-muted-foreground/50 mt-6"
-        >
-          If you enjoyed this, you'd probably enjoy my content too.{' '}
-          <a href="https://instagram.com/mohangowda_t" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">
-            @mohangowda_t
-          </a>{' '}
-          on Instagram, Threads, and{' '}
-          <a href="https://x.com/mohangowda_t" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">
-            X
-          </a>.
-        </motion.p>
       </Section>
 
       {/* ADHD & FocusGlass - before you go */}
       <FocusGlassStory />
 
-      {/* Contact */}
+      {/* Contact - "you already like me" */}
       <Section>
         <div className="max-w-3xl mx-auto text-center">
           <SectionHeader
             centered
-            label="Say Hi"
-            title="Let's talk."
-            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated. I'd genuinely love to hear from you."
+            label="Still Here?"
+            title="You like me. I knew it."
+            description="You scrolled past my ADHD confessions, played my games, read about my biryani opinions, and you're still here. At this point we're basically friends. Let's make it official."
           />
 
           <motion.div
@@ -404,7 +389,7 @@ const AboutPage = () => {
             </div>
 
             <p className="text-xs text-muted-foreground/40 italic">
-              P.S. - If you played either game, we're already friends.
+              Seriously though. A DM, an email, a carrier pigeon. I'm easy to reach and I reply to everything.
             </p>
           </motion.div>
         </div>
