@@ -279,14 +279,14 @@ export const HeroBackground = () => {
         })}
 
         {/* Diamond shapes */}
-        <rect x="935" y="235" width="28" height="28" transform="rotate(45, 949, 249)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" opacity="0.06" />
-        <rect x="688" y="88" width="22" height="22" transform="rotate(45, 699, 99)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" opacity="0.05" />
+        <rect x="935" y="235" width="28" height="28" transform="rotate(45, 949, 249)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.7" opacity="0.14" />
+        <rect x="688" y="88" width="22" height="22" transform="rotate(45, 699, 99)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.7" opacity="0.12" />
 
         {/* Cyber connection lines */}
-        <line x1="1080" y1="100" x2="949" y2="249" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.08" />
-        <line x1="949" y1="249" x2="1120" y2="380" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.06" />
-        <line x1="120" y1="620" x2="60" y2="280" stroke="hsl(var(--secondary))" strokeWidth="0.3" opacity="0.05" />
-        <line x1="350" y1="130" x2="699" y2="99" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.04" />
+        <line x1="1080" y1="100" x2="949" y2="249" stroke="hsl(var(--primary))" strokeWidth="0.4" opacity="0.15" />
+        <line x1="949" y1="249" x2="1120" y2="380" stroke="hsl(var(--primary))" strokeWidth="0.4" opacity="0.12" />
+        <line x1="120" y1="620" x2="60" y2="280" stroke="hsl(var(--secondary))" strokeWidth="0.4" opacity="0.10" />
+        <line x1="350" y1="130" x2="699" y2="99" stroke="hsl(var(--primary))" strokeWidth="0.4" opacity="0.08" />
 
         {/* Dotted concentric circles from top-right */}
         <circle cx="1150" cy="50" r="100" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" strokeDasharray="2 6" opacity="0.08" />
