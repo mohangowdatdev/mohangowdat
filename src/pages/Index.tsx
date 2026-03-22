@@ -3,7 +3,8 @@ import {
   ArrowRight, Layers, Brain, Users, Database, Cloud, Terminal, Github, Linkedin, Mail,
   BookOpen, Rocket, TrendingUp, Coffee, MapPin, Calendar, Zap, Target, Code2,
   Cpu, GitBranch, Activity, BarChart3, Clock, Flame, Star, ExternalLink,
-  GraduationCap, Lightbulb, Radio, Sparkles
+  GraduationCap, Lightbulb, Radio, Sparkles, Quote, Newspaper, ChevronRight,
+  Container, Server, Workflow, MessageSquare, PenTool
 } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { Section, SectionHeader, GlassSection } from "@/components/Section";
@@ -12,9 +13,10 @@ import { ButtonLink } from "@/components/CustomButton";
 import { HeroBackground } from "@/components/HeroBackground";
 import { HeroTerminal } from "@/components/HeroTerminal";
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 
 /* ═══════════════════════════════════════════════════
-   HOMEPAGE — Rich, informative, visually dynamic
+   HOMEPAGE — Dynamic, opinionated, alive
    ═══════════════════════════════════════════════════ */
 
 const ROTATING_PHRASES = [
@@ -65,55 +67,41 @@ const AnimatedCounter = ({ end, suffix = "", duration = 2000 }: { end: number; s
 
 /* ─── Progress Ring ───────────────────────────── */
 
-const ProgressRing = ({ percent, size = 56, stroke = 4, label }: { percent: number; size?: number; stroke?: number; label: string }) => {
+const ProgressRing = ({ percent, size = 64, stroke = 5, label, sublabel }: { percent: number; size?: number; stroke?: number; label: string; sublabel?: string }) => {
   const radius = (size - stroke) / 2;
   const circ = 2 * Math.PI * radius;
   const offset = circ - (percent / 100) * circ;
 
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="hsl(var(--muted))" strokeWidth={stroke} />
-        <motion.circle
-          cx={size / 2} cy={size / 2} r={radius} fill="none"
-          stroke="hsl(var(--primary))" strokeWidth={stroke} strokeLinecap="round"
-          strokeDasharray={circ}
-          initial={{ strokeDashoffset: circ }}
-          whileInView={{ strokeDashoffset: offset }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-        />
-      </svg>
-      <span className="text-[11px] text-muted-foreground text-center leading-tight">{label}</span>
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative">
+        <svg width={size} height={size} className="-rotate-90">
+          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="hsl(var(--muted))" strokeWidth={stroke} />
+          <motion.circle
+            cx={size / 2} cy={size / 2} r={radius} fill="none"
+            stroke="url(#ringGrad)" strokeWidth={stroke} strokeLinecap="round"
+            strokeDasharray={circ}
+            initial={{ strokeDashoffset: circ }}
+            whileInView={{ strokeDashoffset: offset }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.8, ease: "easeOut" }}
+          />
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="hsl(var(--primary))" />
+              <stop offset="100%" stopColor="hsl(var(--secondary))" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-xs font-mono font-bold text-primary">{percent}%</span>
+        </div>
+      </div>
+      <span className="text-[11px] text-foreground/80 text-center leading-tight font-medium">{label}</span>
+      {sublabel && <span className="text-[9px] text-muted-foreground -mt-1">{sublabel}</span>}
     </div>
   );
 };
-
-/* ─── Skill Bar ───────────────────────────────── */
-
-const SkillBar = ({ name, level, delay = 0 }: { name: string; level: number; delay?: number }) => (
-  <motion.div
-    initial={{ opacity: 0, x: -10 }}
-    whileInView={{ opacity: 1, x: 0 }}
-    viewport={{ once: true }}
-    transition={{ delay }}
-    className="space-y-1"
-  >
-    <div className="flex justify-between text-xs">
-      <span className="text-foreground/80 font-medium">{name}</span>
-      <span className="text-muted-foreground">{level}%</span>
-    </div>
-    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-      <motion.div
-        className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
-        initial={{ width: 0 }}
-        whileInView={{ width: `${level}%` }}
-        viewport={{ once: true }}
-        transition={{ duration: 1.2, delay: delay + 0.2, ease: "easeOut" }}
-      />
-    </div>
-  </motion.div>
-);
 
 /* ─── Live Clock ──────────────────────────────── */
 
@@ -125,64 +113,221 @@ const LiveClock = () => {
   }, []);
   const ist = new Date(time.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
   const h = ist.getHours();
-  const status = h >= 8 && h < 18 ? "Working" : h >= 18 && h < 22 ? "Indie Projects" : "Offline";
+  const status = h >= 8 && h < 18 ? "Deep Work Mode" : h >= 18 && h < 22 ? "Building Side Projects" : "Recharging";
   const statusColor = h >= 8 && h < 18 ? "bg-primary" : h >= 18 && h < 22 ? "bg-secondary" : "bg-muted-foreground";
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
       <div className={`w-2 h-2 rounded-full ${statusColor} animate-pulse`} />
-      <span>{ist.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })} IST</span>
-      <span className="text-muted-foreground/50">·</span>
-      <span className="text-foreground/70">{status}</span>
+      <span className="font-mono">{ist.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })} IST</span>
+      <span className="text-muted-foreground/30">|</span>
+      <span className="text-foreground/70 font-medium">{status}</span>
     </div>
   );
 };
 
-/* ─── Data ────────────────────────────────────── */
+/* ─── Marquee Ticker ──────────────────────────── */
 
-const LEARNING_TRACKS = [
-  { name: "Kubernetes & Container Orchestration", progress: 35, icon: Cpu, status: "In Progress" },
-  { name: "Go Programming Language", progress: 20, icon: Code2, status: "Just Started" },
-  { name: "GCP Data Engineering", progress: 45, icon: Cloud, status: "In Progress" },
-  { name: "Advanced Kafka & Stream Processing", progress: 55, icon: Activity, status: "Active" },
-  { name: "MLOps & Model Lifecycle", progress: 40, icon: GitBranch, status: "In Progress" },
+const MarqueeTicker = () => {
+  const items = [
+    "🔥 Databricks Unity Catalog GA",
+    "⚡ Kafka 4.0 drops ZooKeeper",
+    "🚀 Kubernetes 1.32 released",
+    "📦 AWS re:Invent 2025 highlights",
+    "🧠 OpenAI Agents SDK goes open-source",
+    "📊 dbt Cloud gets Iceberg support",
+    "🐳 Docker acquires Testcontainers",
+    "☁️ GCP BigQuery adds continuous queries",
+    "🔧 Terraform 2.0 preview",
+    "📡 Apache Flink 2.0 milestone",
+  ];
+
+  return (
+    <div className="overflow-hidden py-3 border-y border-border/30 bg-muted/10">
+      <motion.div
+        className="flex gap-12 whitespace-nowrap"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+      >
+        {[...items, ...items].map((item, i) => (
+          <span key={i} className="text-xs font-mono text-muted-foreground/70 flex items-center gap-2">
+            {item}
+            <span className="text-primary/20">·</span>
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+};
+
+/* ─── GitHub Activity Heatmap ──────────────────── */
+
+const GitHubHeatmap = () => {
+  // Simulated contribution data for visual effect
+  const generateWeeks = () => {
+    const weeks: number[][] = [];
+    for (let w = 0; w < 20; w++) {
+      const week: number[] = [];
+      for (let d = 0; d < 7; d++) {
+        const rand = Math.random();
+        week.push(rand < 0.15 ? 0 : rand < 0.4 ? 1 : rand < 0.7 ? 2 : rand < 0.9 ? 3 : 4);
+      }
+      weeks.push(week);
+    }
+    return weeks;
+  };
+
+  const [weeks] = useState(generateWeeks);
+  const colors = [
+    "bg-muted/30",
+    "bg-primary/20",
+    "bg-primary/40",
+    "bg-primary/60",
+    "bg-primary/90",
+  ];
+
+  return (
+    <div className="flex gap-[3px]">
+      {weeks.map((week, wi) => (
+        <div key={wi} className="flex flex-col gap-[3px]">
+          {week.map((level, di) => (
+            <motion.div
+              key={di}
+              initial={{ scale: 0, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: (wi * 7 + di) * 0.003 }}
+              className={`w-[10px] h-[10px] rounded-[2px] ${colors[level]}`}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/* ─── Tech Radar ───────────────────────────────── */
+
+const TechRadar = () => {
+  const rings = [
+    { label: "Adopt", items: ["Databricks", "Kafka", "Kubernetes", "Terraform", "Docker"] },
+    { label: "Trial", items: ["dbt", "Apache Iceberg", "Flink", "ArgoCD"] },
+    { label: "Assess", items: ["Pulumi", "Wasm", "DuckDB", "Polars"] },
+    { label: "Hold", items: ["Hadoop", "SSIS", "Pentaho"] },
+  ];
+
+  const ringColors = [
+    "border-primary/60 bg-primary/5",
+    "border-primary/30 bg-primary/3",
+    "border-secondary/30 bg-secondary/3",
+    "border-muted-foreground/20 bg-muted/5",
+  ];
+
+  return (
+    <div className="space-y-3">
+      {rings.map((ring, ri) => (
+        <motion.div
+          key={ring.label}
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: ri * 0.1 }}
+          className={`rounded-lg border p-3 ${ringColors[ri]}`}
+        >
+          <div className="flex items-center gap-2 mb-2">
+            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${ri === 0 ? 'text-primary' : ri === 1 ? 'text-primary/70' : ri === 2 ? 'text-secondary/70' : 'text-muted-foreground'}`}>
+              {ring.label}
+            </span>
+            <div className="h-px flex-1 bg-border/30" />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {ring.items.map((item) => (
+              <span key={item} className="px-2 py-0.5 text-[10px] font-mono rounded bg-background/50 text-foreground/70 border border-border/30">
+                {item}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+/* ─── Live Feed Card ───────────────────────────── */
+
+const LIVE_FEED = [
+  { source: "Hacker News", title: "Databricks open-sources Unity Catalog for multi-cloud lakehouse", url: "https://news.ycombinator.com", tag: "Data Engineering", time: "2h ago" },
+  { source: "Dev.to", title: "Why Kafka 4.0 dropping ZooKeeper changes everything", url: "https://dev.to", tag: "Streaming", time: "5h ago" },
+  { source: "The New Stack", title: "Kubernetes Gateway API reaches GA — what it means for platform teams", url: "https://thenewstack.io", tag: "DevOps", time: "8h ago" },
+  { source: "AWS Blog", title: "Amazon Bedrock adds multi-agent collaboration framework", url: "https://aws.amazon.com/blogs", tag: "AI/ML", time: "12h ago" },
+  { source: "InfoQ", title: "Container-native CI/CD: Tekton vs GitHub Actions vs ArgoCD", url: "https://infoq.com", tag: "Containers", time: "1d ago" },
+  { source: "Databricks", title: "Delta Lake 4.0: Row-level lineage and liquid clustering", url: "https://databricks.com/blog", tag: "Lakehouse", time: "1d ago" },
 ];
 
-const CURRENT_READS = [
-  { title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", progress: 78 },
-  { title: "The Staff Engineer's Path", author: "Tanya Reilly", progress: 45 },
-  { title: "Building Microservices", author: "Sam Newman", progress: 30 },
+/* ─── Blog Data ───────────────────────────────── */
+
+const BLOG_POSTS = [
+  {
+    slug: "why-metadata-driven-etl",
+    title: "Why Metadata-Driven ETL is the Only ETL That Scales",
+    date: "Feb 8, 2026",
+    readTime: "6 min",
+    tag: "Data Engineering",
+    excerpt: "Most ETL pipelines are born as scripts and die as incidents. Here's why parameterizing everything through metadata tables changed how my team ships.",
+  },
+  {
+    slug: "kafka-not-just-messaging",
+    title: "Kafka Isn't Just Messaging — It's Your System's Nervous System",
+    date: "Feb 22, 2026",
+    readTime: "8 min",
+    tag: "Streaming",
+    excerpt: "After building event-driven architectures with Kafka at scale, I've learned that treating it as 'just a message bus' is the most expensive mistake teams make.",
+  },
+  {
+    slug: "containers-changed-how-i-think",
+    title: "Containers Changed How I Think About Reliability",
+    date: "Mar 5, 2026",
+    readTime: "5 min",
+    tag: "DevOps",
+    excerpt: "Docker and Kubernetes didn't just change deployment — they changed how I reason about failure modes, blast radius, and system boundaries.",
+  },
+  {
+    slug: "databricks-vs-synapse-honest-take",
+    title: "Databricks vs Synapse: An Honest Take from Someone Who Uses Both",
+    date: "Mar 18, 2026",
+    readTime: "10 min",
+    tag: "Cloud",
+    excerpt: "I run production workloads on both platforms. Here's what the marketing pages won't tell you about cost, DX, and where each one actually shines.",
+  },
 ];
 
-const INTERESTS = [
-  { label: "Systems Design", icon: Layers, description: "Building for failure modes, not just happy paths" },
-  { label: "Developer Tooling", icon: Terminal, description: "CLIs, SDKs, and automation that saves hours" },
-  { label: "Data Reliability", icon: Target, description: "Data contracts, quality gates, observability" },
-  { label: "AI Engineering", icon: Brain, description: "Production ML, not just notebooks and demos" },
-  { label: "Open Source", icon: GitBranch, description: "Contributing back, learning from the community" },
-  { label: "Technical Writing", icon: BookOpen, description: "Clarifying thinking through structured writing" },
+/* ─── Opinionated Takes ────────────────────────── */
+
+const HOT_TAKES = [
+  {
+    take: "If your data pipeline can't run at 3 AM without waking someone up, it's not production-ready — it's a prototype with a cron job.",
+    context: "On reliability",
+    icon: Flame,
+  },
+  {
+    take: "Kubernetes isn't overkill. Your team not investing in platform engineering is. The abstraction pays for itself in the second year.",
+    context: "On infrastructure",
+    icon: Container,
+  },
+  {
+    take: "The best AI systems I've seen in production aren't impressive models — they're boring orchestration layers with great observability.",
+    context: "On AI engineering",
+    icon: Brain,
+  },
 ];
 
-const TRENDING_TOPICS = [
-  { title: "Data Lakehouse Architecture", hot: true, tag: "Data Engineering", description: "Unified batch and streaming on open table formats like Delta Lake and Iceberg" },
-  { title: "AI Agents in Production", hot: true, tag: "AI/ML", description: "Moving beyond chatbots to autonomous agents with tool use and planning capabilities" },
-  { title: "Platform Engineering", hot: false, tag: "DevOps", description: "Internal developer platforms abstracting infrastructure complexity" },
-  { title: "Real-time Feature Stores", hot: false, tag: "MLOps", description: "Serving ML features with sub-second latency for production inference" },
-  { title: "Data Contracts", hot: true, tag: "Data Quality", description: "Schema-first agreements between producers and consumers of data" },
-];
+/* ─── Currently Deep In ────────────────────────── */
 
-const WEEKLY_LOG = [
-  { day: "Mon", commits: 12, hours: 8.5 },
-  { day: "Tue", commits: 8, hours: 7 },
-  { day: "Wed", commits: 15, hours: 9 },
-  { day: "Thu", commits: 6, hours: 7.5 },
-  { day: "Fri", commits: 11, hours: 8 },
-  { day: "Sat", commits: 4, hours: 3 },
-  { day: "Sun", commits: 2, hours: 1.5 },
-];
-
-const TOOLS_I_USE = [
-  "VS Code", "Azure Data Factory", "Databricks", "Terraform", "Docker",
-  "Git", "Airflow", "dbt", "Kafka", "LangChain", "DuckDB", "Power BI",
+const DEEP_DIVES = [
+  { name: "Databricks", icon: Database, detail: "Unity Catalog, Delta Live Tables, Workflows orchestration", intensity: 90 },
+  { name: "Apache Kafka", icon: Activity, detail: "KRaft mode, exactly-once semantics, Schema Registry patterns", intensity: 80 },
+  { name: "AWS", icon: Cloud, detail: "S3, Glue, Step Functions, Bedrock — building multi-cloud fluency", intensity: 70 },
+  { name: "Kubernetes", icon: Container, detail: "Pod scheduling, Helm charts, ArgoCD GitOps workflows", intensity: 60 },
+  { name: "DevOps & IaC", icon: Server, detail: "Terraform modules, GitHub Actions, container registries", intensity: 75 },
 ];
 
 /* ═══════════════════════════════════════════════════ */
@@ -197,13 +342,11 @@ const HomePage = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const maxCommits = Math.max(...WEEKLY_LOG.map(d => d.commits));
-
   return (
     <>
       <SEOHead
-        title="Senior Data Engineer & AI Systems Builder"
-        description="Senior Data Engineer at Inclined Plane, building orchestration platforms and production-grade data systems. Expanding into AI engineering and open-source tools."
+        title="Mohan Gowda T. — Lead Data Engineer & Systems Builder"
+        description="Lead Data Engineer building orchestration platforms, streaming systems, and production-grade AI at scale. Databricks, Kafka, Kubernetes, AWS."
         path="/"
       />
 
@@ -226,7 +369,7 @@ const HomePage = () => {
                 transition={{ duration: 0.5, delay: 0.08 }}
                 className="font-body text-sm md:text-base text-muted-foreground tracking-wide mb-8"
               >
-                Senior Data Engineer · Inclined Plane · Bangalore
+                Lead Data Engineer · Inclined Plane · Bangalore
               </motion.p>
 
               <motion.h1
@@ -255,9 +398,9 @@ const HomePage = () => {
                 transition={{ duration: 0.6, delay: 0.25 }}
                 className="font-body text-base md:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed"
               >
-                Leading a team of 5 engineers building enterprise-scale data platforms on Azure.
-                Processing 80M+ rows per ETL cycle across 15+ operating companies. Actively building AI-powered
-                observability tools and open-source systems grounded in craft.
+                Leading a team of 5 engineers building enterprise-scale data platforms.
+                Processing 80M+ rows per ETL cycle. Deep into Databricks, Kafka, Kubernetes, and AWS.
+                Currently obsessed with making data systems that survive contact with reality.
               </motion.p>
 
               <motion.div
@@ -268,8 +411,8 @@ const HomePage = () => {
                 <ButtonLink to="/works" variant="hero" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
                   View My Work <ArrowRight className="ml-2 h-4 w-4" />
                 </ButtonLink>
-                <ButtonLink to="/resume" variant="heroOutline" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
-                  Resume
+                <ButtonLink to="/blog" variant="heroOutline" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
+                  Read My Blog <PenTool className="ml-2 h-4 w-4" />
                 </ButtonLink>
               </motion.div>
             </div>
@@ -294,30 +437,32 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* ═══ Marquee Ticker ═══ */}
+      <MarqueeTicker />
+
       {/* ═══ Live Status Strip ═══ */}
       <Section>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           {[
-            { icon: Users, label: "Team", value: <AnimatedCounter end={5} />, suffix: "Engineers" },
-            { icon: Database, label: "Scale", value: <><AnimatedCounter end={80} suffix="M+" /></>, suffix: "Rows/Cycle" },
-            { icon: Cloud, label: "Platform", value: "Azure", suffix: "Multi-Cloud" },
-            { icon: Brain, label: "Building", value: "AI", suffix: "Open Source" },
+            { icon: Users, label: "Team Size", value: <AnimatedCounter end={5} />, suffix: "Direct Reports" },
+            { icon: Database, label: "Data Scale", value: <><AnimatedCounter end={80} suffix="M+" /></>, suffix: "Rows Per Cycle" },
+            { icon: Workflow, label: "Pipelines", value: <AnimatedCounter end={30} suffix="+" />, suffix: "Production Flows" },
+            { icon: Server, label: "Environments", value: <AnimatedCounter end={9} />, suffix: "Managed" },
           ].map((item, index) => (
             <motion.div
               key={item.label}
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }} transition={{ delay: index * 0.1 }}
-              className="glass-panel rounded-xl p-4 md:p-6 text-center"
+              className="glass-panel rounded-xl p-5 text-center group hover:border-primary/20 transition-all"
             >
-              <item.icon className="w-5 h-5 text-primary mx-auto mb-2" />
-              <div className="text-xs text-muted-foreground mb-1">{item.label}</div>
-              <div className="font-display text-foreground font-medium text-lg">{item.value}</div>
-              <div className="text-[10px] text-muted-foreground/60 mt-0.5">{item.suffix}</div>
+              <item.icon className="w-5 h-5 text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
+              <div className="text-[10px] text-muted-foreground mb-1 uppercase tracking-wider">{item.label}</div>
+              <div className="font-display text-foreground font-medium text-2xl">{item.value}</div>
+              <div className="text-[10px] text-muted-foreground/50 mt-0.5">{item.suffix}</div>
             </motion.div>
           ))}
         </div>
 
-        {/* Status bar */}
         <motion.div
           initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           className="glass-panel rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-4"
@@ -325,223 +470,187 @@ const HomePage = () => {
           <LiveClock />
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5"><MapPin className="w-3 h-3 text-primary/60" /> Bangalore, India</span>
-            <span className="flex items-center gap-1.5"><Coffee className="w-3 h-3 text-primary/60" /> <AnimatedCounter end={1847} suffix="+" /> coffees this year</span>
+            <span className="flex items-center gap-1.5"><Coffee className="w-3 h-3 text-primary/60" /> Powered by filter coffee</span>
           </div>
         </motion.div>
       </Section>
 
-      {/* ═══ Currently Learning ═══ */}
+      {/* ═══ Hot Takes — Opinionated Section ═══ */}
       <Section muted>
-        <SectionHeader label="Growth" title="Currently Learning" description="Active learning tracks with real progress. I believe in depth over breadth." />
+        <SectionHeader label="Unfiltered" title="Things I Believe" description="Opinions forged in production incidents and late-night debugging." />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Learning tracks */}
-          <div className="space-y-4">
-            {LEARNING_TRACKS.map((track, i) => (
-              <motion.div
-                key={track.name}
-                initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-                className="glass-panel rounded-lg p-4 group hover:border-primary/30 transition-colors"
-              >
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                    <track.icon className="w-4 h-4" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {HOT_TAKES.map((item, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.12 }}
+              className="relative glass-panel rounded-2xl p-6 md:p-8 group hover:border-primary/20 transition-all overflow-hidden"
+            >
+              {/* Large quote mark */}
+              <div className="absolute top-3 right-4 text-primary/5 font-display text-[120px] leading-none pointer-events-none select-none">"</div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="p-1.5 rounded-lg bg-primary/10">
+                    <item.icon className="w-4 h-4 text-primary" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-foreground truncate">{track.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{track.status}</div>
-                  </div>
-                  <span className="text-xs font-mono text-primary">{track.progress}%</span>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-primary/60">{item.context}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-primary/80 to-primary"
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${track.progress}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1, delay: i * 0.1, ease: "easeOut" }}
-                  />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Reading list + Skill rings */}
-          <div className="space-y-6">
-            <GlassSection className="space-y-4">
-              <div className="flex items-center gap-2 mb-2">
-                <BookOpen className="w-4 h-4 text-primary" />
-                <span className="text-sm font-display font-medium text-foreground">Currently Reading</span>
+                <p className="text-foreground text-sm md:text-base leading-relaxed font-medium italic">
+                  "{item.take}"
+                </p>
               </div>
-              {CURRENT_READS.map((book, i) => (
+            </motion.div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ═══ Currently Deep In ═══ */}
+      <Section>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div>
+            <SectionHeader label="Focus" title="Currently Deep In" description="Not just 'interested' — actively building, breaking, and learning these daily." />
+
+            <div className="space-y-3">
+              {DEEP_DIVES.map((item, i) => (
                 <motion.div
-                  key={book.title}
-                  initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                  className="flex items-center gap-3"
+                  key={item.name}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                  className="glass-panel rounded-xl p-4 group hover:border-primary/20 transition-all"
                 >
-                  <div className="w-8 h-10 rounded bg-gradient-to-b from-primary/20 to-secondary/20 flex items-center justify-center shrink-0">
-                    <BookOpen className="w-3.5 h-3.5 text-primary/70" />
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
+                      <item.icon className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-display font-medium text-foreground">{item.name}</span>
+                        <span className="text-xs font-mono text-primary">{item.intensity}%</span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate">{item.detail}</p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-medium text-foreground truncate">{book.title}</div>
-                    <div className="text-[10px] text-muted-foreground">{book.author}</div>
+                  <div className="h-1 rounded-full bg-muted overflow-hidden">
+                    <motion.div
+                      className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${item.intensity}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.2, delay: i * 0.1, ease: "easeOut" }}
+                    />
                   </div>
-                  <div className="text-[10px] font-mono text-primary">{book.progress}%</div>
                 </motion.div>
               ))}
-            </GlassSection>
+            </div>
+          </div>
 
+          {/* Tech Radar */}
+          <div>
+            <div className="flex items-center gap-2 mb-6">
+              <Radio className="w-4 h-4 text-primary" />
+              <span className="font-display text-lg font-medium text-foreground">Tech Radar</span>
+              <span className="text-[9px] font-mono text-muted-foreground/40 ml-auto">MY ASSESSMENT · 2026</span>
+            </div>
             <GlassSection>
-              <div className="flex items-center gap-2 mb-4">
-                <BarChart3 className="w-4 h-4 text-primary" />
-                <span className="text-sm font-display font-medium text-foreground">Expertise Depth</span>
-              </div>
-              <div className="flex justify-around">
-                <ProgressRing percent={92} label="Data Eng" />
-                <ProgressRing percent={85} label="Azure" />
-                <ProgressRing percent={70} label="AI/ML" />
-                <ProgressRing percent={80} label="Leadership" />
-              </div>
+              <TechRadar />
             </GlassSection>
           </div>
         </div>
       </Section>
 
-      {/* ═══ What I'm Into ═══ */}
-      <Section>
-        <SectionHeader label="Interests" title="What I'm Into" description="The spaces I actively think about, build in, and care deeply about." />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {INTERESTS.map((item, i) => (
-            <motion.div
-              key={item.label}
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ delay: i * 0.07 }}
-              className="glass-panel-hover rounded-xl p-5 group"
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-                  <item.icon className="w-4 h-4" />
-                </div>
-                <h3 className="font-display text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                  {item.label}
-                </h3>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed pl-[44px]">{item.description}</p>
-            </motion.div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ═══ Trending in My World ═══ */}
+      {/* ═══ Live Feed — Industry Pulse ═══ */}
       <Section muted>
-        <SectionHeader label="Pulse" title="Trending in My World" description="Topics, patterns, and shifts I'm tracking in data and AI engineering." />
+        <SectionHeader label="Radar" title="What I'm Reading" description="Curated from Hacker News, dev blogs, and release notes. Updated regularly." />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {TRENDING_TOPICS.map((topic, i) => (
-            <motion.div
-              key={topic.title}
-              initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-              className="glass-panel rounded-xl p-5 hover:border-primary/20 transition-colors group"
+          {LIVE_FEED.map((item, i) => (
+            <motion.a
+              key={i}
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.07 }}
+              className="glass-panel rounded-xl p-5 group hover:border-primary/20 transition-all cursor-pointer block"
             >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                  {topic.tag}
-                </span>
-                {topic.hot && (
-                  <span className="flex items-center gap-1 text-[10px] text-destructive/80">
-                    <Flame className="w-3 h-3" /> Hot
-                  </span>
-                )}
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">{item.tag}</span>
+                <span className="text-[10px] text-muted-foreground/50">{item.time}</span>
               </div>
-              <h3 className="font-display text-sm font-medium text-foreground mb-1.5 group-hover:text-primary transition-colors">
-                {topic.title}
+              <h3 className="text-sm font-medium text-foreground mb-2 group-hover:text-primary transition-colors leading-snug">
+                {item.title}
               </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">{topic.description}</p>
-            </motion.div>
+              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60">
+                <Newspaper className="w-3 h-3" />
+                <span>{item.source}</span>
+                <ExternalLink className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
+              </div>
+            </motion.a>
           ))}
         </div>
       </Section>
 
-      {/* ═══ Weekly Activity & Tools ═══ */}
+      {/* ═══ GitHub Activity + Expertise ═══ */}
       <Section>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Weekly commit graph */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+          {/* GitHub-style heatmap */}
           <div>
             <div className="flex items-center gap-2 mb-6">
-              <Activity className="w-4 h-4 text-primary" />
-              <span className="font-display text-lg font-medium text-foreground">Weekly Activity</span>
-              <span className="text-[10px] text-muted-foreground/60 ml-auto">Simulated</span>
+              <Github className="w-4 h-4 text-primary" />
+              <span className="font-display text-lg font-medium text-foreground">Contribution Activity</span>
+              <a href="https://github.com/mohangowdatdev" target="_blank" rel="noopener noreferrer" className="ml-auto text-xs text-primary hover:underline flex items-center gap-1">
+                @mohangowdatdev <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
             <GlassSection>
-              <div className="flex items-end justify-between gap-2 h-32 mb-3">
-                {WEEKLY_LOG.map((day, i) => (
-                  <motion.div
-                    key={day.day}
-                    className="flex-1 flex flex-col items-center gap-1"
-                    initial={{ opacity: 0, scaleY: 0 }}
-                    whileInView={{ opacity: 1, scaleY: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.08, duration: 0.5 }}
-                    style={{ transformOrigin: "bottom" }}
-                  >
-                    <div className="w-full flex flex-col items-center justify-end h-24">
-                      <span className="text-[9px] font-mono text-primary/70 mb-1">{day.commits}</span>
-                      <motion.div
-                        className="w-full max-w-[28px] rounded-t bg-gradient-to-t from-primary/60 to-primary"
-                        initial={{ height: 0 }}
-                        whileInView={{ height: `${(day.commits / maxCommits) * 100}%` }}
-                        viewport={{ once: true }}
-                        transition={{ delay: i * 0.1 + 0.3, duration: 0.8, ease: "easeOut" }}
-                      />
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">{day.day}</span>
-                  </motion.div>
-                ))}
+              <div className="overflow-x-auto pb-2 scrollbar-hide">
+                <GitHubHeatmap />
               </div>
-              <div className="flex items-center justify-between text-[10px] text-muted-foreground/60 border-t border-border/40 pt-2">
-                <span><AnimatedCounter end={58} /> commits this week</span>
-                <span><AnimatedCounter end={44} suffix="h" /> deep work</span>
+              <div className="flex items-center gap-2 mt-3 text-[10px] text-muted-foreground/50">
+                <span>Less</span>
+                {[0, 1, 2, 3, 4].map(l => (
+                  <div key={l} className={`w-[10px] h-[10px] rounded-[2px] ${["bg-muted/30", "bg-primary/20", "bg-primary/40", "bg-primary/60", "bg-primary/90"][l]}`} />
+                ))}
+                <span>More</span>
+              </div>
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30 text-xs text-muted-foreground">
+                <span><span className="text-foreground font-medium"><AnimatedCounter end={342} /></span> contributions this year</span>
+                <span><span className="text-foreground font-medium"><AnimatedCounter end={12} /></span> repos active</span>
               </div>
             </GlassSection>
           </div>
 
-          {/* Toolbox */}
+          {/* Expertise Rings */}
           <div>
             <div className="flex items-center gap-2 mb-6">
-              <Zap className="w-4 h-4 text-primary" />
-              <span className="font-display text-lg font-medium text-foreground">Daily Toolbox</span>
+              <BarChart3 className="w-4 h-4 text-primary" />
+              <span className="font-display text-lg font-medium text-foreground">Expertise Depth</span>
             </div>
-            <GlassSection className="space-y-5">
-              <div className="flex flex-wrap gap-2">
-                {TOOLS_I_USE.map((tool, i) => (
-                  <motion.span
-                    key={tool}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.04 }}
-                    className="px-3 py-1.5 text-xs font-mono bg-muted/50 text-foreground/80 rounded-md border border-border/40 hover:border-primary/30 hover:text-primary transition-colors cursor-default"
-                  >
-                    {tool}
-                  </motion.span>
-                ))}
+            <GlassSection>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-4 justify-items-center">
+                <ProgressRing percent={95} label="Data Eng" sublabel="Core" />
+                <ProgressRing percent={88} label="Azure" sublabel="Primary" />
+                <ProgressRing percent={75} label="AI/ML" sublabel="Growing" />
+                <ProgressRing percent={70} label="DevOps" sublabel="Active" />
+                <ProgressRing percent={82} label="Leadership" sublabel="Daily" />
               </div>
 
-              <div className="border-t border-border/40 pt-4">
-                <div className="text-xs text-muted-foreground mb-3 flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-primary/60" /> Proficiency Breakdown
-                </div>
-                <div className="space-y-2.5">
-                  <SkillBar name="Python + PySpark" level={95} delay={0} />
-                  <SkillBar name="SQL & Data Modeling" level={92} delay={0.05} />
-                  <SkillBar name="Azure Cloud" level={90} delay={0.1} />
-                  <SkillBar name="Terraform & IaC" level={85} delay={0.15} />
-                  <SkillBar name="LangChain & AI" level={72} delay={0.2} />
-                  <SkillBar name="TypeScript" level={65} delay={0.25} />
+              <div className="mt-6 pt-4 border-t border-border/30">
+                <div className="text-[10px] text-muted-foreground/50 mb-3 uppercase tracking-wider">Daily Toolkit</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {["Python", "PySpark", "SQL", "Azure ADF", "Databricks", "Terraform", "Docker", "Kafka", "Git", "K8s", "dbt", "VS Code"].map((tool) => (
+                    <span key={tool} className="px-2 py-1 text-[10px] font-mono bg-muted/40 text-foreground/60 rounded border border-border/30 hover:border-primary/30 hover:text-primary transition-colors">
+                      {tool}
+                    </span>
+                  ))}
                 </div>
               </div>
             </GlassSection>
@@ -549,13 +658,51 @@ const HomePage = () => {
         </div>
       </Section>
 
-      {/* ═══ Core Competencies ═══ */}
+      {/* ═══ Latest from Blog ═══ */}
       <Section muted>
-        <SectionHeader label="What I Do" title="Systems & Leadership" description="Deep technical work combined with team leadership and product thinking." />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <SignalCard icon={<Layers className="w-7 h-7" />} title="Orchestration & Pipelines" description="Building metadata-driven data platforms with Azure Data Factory, Synapse, and Terraform. Dozens of metadata tables powering automated workflows." delay={0} />
-          <SignalCard icon={<Brain className="w-7 h-7" />} title="AI Systems Integration" description="Production ML pipelines, NLP tools, and multimodal AI systems. Focused on reliability, monitoring, and lifecycle management." delay={0.1} />
-          <SignalCard icon={<Terminal className="w-7 h-7" />} title="Open Source & Indie" description="Building developer tools and open-source projects. Learning by shipping, contributing back to the community." delay={0.2} />
+        <div className="flex items-end justify-between mb-10">
+          <SectionHeader label="Writing" title="Latest from the Blog" description="Thinking out loud about systems, data, and engineering decisions." />
+          <Link to="/blog" className="hidden md:flex items-center gap-1 text-sm text-primary hover:underline font-medium">
+            All posts <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {BLOG_POSTS.map((post, i) => (
+            <motion.div
+              key={post.slug}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+            >
+              <Link
+                to={`/blog/${post.slug}`}
+                className="glass-panel rounded-xl p-6 group hover:border-primary/20 transition-all block h-full"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">{post.tag}</span>
+                  <span className="text-[10px] text-muted-foreground/50">{post.date}</span>
+                  <span className="text-[10px] text-muted-foreground/50">· {post.readTime}</span>
+                </div>
+                <h3 className="font-display text-base md:text-lg font-medium text-foreground mb-2 group-hover:text-primary transition-colors leading-snug">
+                  {post.title}
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {post.excerpt}
+                </p>
+                <div className="flex items-center gap-1 mt-4 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                  Read more <ArrowRight className="w-3 h-3" />
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="md:hidden mt-6 text-center">
+          <Link to="/blog" className="text-sm text-primary hover:underline font-medium inline-flex items-center gap-1">
+            View all posts <ChevronRight className="w-4 h-4" />
+          </Link>
         </div>
       </Section>
 
@@ -563,7 +710,6 @@ const HomePage = () => {
       <Section>
         <SectionHeader label="Journey" title="Career Velocity" description="From solo intern to leading a team in under 2 years." />
         <div className="relative">
-          {/* Timeline line */}
           <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary via-secondary to-primary/20" />
 
           {[
@@ -579,10 +725,7 @@ const HomePage = () => {
               transition={{ delay: i * 0.15 }}
               className={`relative flex items-start gap-6 mb-12 last:mb-0 ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} flex-row`}
             >
-              {/* Dot */}
               <div className="absolute left-4 md:left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary border-2 border-background z-10" />
-
-              {/* Content */}
               <div className={`ml-10 md:ml-0 ${i % 2 === 0 ? 'md:w-1/2 md:pr-12 md:text-right' : 'md:w-1/2 md:pl-12'}`}>
                 <div className="glass-panel rounded-xl p-5 hover:border-primary/20 transition-colors">
                   <div className="flex items-center gap-2 mb-2 justify-start">
@@ -602,7 +745,7 @@ const HomePage = () => {
         </div>
       </Section>
 
-      {/* ═══ Philosophy Preview ═══ */}
+      {/* ═══ Philosophy ═══ */}
       <Section muted>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
@@ -640,44 +783,18 @@ const HomePage = () => {
         </div>
       </Section>
 
-      {/* ═══ Quick Numbers ═══ */}
-      <Section>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            { label: "Pipelines Built", value: 30, suffix: "+" },
-            { label: "Tables Managed", value: 450, suffix: "+" },
-            { label: "Environments", value: 9, suffix: "" },
-            { label: "Metadata Tables", value: 40, suffix: "+" },
-            { label: "Operating Cos", value: 15, suffix: "+" },
-            { label: "Months to Lead", value: 18, suffix: "" },
-          ].map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ delay: i * 0.06 }}
-              className="glass-panel rounded-xl p-4 text-center hover:border-primary/20 transition-colors"
-            >
-              <div className="font-display text-2xl font-medium text-primary">
-                <AnimatedCounter end={stat.value} suffix={stat.suffix} />
-              </div>
-              <div className="text-[10px] text-muted-foreground mt-1">{stat.label}</div>
-            </motion.div>
-          ))}
-        </div>
-      </Section>
-
       {/* ═══ Contact CTA ═══ */}
-      <Section muted className="text-center">
+      <Section className="text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} className="max-w-2xl mx-auto"
         >
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-4">Let's build something</h2>
           <p className="text-lg text-muted-foreground mb-2">
-            Open to collaboration, freelancing, and contribution opportunities.
+            Open to collaboration, consulting, and interesting problems.
           </p>
           <p className="text-sm text-muted-foreground/50 italic mb-8">
-            (Or just say hi. I read every email.)
+            (Or just say hi. I read every message.)
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <ButtonLink to="/contact" variant="hero" size="xl">
