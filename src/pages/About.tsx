@@ -312,7 +312,7 @@ const AboutPage = () => {
             centered
             label="Say Hi"
             title="Let's talk."
-            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated - I'd genuinely love to hear from you."
+            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated. I'd genuinely love to hear from you."
           />
 
           <motion.div

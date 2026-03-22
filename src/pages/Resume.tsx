@@ -42,7 +42,7 @@ const experience = [
     period: 'Jan 2024 – Mar 2024',
     type: 'past',
     bullets: [
-      'Solo pilot engineer for the VMS programme - delivered end-to-end for a single operating company (EDM)',
+      'Solo pilot engineer for the VMS programme, delivering end-to-end for a single operating company (EDM)',
       'Built ingestion, transformation, and reporting layers from scratch with zero existing infrastructure',
       'Pilot success directly triggered the 12-month EMEA-wide programme rollout',
     ],
