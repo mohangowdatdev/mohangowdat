@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Github, Linkedin, Mail, ArrowUpRight, ArrowUp, Twitter } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
