@@ -301,7 +301,7 @@ const AboutPage = () => {
           <p className="font-display text-2xl md:text-3xl text-foreground leading-relaxed mb-4">
             "I think the best engineers are the ones who remember what it felt like to <span className="text-gradient">not understand something</span>."
           </p>
-          <p className="text-sm text-muted-foreground/60">That empathy - for the confused, the stuck, the overwhelmed - is what makes leadership actually work.</p>
+          <p className="text-sm text-muted-foreground/60">That empathy, for the confused, the stuck, the overwhelmed, is what makes leadership actually work.</p>
         </motion.blockquote>
       </Section>
 
