@@ -213,20 +213,20 @@ export const HeroBackground = () => {
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {/* Base gradient */}
-      <div className="absolute inset-0 bg-hero-gradient" />
+      {/* Base gradient — pulled back */}
+      <div className="absolute inset-0 bg-hero-gradient opacity-50" />
 
       {/* Mesh gradient for depth */}
-      <div className="absolute inset-0 bg-mesh-gradient opacity-60" />
+      <div className="absolute inset-0 bg-mesh-gradient opacity-40" />
 
-      {/* Gradient radials from corners */}
+      {/* Gradient radials from corners — subtler */}
       <div
         className="absolute -top-[15%] -right-[5%] w-[55%] h-[55%]"
-        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.1), transparent 70%)' }}
+        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.05), transparent 70%)' }}
       />
       <div
         className="absolute -bottom-[10%] -left-[8%] w-[45%] h-[45%]"
-        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--secondary) / 0.07), transparent 70%)' }}
+        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--secondary) / 0.04), transparent 70%)' }}
       />
 
       {/* Geometric cyber shapes */}
