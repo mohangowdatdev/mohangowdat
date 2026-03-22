@@ -1,45 +1,171 @@
 import { motion } from 'framer-motion';
-import { Mail, Linkedin, Github, Twitter, Award, GraduationCap, MapPin, Coffee, Dumbbell, BookOpen } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Mail, Linkedin, Github, Twitter, MapPin, Coffee, Dumbbell, BookOpen, Gamepad2, Heart, Zap, Music, Utensils, Moon, Sun, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section, SectionHeader } from '@/components/Section';
+import { ButtonLink } from '@/components/CustomButton';
 
-const certifications = [
-  { name: 'Fabric Data Engineer Associate', code: 'DP-700', status: 'active' },
-  { name: 'Azure AI Engineer Associate', code: 'AI-102', status: 'active' },
-  { name: 'Azure Administrator Associate', code: 'AZ-104', status: 'active' },
-  { name: 'Databricks Data Engineer Professional', code: '', status: 'in-progress' },
-  { name: 'Azure Solutions Architect Expert', code: 'AZ-305', status: 'in-progress' },
+/* ─── Typing Game ──────────────────────────────────── */
+
+const TYPING_WORDS = ['metadata', 'pipeline', 'terraform', 'medallion', 'orchestrate', 'lakehouse', 'incremental', 'idempotent'];
+
+const TypingGame = () => {
+  const [currentWord, setCurrentWord] = useState('');
+  const [input, setInput] = useState('');
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [bestScore, setBestScore] = useState(0);
+
+  const startGame = () => {
+    setScore(0);
+    setTimeLeft(15);
+    setIsPlaying(true);
+    setInput('');
+    setCurrentWord(TYPING_WORDS[Math.floor(Math.random() * TYPING_WORDS.length)]);
+  };
+
+  useEffect(() => {
+    if (!isPlaying || timeLeft <= 0) {
+      if (isPlaying && timeLeft <= 0) {
+        setIsPlaying(false);
+        if (score > bestScore) setBestScore(score);
+      }
+      return;
+    }
+    const t = setTimeout(() => setTimeLeft((p) => p - 1), 1000);
+    return () => clearTimeout(t);
+  }, [isPlaying, timeLeft, score, bestScore]);
+
+  useEffect(() => {
+    if (isPlaying && input.toLowerCase() === currentWord) {
+      setScore((p) => p + 1);
+      setInput('');
+      setCurrentWord(TYPING_WORDS[Math.floor(Math.random() * TYPING_WORDS.length)]);
+    }
+  }, [input, currentWord, isPlaying]);
+
+  return (
+    <div className="p-5 rounded-xl border border-border bg-card/50 text-center">
+      <h3 className="font-display text-sm text-foreground mb-1">⌨️ Data Engineering Typing Race</h3>
+      <p className="text-xs text-muted-foreground/60 mb-4">How fast can you type data engineering terms?</p>
+
+      {!isPlaying && timeLeft === 0 && score > 0 ? (
+        <div className="space-y-3">
+          <p className="font-display text-3xl text-primary">{score}</p>
+          <p className="text-sm text-muted-foreground">words in 15 seconds {score >= 6 ? '🔥' : score >= 4 ? '👏' : '💪'}</p>
+          {bestScore > 0 && <p className="text-xs text-muted-foreground/50">Best: {bestScore}</p>}
+          <button onClick={startGame} className="px-4 py-2 text-sm bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">
+            Play Again
+          </button>
+        </div>
+      ) : !isPlaying ? (
+        <button onClick={startGame} className="px-5 py-2.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium">
+          Start (15s)
+        </button>
+      ) : (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>Score: {score}</span>
+            <span className={`font-mono ${timeLeft <= 5 ? 'text-destructive' : ''}`}>{timeLeft}s</span>
+          </div>
+          <p className="font-mono text-xl text-primary tracking-widest">{currentWord}</p>
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            autoFocus
+            className="w-full bg-muted/50 border border-border rounded-lg px-4 py-2 text-center font-mono text-foreground outline-none focus:border-primary/50 transition-colors"
+            placeholder="type here..."
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ─── Click Counter Easter Egg ─────────────────────── */
+
+const ClickCounter = () => {
+  const [clicks, setClicks] = useState(0);
+  const messages = [
+    '', '', '', '', '',
+    'You found a secret!',
+    'Keep going...',
+    '👀',
+    'Are you testing my button?',
+    'I admire the persistence.',
+    'Okay you can stop now.',
+    'Or not.',
+    'Fine. Have a cookie 🍪',
+    'Last one, I promise.',
+    '...okay I lied. But for real, go explore the site!',
+  ];
+
+  return (
+    <div className="text-center">
+      <button
+        onClick={() => setClicks((c) => Math.min(c + 1, messages.length - 1))}
+        className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 border border-border hover:border-primary/40 flex items-center justify-center text-2xl transition-all hover:scale-105 active:scale-95 mx-auto"
+      >
+        {clicks >= 12 ? '🍪' : clicks >= 5 ? '👀' : '✦'}
+      </button>
+      <p className="text-xs text-muted-foreground/60 mt-2 h-4">
+        {messages[clicks]}
+      </p>
+    </div>
+  );
+};
+
+/* ─── Fun Facts ────────────────────────────────────── */
+
+const funFacts = [
+  { icon: Coffee, text: 'Filter coffee enthusiast. The South Indian kind, not the hipster kind.' },
+  { icon: Moon, text: 'Most of my best ideas happen between 11pm and 2am. My worst code happens then too.' },
+  { icon: Dumbbell, text: 'Gym at 6am, 5 days a week. Discipline in one area leaks into everything else.' },
+  { icon: Music, text: 'Code soundtrack: lo-fi for focus, metal for debugging, silence for architecture.' },
+  { icon: Utensils, text: 'Will argue passionately about biryani. Don\'t test me on this.' },
+  { icon: Gamepad2, text: 'Grew up on Need for Speed and Age of Empires. The strategic thinking stuck.' },
+  { icon: BookOpen, text: 'Currently reading about systems thinking and occasionally philosophy I barely understand.' },
+  { icon: Heart, text: 'Dog person. Would pet every stray if my schedule allowed.' },
 ];
 
-const achievements = [
-  '1st place, Backslash Inter-College Coding Competition (100+ participants)',
-  '2nd place, Dynapreneur Business Pitching Competition',
-  'Top 3 in 4 of 10+ hackathons participated',
-  'Smart India Hackathon (SIH) representative',
+/* ─── Story Arc ────────────────────────────────────── */
+
+const storyChapters = [
+  {
+    title: 'The Kid Who Broke Things',
+    content: 'I was the kid who took apart every gadget in the house to see how it worked. TV remotes, alarm clocks, my dad\'s old radio — nothing was safe. I rarely put them back together correctly, but I learned something every time. That curiosity never went away. It just graduated from hardware to systems.',
+  },
+  {
+    title: 'The Accidental Engineer',
+    content: 'I didn\'t start with a grand plan to be a data engineer. I started by being curious, saying yes to hard problems, and being too stubborn to give up. My first internship threw me into Azure Data Factory with zero context. I stayed up for three nights straight reading docs. By week two, I was building pipelines. By month four, I was the only engineer on an enterprise pilot.',
+  },
+  {
+    title: 'The Builder\'s Itch',
+    content: 'There\'s this feeling that happens when you see a problem and think "I could build something for that." It\'s annoying, honestly. It doesn\'t care about your schedule or your sleep. PipelineIQ started at 1am after a bad on-call shift. QueryMind started during a meeting where I watched someone struggle with SQL. I build because problems bug me, and building is how I process the world.',
+  },
+  {
+    title: 'The Present',
+    content: 'Today, I lead a team, architect enterprise systems, and build indie tools on weekends. I\'m still the kid who takes things apart — I just put them back together better now. I don\'t have a 10-year plan. I have a direction: build things that matter, lead teams that ship, and keep learning until the curiosity runs out. (It won\'t.)',
+  },
 ];
 
-const leadership = [
-  'Vice Chairperson, IEEE Student Chapter',
-  'Chapter Head, NSS (National Service Scheme)',
-  'Microsoft Learn Student Ambassador (Beta)',
-  'GeeksForGeeks Campus Ambassador',
-  'DeepLearning.AI Student Ambassador',
-  'Co-founded 4 technical clubs including STIC, the largest multi-institute innovation club under VTU',
-];
+/* ─── Page ─────────────────────────────────────────── */
 
 const AboutPage = () => {
   return (
     <>
       <SEOHead
-        title="About & Contact"
-        description="Senior Data Engineer based in Bangalore. Building enterprise data platforms, AI systems, and open-source tools. Open to collaboration and leadership opportunities."
+        title="About Me"
+        description="The person behind the systems. My story, interests, and what drives me beyond the terminal."
         path="/about"
       />
 
       {/* Hero */}
       <section className="pt-32 pb-16 md:pt-40 md:pb-20">
         <div className="section-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -47,37 +173,32 @@ const AboutPage = () => {
               className="lg:col-span-7"
             >
               <span className="inline-block text-xs font-medium tracking-widest uppercase text-primary mb-6">
-                About Me
+                The Human Version
               </span>
               <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground mb-8">
-                The person behind<br />the systems
+                Not a resume.<br />
+                <span className="text-muted-foreground">A real person.</span>
               </h1>
 
               <div className="space-y-5 text-muted-foreground">
                 <p>
-                  I'm Mohan Gowda T — a Senior Data Engineer at Sail Analytics in Bangalore. I lead a team of 5 engineers building an enterprise-scale data platform for a FTSE-listed global conglomerate. We process 80M+ rows per ETL cycle across 15+ operating companies in Europe and Africa.
+                  I'm Mohan. I live in Bangalore, build data systems for a living, and can't stop building things on weekends. If you're here, you've probably already seen the professional stuff. This page is the rest of the story.
                 </p>
                 <p>
-                  But honestly? That's the LinkedIn version. Here's the real one:
+                  I'm the kind of person who reads architecture docs for fun, debates biryani recipes with the same intensity as system design, and genuinely believes that good engineering and good taste are the same skill expressed differently.
                 </p>
                 <p>
-                  I'm someone who genuinely enjoys building things that work well. Not flashy demos, not proof-of-concepts that live in a slide deck — actual systems that people rely on every day. The kind of stuff where if it breaks at 3am, you're the one getting the call. I've been that person. It changes how you build.
-                </p>
-                <p>
-                  I went from intern to leading a team of 5 in about 18 months. Not because I had a plan, but because I kept showing up, kept taking ownership, and kept saying "I'll figure it out" when nobody else wanted to. Turns out that's most of engineering leadership — being the person who steps into the ambiguity.
-                </p>
-                <p>
-                  Outside work, I'm building indie tools that scratch my own itches. PipelineIQ started because I was tired of manually reading through failure logs. QueryMind started because I watched a PM struggle to write SQL for 30 minutes. I build things because problems bug me, and building is how I process the world.
+                  I care about craft, depth, and doing work that ages well — whether that's a data platform or a friendship. I don't have all the answers, but I'm pretty good at asking the right questions.
                 </p>
               </div>
 
               <div className="flex items-center gap-2 mt-6 text-sm text-muted-foreground">
                 <MapPin className="w-4 h-4 text-primary/70" />
-                <span>Bangalore, India</span>
+                <span>Bangalore, India · usually within 2m of filter coffee</span>
               </div>
             </motion.div>
 
-            {/* Sidebar */}
+            {/* Sidebar with mini-game */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -85,140 +206,103 @@ const AboutPage = () => {
               className="lg:col-span-5 space-y-6"
             >
               <div className="sticky top-32 space-y-6">
-                {/* Outside the Terminal */}
-                <div className="p-6 rounded-xl border border-border bg-card/50">
-                  <h2 className="font-display text-lg text-foreground mb-4 flex items-center gap-2">
-                    <Coffee className="w-4 h-4 text-primary" />
-                    Outside the Terminal
-                  </h2>
-                  <ul className="space-y-3 text-sm text-muted-foreground">
-                    <li className="flex items-start gap-2.5">
-                      <Dumbbell className="w-4 h-4 text-primary/60 mt-0.5 shrink-0" />
-                      <span>Regular gym sessions — discipline in one area tends to leak into everything else</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <BookOpen className="w-4 h-4 text-primary/60 mt-0.5 shrink-0" />
-                      <span>Reading about systems thinking, startups, and occasionally philosophy I barely understand</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <Coffee className="w-4 h-4 text-primary/60 mt-0.5 shrink-0" />
-                      <span>Unhealthy relationship with filter coffee and late-night coding sessions</span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* Values */}
-                <div className="p-6 rounded-xl border border-border bg-card/50">
-                  <h2 className="font-display text-lg text-foreground mb-4">
-                    What I care about
-                  </h2>
-                  <ul className="space-y-3">
-                    {[
-                      { title: 'Ownership', desc: 'I own outcomes, not tickets.' },
-                      { title: 'Clarity', desc: 'If I can\'t explain it simply, I don\'t understand it yet.' },
-                      { title: 'Depth', desc: 'I\'d rather know 5 things deeply than 50 things loosely.' },
-                      { title: 'Craft', desc: 'Code is temporary. The thinking behind it isn\'t.' },
-                      { title: 'Honesty', desc: 'I\'ll tell you what I don\'t know. That\'s a feature.' },
-                    ].map((v) => (
-                      <li key={v.title} className="flex items-start gap-2.5 text-sm">
-                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-                        <span><span className="font-medium text-foreground">{v.title}</span> <span className="text-muted-foreground">— {v.desc}</span></span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Education */}
-                <div className="p-6 rounded-xl border border-border bg-card/50">
-                  <h2 className="font-display text-lg text-foreground mb-3 flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-primary" />
-                    Education
-                  </h2>
-                  <p className="text-sm text-foreground font-medium">B.E. in Computer Science</p>
-                  <p className="text-sm text-muted-foreground">Visvesvaraya Technological University (VTU)</p>
-                  <p className="text-xs text-muted-foreground mt-1">Aug 2021 - May 2025 · GPA: 9.00 / 10</p>
-                  <p className="text-xs text-muted-foreground/60 mt-2 italic">
-                    (Yes, I maintained a 9.0 while co-founding 4 clubs and doing 10+ hackathons. Sleep was... optional.)
-                  </p>
-                </div>
+                <TypingGame />
+                <ClickCounter />
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Personal Note */}
-      <Section>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="max-w-3xl"
-        >
-          <blockquote className="border-l-2 border-primary/30 pl-6 py-2">
-            <p className="text-muted-foreground italic leading-relaxed">
-              "I think the best engineers are the ones who remember what it felt like to not understand something. That empathy — for the confused, the stuck, the overwhelmed — is what makes technical leadership actually work. I try to stay close to that feeling."
-            </p>
-          </blockquote>
-        </motion.div>
-      </Section>
-
-      {/* Certifications */}
+      {/* Story Arc */}
       <Section muted>
-        <SectionHeader label="Credentials" title="Certifications" description="Proof I also do the structured learning thing." />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {certifications.map((cert, i) => (
+        <SectionHeader label="Origin Story" title="How I got here" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {storyChapters.map((chapter, i) => (
             <motion.div
-              key={cert.name}
-              initial={{ opacity: 0, y: 16 }}
+              key={chapter.title}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
-              className="p-5 rounded-xl border border-border bg-card/50 flex items-start gap-3"
+              transition={{ delay: i * 0.08 }}
+              className="p-6 rounded-xl border border-border bg-card/50"
             >
-              <Award className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-foreground">{cert.name}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  {cert.code && <span className="text-xs font-mono text-muted-foreground">{cert.code}</span>}
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${cert.status === 'active' ? 'status-active' : 'status-beta'}`}>
-                    {cert.status === 'active' ? 'Active' : 'In Progress'}
-                  </span>
-                </div>
+              <div className="flex items-center gap-2 mb-3">
+                <span className="font-mono text-xs text-primary/50">ch.{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="font-display text-lg text-foreground">{chapter.title}</h3>
               </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">{chapter.content}</p>
             </motion.div>
           ))}
         </div>
       </Section>
 
-      {/* Achievements & Leadership */}
+      {/* Fun Facts */}
       <Section>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div>
-            <h3 className="font-display text-xl text-foreground mb-2">Academic Highlights</h3>
-            <p className="text-xs text-muted-foreground/60 mb-5 italic">The competitive streak that turned into engineering discipline</p>
-            <ul className="space-y-3">
-              {achievements.map((a, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-sm">
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary/60 shrink-0" />
-                  <span className="text-muted-foreground">{a}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-display text-xl text-foreground mb-2">Leadership & Community</h3>
-            <p className="text-xs text-muted-foreground/60 mb-5 italic">Because building things is more fun when others are building too</p>
-            <ul className="space-y-3">
-              {leadership.map((l, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-sm">
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-secondary/60 shrink-0" />
-                  <span className="text-muted-foreground">{l}</span>
-                </li>
-              ))}
-            </ul>
+        <SectionHeader label="Off The Record" title="Things that don't fit on a resume" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {funFacts.map((fact, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              className="p-5 rounded-xl border border-border bg-card/30 hover:bg-card/60 hover:border-primary/20 transition-all group"
+            >
+              <fact.icon className="w-5 h-5 text-primary/50 group-hover:text-primary transition-colors mb-3" />
+              <p className="text-sm text-muted-foreground leading-relaxed">{fact.text}</p>
+            </motion.div>
+          ))}
+        </div>
+      </Section>
+
+      {/* Values — Casual */}
+      <Section muted>
+        <div className="max-w-3xl mx-auto">
+          <SectionHeader label="Beliefs" title="What I care about" />
+          <div className="space-y-6">
+            {[
+              { title: 'Craft over credentials', text: 'I\'d rather show you what I built than tell you where I went to school. The work speaks.' },
+              { title: 'Depth over breadth', text: 'I\'d rather know 5 things deeply than 50 things loosely. T-shaped, not pancake-shaped.' },
+              { title: 'Honesty is underrated', text: 'I\'ll tell you what I don\'t know. I\'ll tell you when something is harder than expected. That\'s not weakness — that\'s how trust is built.' },
+              { title: 'Show up consistently', text: 'Talent gets you noticed. Consistency gets you trusted. I show up every day, especially the days I don\'t feel like it.' },
+              { title: 'Have strong opinions, loosely held', text: 'I\'ll argue for what I believe in. But show me evidence and I\'ll change my mind mid-sentence. Ego is expensive.' },
+            ].map((v, i) => (
+              <motion.div
+                key={v.title}
+                initial={{ opacity: 0, x: -16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.06 }}
+                className="flex gap-4"
+              >
+                <span className="font-display text-3xl text-primary/15 font-semibold shrink-0 w-8">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 className="font-display text-foreground mb-1">{v.title}</h3>
+                  <p className="text-sm text-muted-foreground">{v.text}</p>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
+      </Section>
+
+      {/* Quote */}
+      <Section>
+        <motion.blockquote
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          className="max-w-3xl mx-auto text-center"
+        >
+          <p className="font-display text-2xl md:text-3xl text-foreground leading-relaxed mb-4">
+            "I think the best engineers are the ones who remember what it felt like to <span className="text-gradient">not understand something</span>."
+          </p>
+          <p className="text-sm text-muted-foreground/60">That empathy — for the confused, the stuck, the overwhelmed — is what makes leadership actually work.</p>
+        </motion.blockquote>
       </Section>
 
       {/* Contact */}
@@ -226,9 +310,9 @@ const AboutPage = () => {
         <div className="max-w-3xl mx-auto text-center">
           <SectionHeader
             centered
-            label="Get in Touch"
-            title="Say hi. I mean it."
-            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated — I'd love to hear from you."
+            label="Say Hi"
+            title="Let's talk."
+            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated — I'd genuinely love to hear from you."
           />
 
           <motion.div
@@ -264,8 +348,8 @@ const AboutPage = () => {
               ))}
             </div>
 
-            <p className="text-xs text-muted-foreground/50 mt-4 italic">
-              P.S. — If you've read this far, we'd probably get along. Just saying.
+            <p className="text-xs text-muted-foreground/40 italic">
+              P.S. — If you played the typing game, we're already friends.
             </p>
           </motion.div>
         </div>

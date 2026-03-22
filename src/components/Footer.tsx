@@ -18,6 +18,7 @@ const navColumns = [
       { href: '/how-i-think', label: 'How I Think' },
       { href: '/leadership', label: 'Leadership' },
       { href: '/exploring', label: "What I'm Exploring" },
+      { href: '/resume', label: 'Resume' },
       { href: '/about', label: 'About Me' },
     ],
   },
