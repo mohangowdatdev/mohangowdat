@@ -213,8 +213,6 @@ const GitHubHeatmap = ({ weeks }: { weeks?: Array<{ contributionDays: Array<{ co
           ))}
         </div>
       ))}
-    </div>
-  );
   );
 };
 
