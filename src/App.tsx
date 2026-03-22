@@ -7,7 +7,6 @@ import { HelmetProvider } from "react-helmet-async";
 import { Layout } from "@/components/Layout";
 import Index from "./pages/Index";
 import HowIThink from "./pages/HowIThink";
-import Systems from "./pages/Systems";
 import Works from "./pages/Works";
 import Expertise from "./pages/Expertise";
 import Leadership from "./pages/Leadership";
