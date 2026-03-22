@@ -162,10 +162,10 @@ export const CyberBackground = ({ variant = 'hero', className = '' }: CyberBackg
             <>
               <motion.circle
                 cx="1100" cy="80" r="120"
-                fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5"
+                fill="none" stroke="hsl(var(--primary))" strokeWidth="0.6"
                 strokeDasharray="2 6"
                 initial={{ opacity: 0, scale: 0.5 }}
-                animate={{ opacity: 0.08, scale: 1 }}
+                animate={{ opacity: 0.14, scale: 1 }}
                 transition={{ duration: 2, delay: 0.3 }}
                 style={{ transformOrigin: '1100px 80px' }}
               />
