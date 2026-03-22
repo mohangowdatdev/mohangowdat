@@ -121,9 +121,10 @@ const COMMANDS: Record<string, () => string> = {
   contact: () => `
   ┌─ CONTACT ────────────────────────────┐
   │                                      │
-  │  📧  Reach out via LinkedIn          │
+  │  📧  hello@mohangowdat.com           │
   │  🔗  linkedin.com/in/mohangowdat    │
   │  💻  github.com/mohangowdatdev      │
+  │  🌐  mohangowdat.com                │
   │                                      │
   │  Open to collaboration, freelance,   │
   │  and contribution opportunities.     │
@@ -133,7 +134,8 @@ const COMMANDS: Record<string, () => string> = {
   links: () => `
   GitHub   → github.com/mohangowdatdev
   LinkedIn → linkedin.com/in/mohangowdat
-  Site     → mohangowdat.lovable.app`,
+  Site     → mohangowdat.com
+  Email    → hello@mohangowdat.com`,
 
   whoami: () => `visitor@mohan-portfolio — guest session
   Access level: read-only
