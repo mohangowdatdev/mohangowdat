@@ -245,11 +245,8 @@ const AboutPage = () => {
         </div>
       </Section>
 
-      {/* ADHD & FocusGlass */}
-      <FocusGlassStory />
-
       {/* Fun Facts */}
-      <Section muted>
+      <Section>
         <SectionHeader label="Off The Record" title="Things that don't fit on a resume" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {funFacts.map((fact, i) => (
