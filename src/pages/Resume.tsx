@@ -1,4 +1,5 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { CyberBackground } from '@/components/CyberBackground';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
