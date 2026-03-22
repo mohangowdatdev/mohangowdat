@@ -798,17 +798,6 @@ const HomePage = () => {
               ],
             },
             {
-              category: "AI & ML",
-              icon: Brain,
-              tools: [
-                { name: "Scikit-learn", logo: "https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg" },
-                { name: "LangChain", logo: "https://python.langchain.com/img/brand/wordmark.png" },
-                { name: "OpenAI", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/openai/openai-original.svg" },
-                { name: "MLflow", logo: "https://mlflow.org/img/mlflow-black.svg" },
-                { name: "HuggingFace", logo: "https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo.svg" },
-              ],
-            },
-            {
               category: "DevOps & Tooling",
               icon: Terminal,
               tools: [
