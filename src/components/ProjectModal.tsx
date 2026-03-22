@@ -1,4 +1,5 @@
 import { useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, ArrowRight } from 'lucide-react';
 
@@ -42,7 +43,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
 
   const isOpen = !!project;
 
-  return (
+  return createPortal(
     <>
       {/* Backdrop */}
       <AnimatePresence>
@@ -54,7 +55,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-background/80 backdrop-blur-sm z-[60]"
           />
         )}
       </AnimatePresence>
@@ -68,7 +69,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '60%' }}
             transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed bottom-0 left-0 right-0 z-50 h-[80vh] sm:h-[78vh] md:h-[75vh] rounded-t-2xl border-t border-x border-border bg-card flex flex-col shadow-2xl"
+            className="fixed bottom-0 left-0 right-0 z-[60] h-[80vh] sm:h-[78vh] md:h-[75vh] rounded-t-2xl border-t border-x border-border bg-card flex flex-col shadow-2xl"
           >
             {/* Drag handle */}
             <div className="flex justify-center pt-3 pb-1 shrink-0 cursor-default" onClick={onClose}>
@@ -212,6 +213,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </>,
+    document.body
   );
 };
