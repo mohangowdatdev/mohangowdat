@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Mail, MapPin, ArrowRight, Instagram, Linkedin, Github, Twitter, CheckCircle2, Loader2, ChevronDown, Search } from 'lucide-react';
+import { Send, Mail, MapPin, ArrowRight, Instagram, Linkedin, Github, Twitter, CheckCircle2, ChevronDown, Search } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
 
@@ -189,20 +189,24 @@ const ContactPage = () => {
 
     const selectedCountry = countries.find((c) => c.code === form.country);
 
+    const formData = new FormData();
+    formData.append('name', form.name);
+    formData.append('email', form.email);
+    formData.append('country', selectedCountry ? `${selectedCountry.flag} ${selectedCountry.name}` : '');
+    formData.append('company', form.company || '(not provided)');
+    formData.append('linkedin', form.linkedin || '(not provided)');
+    formData.append('subject', form.subject);
+    formData.append('message', form.message);
+
     try {
       const res = await fetch(FORMSPREE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          country: selectedCountry ? `${selectedCountry.flag} ${selectedCountry.name}` : '',
-          company: form.company || '(not provided)',
-          linkedin: form.linkedin || '(not provided)',
-          subject: form.subject,
-          message: form.message,
-        }),
+        body: formData,
+        headers: { Accept: 'application/json' },
       });
+
+      // Minimum 2s sending animation for satisfying feel
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       if (res.ok) {
         setStatus('sent');
@@ -252,25 +256,82 @@ const ContactPage = () => {
           {/* Form */}
           <motion.div {...fadeUp(0.25)} className="lg:col-span-7">
             <div className="p-6 sm:p-8 rounded-2xl border border-border bg-card/60 backdrop-blur-sm">
-              {status === 'sent' ? (
+              {status === 'sending' ? (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center justify-center text-center py-16 space-y-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex flex-col items-center justify-center text-center py-20 space-y-6"
                 >
-                  <div className="p-4 rounded-full bg-primary/10">
-                    <CheckCircle2 className="w-10 h-10 text-primary" />
+                  {/* Animated rings */}
+                  <div className="relative w-20 h-20">
+                    <motion.div
+                      className="absolute inset-0 rounded-full border-2 border-primary/30"
+                      animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
+                    />
+                    <motion.div
+                      className="absolute inset-2 rounded-full border-2 border-primary/40"
+                      animate={{ scale: [1, 1.3, 1], opacity: [0.6, 0.1, 0.6] }}
+                      transition={{ duration: 2, repeat: Infinity, ease: 'easeOut', delay: 0.3 }}
+                    />
+                    <motion.div
+                      className="absolute inset-0 flex items-center justify-center"
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+                    >
+                      <Send className="w-6 h-6 text-primary" />
+                    </motion.div>
                   </div>
-                  <h3 className="font-display text-2xl text-foreground">Message sent.</h3>
-                  <p className="text-muted-foreground max-w-sm">
-                    Thanks for reaching out. I'll get back to you as soon as I can.
-                  </p>
-                  <button
+                  <div>
+                    <p className="font-display text-lg text-foreground">Sending your message...</p>
+                    <motion.p
+                      className="text-sm text-muted-foreground mt-1"
+                      animate={{ opacity: [0.4, 1, 0.4] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                    >
+                      Reaching out across the internet
+                    </motion.p>
+                  </div>
+                  {/* Fake progress bar */}
+                  <div className="w-48 h-1 rounded-full bg-muted/60 overflow-hidden">
+                    <motion.div
+                      className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
+                      initial={{ width: '0%' }}
+                      animate={{ width: '90%' }}
+                      transition={{ duration: 2, ease: 'easeOut' }}
+                    />
+                  </div>
+                </motion.div>
+              ) : status === 'sent' ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+                  className="flex flex-col items-center justify-center text-center py-16 space-y-5"
+                >
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.2, type: 'spring', stiffness: 200, damping: 12 }}
+                    className="p-5 rounded-full bg-primary/10"
+                  >
+                    <CheckCircle2 className="w-12 h-12 text-primary" />
+                  </motion.div>
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
+                    <h3 className="font-display text-2xl text-foreground">Message delivered! 🎉</h3>
+                    <p className="text-muted-foreground mt-2 max-w-sm">
+                      Thanks for reaching out. I'll get back to you within 24 hours — usually sooner.
+                    </p>
+                  </motion.div>
+                  <motion.button
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6 }}
                     onClick={() => setStatus('idle')}
-                    className="mt-4 text-sm text-primary hover:underline underline-offset-4"
+                    className="mt-2 text-sm text-primary hover:underline underline-offset-4"
                   >
                     Send another message
-                  </button>
+                  </motion.button>
                 </motion.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
@@ -327,20 +388,10 @@ const ContactPage = () => {
 
                   <button
                     type="submit"
-                    disabled={status === 'sending'}
-                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm hover:brightness-110 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm hover:brightness-110 transition-all"
                   >
-                    {status === 'sending' ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        Send Message
-                        <Send className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                      </>
-                    )}
+                    Send Message
+                    <Send className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </button>
                 </form>
               )}
