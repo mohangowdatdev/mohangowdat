@@ -213,20 +213,20 @@ export const HeroBackground = () => {
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {/* Base gradient */}
-      <div className="absolute inset-0 bg-hero-gradient" />
+      {/* Base gradient — pulled back */}
+      <div className="absolute inset-0 bg-hero-gradient opacity-50" />
 
       {/* Mesh gradient for depth */}
-      <div className="absolute inset-0 bg-mesh-gradient opacity-60" />
+      <div className="absolute inset-0 bg-mesh-gradient opacity-40" />
 
-      {/* Gradient radials from corners */}
+      {/* Gradient radials from corners — subtler */}
       <div
         className="absolute -top-[15%] -right-[5%] w-[55%] h-[55%]"
-        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.1), transparent 70%)' }}
+        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.05), transparent 70%)' }}
       />
       <div
         className="absolute -bottom-[10%] -left-[8%] w-[45%] h-[45%]"
-        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--secondary) / 0.07), transparent 70%)' }}
+        style={{ background: 'radial-gradient(ellipse at center, hsl(var(--secondary) / 0.04), transparent 70%)' }}
       />
 
       {/* Geometric cyber shapes */}
@@ -250,8 +250,8 @@ export const HeroBackground = () => {
               transform={`translate(${h.cx}, ${h.cy}) rotate(${h.rot})`}
               fill="none"
               stroke="hsl(var(--primary))"
-              strokeWidth="0.5"
-              opacity={0.08 - i * 0.01}
+              strokeWidth="0.7"
+              opacity={0.16 - i * 0.02}
             />
           );
         })}
@@ -272,26 +272,26 @@ export const HeroBackground = () => {
               transform={`translate(${p.cx}, ${p.cy}) rotate(${p.rot})`}
               fill="none"
               stroke="hsl(var(--secondary))"
-              strokeWidth="0.5"
-              opacity={0.06}
+              strokeWidth="0.7"
+              opacity={0.12}
             />
           );
         })}
 
         {/* Diamond shapes */}
-        <rect x="935" y="235" width="28" height="28" transform="rotate(45, 949, 249)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" opacity="0.06" />
-        <rect x="688" y="88" width="22" height="22" transform="rotate(45, 699, 99)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" opacity="0.05" />
+        <rect x="935" y="235" width="28" height="28" transform="rotate(45, 949, 249)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.7" opacity="0.14" />
+        <rect x="688" y="88" width="22" height="22" transform="rotate(45, 699, 99)" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.7" opacity="0.12" />
 
         {/* Cyber connection lines */}
-        <line x1="1080" y1="100" x2="949" y2="249" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.08" />
-        <line x1="949" y1="249" x2="1120" y2="380" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.06" />
-        <line x1="120" y1="620" x2="60" y2="280" stroke="hsl(var(--secondary))" strokeWidth="0.3" opacity="0.05" />
-        <line x1="350" y1="130" x2="699" y2="99" stroke="hsl(var(--primary))" strokeWidth="0.3" opacity="0.04" />
+        <line x1="1080" y1="100" x2="949" y2="249" stroke="hsl(var(--primary))" strokeWidth="0.4" opacity="0.15" />
+        <line x1="949" y1="249" x2="1120" y2="380" stroke="hsl(var(--primary))" strokeWidth="0.4" opacity="0.12" />
+        <line x1="120" y1="620" x2="60" y2="280" stroke="hsl(var(--secondary))" strokeWidth="0.4" opacity="0.10" />
+        <line x1="350" y1="130" x2="699" y2="99" stroke="hsl(var(--primary))" strokeWidth="0.4" opacity="0.08" />
 
         {/* Dotted concentric circles from top-right */}
-        <circle cx="1150" cy="50" r="100" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" strokeDasharray="2 6" opacity="0.08" />
-        <circle cx="1150" cy="50" r="200" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1.5 8" opacity="0.05" />
-        <circle cx="1150" cy="50" r="340" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.03" />
+        <circle cx="1150" cy="50" r="100" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.6" strokeDasharray="2 6" opacity="0.14" />
+        <circle cx="1150" cy="50" r="200" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.4" strokeDasharray="1.5 8" opacity="0.08" />
+        <circle cx="1150" cy="50" r="340" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.05" />
 
         {/* Dotted arc from bottom-left */}
         <circle cx="50" cy="750" r="150" fill="none" stroke="hsl(var(--secondary))" strokeWidth="0.3" strokeDasharray="2 8" opacity="0.04" />
