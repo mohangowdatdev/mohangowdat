@@ -173,7 +173,7 @@ const CROSSLINKS = [
   {
     from: 'Indie Building',
     to: 'Ownership Mindset',
-    icon: Rocket,
+    icon: Workflow,
     insight: 'Side projects sharpen end-to-end thinking. When you\'re the only engineer, designer, and ops person, you learn what actually matters fast.',
   },
 ];
