@@ -65,7 +65,7 @@ const COMMANDS: Record<string, () => string> = {
   ┌─ EXPERIENCE ─────────────────────────┐
   │                                      │
   │  ▸ Senior Data Engineer              │
-  │    Sail Analytics · Feb 2026-Present │
+  │    Inclined Plane · Feb 2026-Present │
   │    Team lead (5 engineers), EMEA     │
   │    data platform, 9 env CI/CD       │
   │                                      │
