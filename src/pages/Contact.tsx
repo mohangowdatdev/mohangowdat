@@ -250,7 +250,9 @@ const ContactPage = () => {
             engineering craft — I'm always open to connecting with people who care about the work.
           </motion.p>
         </div>
+        </div>
       </Section>
+      </div>
 
       {/* Form + Sidebar */}
       <Section className="pb-16">
