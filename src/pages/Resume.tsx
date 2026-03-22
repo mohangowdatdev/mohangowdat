@@ -441,7 +441,11 @@ const ResumePage = () => {
                 className="group p-6 rounded-xl border border-border bg-card/50 hover:bg-card hover:border-primary/20 transition-all card-lift"
               >
                 <h3 className="font-display text-lg text-foreground mb-1 group-hover:text-primary transition-colors">{p.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4">{p.desc}</p>
+                <p className="text-sm text-muted-foreground mb-3">{p.desc}</p>
+                <p className="text-xs text-primary/70 font-medium mb-4 flex items-start gap-1.5">
+                  <ArrowRight className="w-3 h-3 mt-0.5 shrink-0" />
+                  {p.impact}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {p.tags.map((t) => (
                     <span key={t} className="px-2 py-0.5 text-[10px] font-mono bg-primary/10 text-primary/80 rounded-full">{t}</span>
