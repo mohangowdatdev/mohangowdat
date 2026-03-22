@@ -5,18 +5,29 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Layout } from "@/components/Layout";
+import { lazy, Suspense } from "react";
+
+// Eagerly load homepage for FCP
 import Index from "./pages/Index";
-import Thesis from "./pages/Thesis";
-import Works from "./pages/Works";
-import Expertise from "./pages/Expertise";
-import Exploring from "./pages/Exploring";
-import About from "./pages/About";
-import Resume from "./pages/Resume";
-import NotFound from "./pages/NotFound";
-import Contact from "./pages/Contact";
-import Blog from "./pages/Blog";
+
+// Lazy load all other routes
+const Thesis = lazy(() => import("./pages/Thesis"));
+const Works = lazy(() => import("./pages/Works"));
+const Expertise = lazy(() => import("./pages/Expertise"));
+const Exploring = lazy(() => import("./pages/Exploring"));
+const About = lazy(() => import("./pages/About"));
+const Resume = lazy(() => import("./pages/Resume"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Blog = lazy(() => import("./pages/Blog"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
+
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 const App = () => (
   <HelmetProvider>
@@ -26,23 +37,25 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Layout>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/thesis" element={<Thesis />} />
-              <Route path="/how-i-think" element={<Thesis />} />
-              <Route path="/leadership" element={<Thesis />} />
-              <Route path="/works" element={<Works />} />
-              <Route path="/systems" element={<Works />} />
-              <Route path="/expertise" element={<Expertise />} />
-              <Route path="/exploring" element={<Exploring />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/resume" element={<Resume />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/blog/:slug" element={<Blog />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/thesis" element={<Thesis />} />
+                <Route path="/how-i-think" element={<Thesis />} />
+                <Route path="/leadership" element={<Thesis />} />
+                <Route path="/works" element={<Works />} />
+                <Route path="/systems" element={<Works />} />
+                <Route path="/expertise" element={<Expertise />} />
+                <Route path="/exploring" element={<Exploring />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/resume" element={<Resume />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<Blog />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </Layout>
         </BrowserRouter>
       </TooltipProvider>

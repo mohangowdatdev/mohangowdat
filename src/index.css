@@ -339,6 +339,28 @@
   @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
 }
 
+/* ── Reduced Motion ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Touch Targets — min 44px on mobile ──────────── */
+@media (max-width: 767px) {
+  a, button, [role="button"], input, select, textarea {
+    min-height: 44px;
+  }
+  
+  /* Ensure tap targets have enough spacing */
+  .glass-panel a, .glass-panel button {
+    padding: 0.5rem;
+  }
+}
+
 /* ── Custom Scrollbar (Desktop) ──────────────────── */
 @media (min-width: 768px) {
   ::-webkit-scrollbar {
