@@ -14,6 +14,7 @@ import Exploring from "./pages/Exploring";
 import About from "./pages/About";
 import Resume from "./pages/Resume";
 import NotFound from "./pages/NotFound";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
