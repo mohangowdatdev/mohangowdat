@@ -106,9 +106,9 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.25 }}
               className="font-body text-base md:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed"
             >
-              Architecting cloud-native data and AI systems with a multi-cloud, cloud-agnostic mindset, delivering
-              scalable platforms that advance organizations to enterprise-grade maturity. I partner with teams to shape
-              resilient architectures and contribute open-source systems grounded in craft.
+              Leading a team of 5 engineers building enterprise-scale data platforms on Azure.
+              Processing 80M+ rows per ETL cycle across 15+ operating companies. Actively building AI-powered
+              observability tools and open-source systems grounded in craft.
             </motion.p>
 
             {/* CTAs */}
