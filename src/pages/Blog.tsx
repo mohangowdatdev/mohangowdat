@@ -376,8 +376,9 @@ const BlogPostPage = ({ slug }: { slug: string }) => {
     <>
       <SEOHead title={`${post.title} — Mohan Gowda T.`} description={post.excerpt} path={`/blog/${post.slug}`} />
 
-      <section className="pt-32 pb-8">
-        <div className="section-container max-w-3xl">
+      <section className="relative pt-32 pb-8 overflow-hidden">
+        <CyberBackground variant="section" />
+        <div className="section-container max-w-3xl relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <Link to="/blog" className="inline-flex items-center gap-1 text-sm text-primary hover:underline mb-8">
               <ArrowLeft className="w-4 h-4" /> All posts

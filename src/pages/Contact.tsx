@@ -234,7 +234,9 @@ const ContactPage = () => {
       />
 
       {/* Hero */}
-      <Section className="pt-32 sm:pt-40 pb-8">
+      <div className="relative overflow-hidden">
+        <CyberBackground variant="hero" />
+        <Section className="pt-32 sm:pt-40 pb-8 relative z-10">
         <div className="max-w-3xl">
           <motion.p {...fadeUp(0)} className="text-xs font-mono text-primary uppercase tracking-widest mb-4">
             Get In Touch
