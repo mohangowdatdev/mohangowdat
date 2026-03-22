@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Download, Briefcase, Award, Code2, Users, Database,
   Cloud, Brain, MapPin, Calendar, ArrowRight, ChevronDown,
