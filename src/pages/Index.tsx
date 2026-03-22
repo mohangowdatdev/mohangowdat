@@ -564,7 +564,18 @@ const HomePage = () => {
 
       {/* ═══ Live Feed — Industry Pulse ═══ */}
       <Section muted>
-        <SectionHeader label="Radar" title="What I'm Reading" description="Live from Hacker News, filtered for data engineering, DevOps, and AI. Refreshes hourly." />
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-2">
+          <SectionHeader label="Radar" title="What I'm Reading" description="Live from Hacker News, filtered for data engineering, DevOps, and AI. Auto-refreshes every hour." />
+          {hnLastUpdated && !hnLoading && (
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60 font-mono pb-6 shrink-0">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>Updated {hnLastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · refreshes hourly</span>
+            </div>
+          )}
+        </div>
 
         {hnLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
