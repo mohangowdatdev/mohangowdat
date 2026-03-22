@@ -439,7 +439,8 @@ const ResumePage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className="group p-6 rounded-xl border border-border bg-card/50 hover:bg-card hover:border-primary/20 transition-all card-lift"
+                onClick={() => window.location.href = '/works'}
+                className="group p-6 rounded-xl border border-border bg-card/50 hover:bg-card hover:border-primary/20 transition-all card-lift cursor-pointer"
               >
                 <h3 className="font-display text-lg text-foreground mb-1 group-hover:text-primary transition-colors">{p.name}</h3>
                 <p className="text-sm text-muted-foreground mb-3">{p.desc}</p>
@@ -447,11 +448,14 @@ const ResumePage = () => {
                   <ArrowRight className="w-3 h-3 mt-0.5 shrink-0" />
                   {p.impact}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 mb-3">
                   {p.tags.map((t) => (
                     <span key={t} className="px-2 py-0.5 text-[10px] font-mono bg-primary/10 text-primary/80 rounded-full">{t}</span>
                   ))}
                 </div>
+                <p className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
+                  View full case study <ArrowRight className="w-3 h-3" />
+                </p>
               </motion.div>
             ))}
           </div>
