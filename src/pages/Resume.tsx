@@ -31,7 +31,7 @@ const experience = [
       'Designed 30+ metadata-driven ADF pipelines with parameterized linked services for multi-opco ingestion',
       'Built Databricks (PySpark) transformation layer: snowflake schema of ~20 facts and ~40 dimensions',
       'Established CI/CD across 9 environments (Dev×3 → Test×3 → Pre-Prod → UAT → Prod) with full promotion gates',
-      'Primary liaison between internal team and UK client engineering - sprint planning, PR approvals, codebase governance',
+      'Primary liaison between internal team and UK client engineering, handling sprint planning, PR approvals, and codebase governance',
       'Conducted ~60 technical interviews as final-round evaluator for data engineering candidates',
     ],
   },
