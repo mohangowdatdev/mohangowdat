@@ -250,7 +250,7 @@ export const HeroBackground = () => {
               transform={`translate(${h.cx}, ${h.cy}) rotate(${h.rot})`}
               fill="none"
               stroke="hsl(var(--primary))"
-              strokeWidth="0.5"
+              strokeWidth="0.7"
               opacity={0.16 - i * 0.02}
             />
           );
