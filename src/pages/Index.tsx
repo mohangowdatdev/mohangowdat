@@ -16,6 +16,9 @@ import { HeroTerminal } from "@/components/HeroTerminal";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useHackerNews } from "@/hooks/useHackerNews";
+import { useGitHubStats } from "@/hooks/useGitHubStats";
+import { usePageViews } from "@/hooks/usePageViews";
+import { Eye, GitFork } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════
    HOMEPAGE — Dynamic, opinionated, alive
