@@ -118,12 +118,12 @@ const HomePage = () => {
               transition={{ duration: 0.6, delay: 0.35 }}
               className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center"
             >
-              <ButtonLink to="/systems" variant="hero" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
-                Featured Systems
+              <ButtonLink to="/works" variant="hero" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
+                View My Work
                 <ArrowRight className="ml-2 h-4 w-4" />
               </ButtonLink>
-              <ButtonLink to="/works" variant="heroOutline" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
-                Indie Works
+              <ButtonLink to="/resume" variant="heroOutline" size="lg" className="sm:size-xl sm:h-14 sm:px-8">
+                Resume
               </ButtonLink>
             </motion.div>
           </div>

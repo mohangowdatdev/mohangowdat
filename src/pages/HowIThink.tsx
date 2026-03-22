@@ -134,7 +134,7 @@ const HowIThinkPage = () => {
 
           <div className="pt-4">
             <p className="text-sm text-muted-foreground mb-4">Curious how these principles show up in real systems?</p>
-            <ButtonLink to="/systems" variant="heroOutline" size="lg">
+            <ButtonLink to="/works" variant="heroOutline" size="lg">
               See it in practice
               <ArrowRight className="ml-2 h-4 w-4" />
             </ButtonLink>

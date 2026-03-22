@@ -7,7 +7,6 @@ import { HelmetProvider } from "react-helmet-async";
 import { Layout } from "@/components/Layout";
 import Index from "./pages/Index";
 import HowIThink from "./pages/HowIThink";
-import Systems from "./pages/Systems";
 import Works from "./pages/Works";
 import Expertise from "./pages/Expertise";
 import Leadership from "./pages/Leadership";
@@ -29,8 +28,8 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/how-i-think" element={<HowIThink />} />
-              <Route path="/systems" element={<Systems />} />
               <Route path="/works" element={<Works />} />
+              <Route path="/systems" element={<Works />} />
               <Route path="/expertise" element={<Expertise />} />
               <Route path="/leadership" element={<Leadership />} />
               <Route path="/exploring" element={<Exploring />} />
