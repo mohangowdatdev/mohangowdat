@@ -1,0 +1,361 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
+
+interface HistoryEntry {
+  type: "input" | "output" | "error" | "system" | "ascii";
+  content: string;
+}
+
+const ASCII_BANNER = `  ┌─────────────────────────────────┐
+  │  mohan@portfolio ~ $           │
+  │  Senior Data Engineer          │
+  │  AI Systems · Open Source      │
+  └─────────────────────────────────┘`;
+
+const COMMANDS: Record<string, () => string> = {
+  help: () => `Available commands:
+
+  about        → Who I am
+  skills       → Technical stack & expertise
+  experience   → Work history
+  projects     → Featured builds & systems
+  philosophy   → How I think about engineering
+  stack        → Current tech stack breakdown
+  contact      → How to reach me
+  links        → GitHub, LinkedIn, Blog
+  clear        → Clear the terminal
+  whoami       → Current user info
+  uptime       → How long I've been engineering
+  fortune      → Random engineering wisdom
+  neofetch     → System info, hacker style`,
+
+  about: () => `
+┌─ ABOUT ──────────────────────────────┐
+│                                      │
+│  Mohan Gowda T.                      │
+│  Lead Data Engineer @ Inclined Plane │
+│                                      │
+│  I build data ecosystems, AI-native  │
+│  pipelines, and orchestration        │
+│  platforms. Systems-first thinker    │
+│  who stays hands-on with the craft.  │
+│                                      │
+│  I lead a team of ~5 engineers,      │
+│  own architectural decisions, and    │
+│  ship production-grade systems.      │
+│                                      │
+└──────────────────────────────────────┘`,
+
+  skills: () => `
+  ╔══ CORE SKILLS ═══════════════════╗
+  ║                                  ║
+  ║  Data Engineering    ████████░ 9 ║
+  ║  Cloud Architecture  ████████░ 8 ║
+  ║  AI/ML Systems       ███████░░ 7 ║
+  ║  Team Leadership     ████████░ 8 ║
+  ║  DevOps & IaC        ████████░ 8 ║
+  ║  System Design       █████████ 9 ║
+  ║  Open Source          ██████░░░ 6 ║
+  ║                                  ║
+  ╚══════════════════════════════════╝`,
+
+  experience: () => `
+  ┌─ EXPERIENCE ─────────────────────────┐
+  │                                      │
+  │  ▸ Lead Data Engineer                │
+  │    Inclined Plane · Current          │
+  │    Orchestration platform, Azure,    │
+  │    metadata-driven pipelines         │
+  │                                      │
+  │  ▸ Data Engineer                     │
+  │    Sail Analytics · Previous         │
+  │    ETL systems, data warehousing,    │
+  │    analytics infrastructure          │
+  │                                      │
+  └──────────────────────────────────────┘`,
+
+  projects: () => `
+  ┌─ FEATURED SYSTEMS ───────────────────┐
+  │                                      │
+  │  ◆ Data Orchestration Platform       │
+  │    Metadata-driven ETL with ADF      │
+  │    & dozens of control tables         │
+  │                                      │
+  │  ◆ Multimodal AI Systems             │
+  │    NLP tools, ML classifiers in      │
+  │    production with monitoring        │
+  │                                      │
+  │  ◆ Open Source Tools                 │
+  │    Developer tools & community       │
+  │    contributions                     │
+  │                                      │
+  │  → Type 'links' for repositories    │
+  └──────────────────────────────────────┘`,
+
+  philosophy: () => `
+  "Simple, boring, and correct beats
+   clever but fragile — every time."
+
+  ┌─ PRINCIPLES ─────────────────────────┐
+  │                                      │
+  │  01  End-to-end ownership            │
+  │  02  Clear abstractions              │
+  │  03  Reliability & observability     │
+  │  04  Systems that age gracefully     │
+  │  05  AI is a systems problem first   │
+  │                                      │
+  └──────────────────────────────────────┘`,
+
+  stack: () => `
+  ┌─ TECH STACK ─────────────────────────┐
+  │                                      │
+  │  Cloud     Azure · AWS · GCP         │
+  │  Data      ADF · Synapse · Spark     │
+  │  IaC       Terraform · DevOps        │
+  │  Lang      Python · SQL · TypeScript │
+  │  AI/ML     NLP · Multimodal · MLOps  │
+  │  Tools     dbt · Airflow · Docker    │
+  │                                      │
+  └──────────────────────────────────────┘`,
+
+  contact: () => `
+  ┌─ CONTACT ────────────────────────────┐
+  │                                      │
+  │  📧  Reach out via LinkedIn          │
+  │  🔗  linkedin.com/in/mohangowdat    │
+  │  💻  github.com/mohangowdatdev      │
+  │                                      │
+  │  Open to collaboration, freelance,   │
+  │  and contribution opportunities.     │
+  │                                      │
+  └──────────────────────────────────────┘`,
+
+  links: () => `
+  GitHub   → github.com/mohangowdatdev
+  LinkedIn → linkedin.com/in/mohangowdat
+  Site     → mohangowdat.lovable.app`,
+
+  whoami: () => `visitor@mohan-portfolio — guest session
+  Access level: read-only
+  Hint: you already have all the access you need ;)`,
+
+  uptime: () => {
+    const start = new Date("2021-01-01");
+    const now = new Date();
+    const years = now.getFullYear() - start.getFullYear();
+    const months = now.getMonth() - start.getMonth();
+    return `  Engineering uptime: ${years} years, ${months >= 0 ? months : months + 12} months
+  Status: operational ✓
+  Last incident: none (we don't do those here)`;
+  },
+
+  fortune: () => {
+    const fortunes = [
+      '"The best systems are the ones nobody notices." — Unknown',
+      '"Make it work, make it right, make it fast." — Kent Beck',
+      '"Premature optimization is the root of all evil." — Knuth',
+      '"A system is only as good as its failure modes." — Me',
+      '"Observability isn\'t optional, it\'s oxygen." — Also me',
+      '"Ship boring software. Save excitement for the architecture." — Wisdom',
+      '"If you can\'t explain it simply, you don\'t understand it." — Einstein',
+      '"Data is the new oil, but pipelines are the refinery." — Industry',
+    ];
+    return `\n  🎯 ${fortunes[Math.floor(Math.random() * fortunes.length)]}`;
+  },
+
+  neofetch: () => `
+  ╭──────────────────────────────╮
+  │     ╱╲      mohan@portfolio  │
+  │    ╱  ╲     ──────────────── │
+  │   ╱    ╲    OS: Engineering  │
+  │  ╱──────╲   Shell: zsh 5.9  │
+  │ ╱        ╲  WM: systems     │
+  │╱──────────╲ Theme: dark     │
+  │            │ Terminal: v1.0  │
+  │  ▓▓▓▓▓▓▓  │ CPU: caffeine   │
+  │            │ Uptime: 4+ yrs │
+  ╰──────────────────────────────╯
+   ████████████████████████████`,
+};
+
+const INITIAL_HISTORY: HistoryEntry[] = [
+  { type: "ascii", content: ASCII_BANNER },
+  { type: "system", content: '  Welcome. Type /help to explore. Tab to autocomplete.' },
+];
+
+export const HeroTerminal = () => {
+  const [history, setHistory] = useState<HistoryEntry[]>(INITIAL_HISTORY);
+  const [input, setInput] = useState("");
+  const [cmdHistory, setCmdHistory] = useState<string[]>([]);
+  const [cmdHistoryIdx, setCmdHistoryIdx] = useState(-1);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const commandNames = Object.keys(COMMANDS);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [history]);
+
+  const executeCommand = useCallback((raw: string) => {
+    const cmd = raw.replace(/^\//, "").trim().toLowerCase();
+    
+    setHistory((prev) => [...prev, { type: "input", content: raw }]);
+    setSuggestions([]);
+
+    if (!cmd) return;
+
+    if (cmd === "clear") {
+      setHistory(INITIAL_HISTORY);
+      return;
+    }
+
+    const handler = COMMANDS[cmd];
+    if (handler) {
+      setHistory((prev) => [...prev, { type: "output", content: handler() }]);
+    } else {
+      const close = commandNames.filter((c) => c.startsWith(cmd.slice(0, 2)));
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: "error",
+          content: `  command not found: ${cmd}${close.length ? `\n  Did you mean: ${close.join(", ")}?` : ""}\n  Type /help for available commands.`,
+        },
+      ]);
+    }
+
+    setCmdHistory((prev) => [raw, ...prev]);
+    setCmdHistoryIdx(-1);
+  }, []);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      executeCommand(input);
+      setInput("");
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const partial = input.replace(/^\//, "").toLowerCase();
+      const matches = commandNames.filter((c) => c.startsWith(partial));
+      if (matches.length === 1) {
+        setInput(matches[0]);
+        setSuggestions([]);
+      } else if (matches.length > 1) {
+        setSuggestions(matches);
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (cmdHistory.length > 0) {
+        const next = Math.min(cmdHistoryIdx + 1, cmdHistory.length - 1);
+        setCmdHistoryIdx(next);
+        setInput(cmdHistory[next]);
+      }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (cmdHistoryIdx > 0) {
+        const next = cmdHistoryIdx - 1;
+        setCmdHistoryIdx(next);
+        setInput(cmdHistory[next]);
+      } else {
+        setCmdHistoryIdx(-1);
+        setInput("");
+      }
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInput(e.target.value);
+    const partial = e.target.value.replace(/^\//, "").toLowerCase();
+    if (partial.length > 0) {
+      setSuggestions(commandNames.filter((c) => c.startsWith(partial)).slice(0, 4));
+    } else {
+      setSuggestions([]);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.4 }}
+      className="w-full h-full flex flex-col"
+      onClick={() => inputRef.current?.focus()}
+    >
+      {/* Terminal window */}
+      <div className="flex flex-col h-full rounded-xl border border-border/60 overflow-hidden bg-[hsl(222_47%_4%)] shadow-[0_0_60px_-15px_hsl(var(--primary)/0.15)]">
+        {/* Title bar */}
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/40 bg-[hsl(222_35%_7%)]">
+          <div className="flex gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-[hsl(0_70%_55%)]" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[hsl(45_80%_55%)]" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[hsl(130_60%_45%)]" />
+          </div>
+          <span className="text-[10px] font-mono text-muted-foreground/60 ml-2 tracking-wider uppercase">
+            mohan@portfolio — zsh
+          </span>
+          <div className="ml-auto flex items-center gap-1">
+            <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse" />
+            <span className="text-[9px] font-mono text-primary/60">live</span>
+          </div>
+        </div>
+
+        {/* Terminal body */}
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto overflow-x-hidden p-4 font-mono text-[11px] leading-relaxed scrollbar-hide"
+          style={{ minHeight: 0 }}
+        >
+          {history.map((entry, i) => (
+            <div key={i} className="mb-1">
+              {entry.type === "input" ? (
+                <div className="flex gap-2">
+                  <span className="text-primary shrink-0">❯</span>
+                  <span className="text-foreground/90">{entry.content}</span>
+                </div>
+              ) : entry.type === "error" ? (
+                <pre className="text-destructive/80 whitespace-pre-wrap">{entry.content}</pre>
+              ) : entry.type === "ascii" ? (
+                <pre className="text-primary/70 whitespace-pre">{entry.content}</pre>
+              ) : entry.type === "system" ? (
+                <pre className="text-muted-foreground/70 whitespace-pre-wrap">{entry.content}</pre>
+              ) : (
+                <pre className="text-foreground/80 whitespace-pre-wrap">{entry.content}</pre>
+              )}
+            </div>
+          ))}
+
+          {/* Autocomplete suggestions */}
+          {suggestions.length > 1 && (
+            <div className="flex gap-2 mb-1 flex-wrap">
+              {suggestions.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => { setInput(s); setSuggestions([]); inputRef.current?.focus(); }}
+                  className="text-[10px] px-2 py-0.5 rounded border border-primary/20 text-primary/70 hover:bg-primary/10 hover:text-primary transition-colors"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Input line */}
+          <div className="flex items-center gap-2">
+            <span className="text-primary shrink-0">❯</span>
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
+              className="flex-1 bg-transparent outline-none text-foreground/90 caret-primary placeholder:text-muted-foreground/30 font-mono text-[11px]"
+              placeholder="type a command..."
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
