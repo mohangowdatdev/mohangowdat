@@ -346,6 +346,8 @@ const DEEP_DIVES = [
 const HomePage = () => {
   const [phraseIndex, setPhraseIndex] = useState(0);
   const { stories: hnStories, loading: hnLoading, lastUpdated: hnLastUpdated } = useHackerNews(10);
+  const { stats: ghStats, loading: ghLoading, lastUpdated: ghLastUpdated } = useGitHubStats();
+  const { views: pageViews } = usePageViews('/');
 
   useEffect(() => {
     const timer = setInterval(() => {
