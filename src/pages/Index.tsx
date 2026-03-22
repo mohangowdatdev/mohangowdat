@@ -172,22 +172,7 @@ const MarqueeTicker = ({ headlines }: { headlines?: string[] }) => {
 
 /* ─── GitHub Activity Heatmap ──────────────────── */
 
-const GitHubHeatmap = () => {
-  // Simulated contribution data for visual effect
-  const generateWeeks = () => {
-    const weeks: number[][] = [];
-    for (let w = 0; w < 20; w++) {
-      const week: number[] = [];
-      for (let d = 0; d < 7; d++) {
-        const rand = Math.random();
-        week.push(rand < 0.15 ? 0 : rand < 0.4 ? 1 : rand < 0.7 ? 2 : rand < 0.9 ? 3 : 4);
-      }
-      weeks.push(week);
-    }
-    return weeks;
-  };
-
-  const [weeks] = useState(generateWeeks);
+const GitHubHeatmap = ({ weeks }: { weeks?: Array<{ contributionDays: Array<{ contributionCount: number; date: string }> }> }) => {
   const colors = [
     "bg-muted/30",
     "bg-primary/20",
@@ -196,9 +181,25 @@ const GitHubHeatmap = () => {
     "bg-primary/90",
   ];
 
+  const getLevel = (count: number) => {
+    if (count === 0) return 0;
+    if (count <= 2) return 1;
+    if (count <= 5) return 2;
+    if (count <= 10) return 3;
+    return 4;
+  };
+
+  // Use real data or generate fallback
+  const displayWeeks = weeks
+    ? weeks.slice(-20).map(w => w.contributionDays.map(d => getLevel(d.contributionCount)))
+    : Array.from({ length: 20 }, () => Array.from({ length: 7 }, () => {
+        const r = Math.random();
+        return r < 0.15 ? 0 : r < 0.4 ? 1 : r < 0.7 ? 2 : r < 0.9 ? 3 : 4;
+      }));
+
   return (
     <div className="flex gap-[3px]">
-      {weeks.map((week, wi) => (
+      {displayWeeks.map((week, wi) => (
         <div key={wi} className="flex flex-col gap-[3px]">
           {week.map((level, di) => (
             <motion.div
@@ -213,6 +214,7 @@ const GitHubHeatmap = () => {
         </div>
       ))}
     </div>
+  );
   );
 };
 
