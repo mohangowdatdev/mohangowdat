@@ -639,20 +639,38 @@ const HomePage = () => {
               </a>
             </div>
             <GlassSection>
-              <div className="overflow-x-auto pb-2 scrollbar-hide">
-                <GitHubHeatmap />
-              </div>
-              <div className="flex items-center gap-2 mt-3 text-[10px] text-muted-foreground/50">
-                <span>Less</span>
-                {[0, 1, 2, 3, 4].map(l => (
-                  <div key={l} className={`w-[10px] h-[10px] rounded-[2px] ${["bg-muted/30", "bg-primary/20", "bg-primary/40", "bg-primary/60", "bg-primary/90"][l]}`} />
-                ))}
-                <span>More</span>
-              </div>
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30 text-xs text-muted-foreground">
-                <span><span className="text-foreground font-medium"><AnimatedCounter end={342} /></span> contributions this year</span>
-                <span><span className="text-foreground font-medium"><AnimatedCounter end={12} /></span> repos active</span>
-              </div>
+              {ghLoading ? (
+                <div className="animate-pulse space-y-2">
+                  <div className="h-20 bg-muted/30 rounded" />
+                  <div className="h-3 w-32 bg-muted/30 rounded" />
+                </div>
+              ) : (
+                <>
+                  <div className="overflow-x-auto pb-2 scrollbar-hide">
+                    <GitHubHeatmap weeks={ghStats?.contributions.weeks} />
+                  </div>
+                  <div className="flex items-center gap-2 mt-3 text-[10px] text-muted-foreground/50">
+                    <span>Less</span>
+                    {[0, 1, 2, 3, 4].map(l => (
+                      <div key={l} className={`w-[10px] h-[10px] rounded-[2px] ${["bg-muted/30", "bg-primary/20", "bg-primary/40", "bg-primary/60", "bg-primary/90"][l]}`} />
+                    ))}
+                    <span>More</span>
+                  </div>
+                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30 text-xs text-muted-foreground">
+                    <span><span className="text-foreground font-medium"><AnimatedCounter end={ghStats?.contributions.total || 342} /></span> contributions this year</span>
+                    <span><span className="text-foreground font-medium"><AnimatedCounter end={ghStats?.totalRepos || 12} /></span> repos active</span>
+                  </div>
+                  {ghLastUpdated && (
+                    <div className="flex items-center gap-2 mt-2 text-[10px] text-muted-foreground/40 font-mono">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                      </span>
+                      Live · updated {ghLastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </div>
+                  )}
+                </>
+              )}
             </GlassSection>
           </div>
 
@@ -684,7 +702,65 @@ const HomePage = () => {
             </GlassSection>
           </div>
         </div>
+
+        {/* Pinned Repos */}
+        {ghStats?.pinnedRepos && ghStats.pinnedRepos.length > 0 && (
+          <div className="mt-10">
+            <div className="flex items-center gap-2 mb-6">
+              <GitBranch className="w-4 h-4 text-primary" />
+              <span className="font-display text-lg font-medium text-foreground">Pinned Repositories</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {ghStats.pinnedRepos.map((repo, i) => (
+                <motion.a
+                  key={repo.name}
+                  href={repo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                  className="glass-panel rounded-xl p-5 group hover:border-primary/20 transition-all block"
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <Code2 className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">{repo.name}</span>
+                  </div>
+                  {repo.description && (
+                    <p className="text-xs text-muted-foreground leading-relaxed mb-3 line-clamp-2">{repo.description}</p>
+                  )}
+                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground/60">
+                    {repo.primaryLanguage && (
+                      <span className="flex items-center gap-1">
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: repo.primaryLanguage.color }} />
+                        {repo.primaryLanguage.name}
+                      </span>
+                    )}
+                    <span className="flex items-center gap-1"><Star className="w-3 h-3" />{repo.stargazerCount}</span>
+                    <span className="flex items-center gap-1"><GitFork className="w-3 h-3" />{repo.forkCount}</span>
+                  </div>
+                </motion.a>
+              ))}
+            </div>
+          </div>
+        )}
       </Section>
+
+      {/* ═══ Visitor Counter ═══ */}
+      {pageViews !== null && (
+        <div className="fixed bottom-6 right-6 z-40">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 2 }}
+            className="glass-panel rounded-full px-4 py-2 flex items-center gap-2 text-xs text-muted-foreground border border-border/30"
+          >
+            <Eye className="w-3.5 h-3.5 text-primary" />
+            <span><span className="text-foreground font-medium">{pageViews.toLocaleString()}</span> views</span>
+          </motion.div>
+        </div>
+      )}
 
       {/* ═══ Latest from Blog ═══ */}
       <Section muted>
