@@ -213,6 +213,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </>,
+    document.body
   );
 };
