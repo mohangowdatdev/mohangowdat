@@ -8,46 +8,458 @@ interface HistoryEntry {
 
 const ASCII_BANNER = `  ┌─────────────────────────────────┐
   │  mohan@portfolio ~ $           │
-  │  Senior Data Engineer          │
+  │  Lead Data Engineer            │
   │  AI Systems · Open Source      │
   └─────────────────────────────────┘`;
 
-const COMMANDS: Record<string, () => string> = {
-  help: () => `Available commands:
+/* ─── Virtual Filesystem ──────────────────────── */
 
-  about        → Who I am
-  skills       → Technical stack & expertise
-  experience   → Work history
-  projects     → Featured builds & systems
-  philosophy   → How I think about engineering
-  stack        → Current tech stack breakdown
-  contact      → How to reach me
-  links        → GitHub, LinkedIn, Blog
-  clear        → Clear the terminal
-  whoami       → Current user info
-  uptime       → How long I've been engineering
-  fortune      → Random engineering wisdom
-  neofetch     → System info, hacker style`,
+interface FSNode {
+  type: 'dir' | 'file';
+  children?: Record<string, FSNode>;
+  content?: string;
+}
 
-  about: () => `
-┌─ ABOUT ──────────────────────────────┐
-│                                      │
-│  Mohan Gowda T.                      │
-│  Senior Data Engineer @ Inclined Plane│
-│  Bangalore, India                    │
-│                                      │
-│  Building enterprise-scale data      │
-│  platforms on Azure. Leading a team  │
-│  of 5 engineers. Processing 80M+    │
-│  rows per ETL cycle across 15+      │
-│  operating companies in EMEA.       │
-│                                      │
-│  Systems-first thinker who stays    │
-│  hands-on with the craft.           │
-│                                      │
-└──────────────────────────────────────┘`,
+const filesystem: FSNode = {
+  type: 'dir',
+  children: {
+    'about': {
+      type: 'dir',
+      children: {
+        'bio.txt': { type: 'file', content: `Name:     Mohan Gowda T.\nRole:     Lead Data Engineer @ Inclined Plane\nBase:     Bangalore, India 🇮🇳\nAge:      Early 20s\nVibe:     Systems-first, hands-on leader\n\n"I build things that don't break at 3am."` },
+        'values.txt': { type: 'file', content: `01. Ship boring software. Save excitement for the architecture.\n02. End-to-end ownership > ticket-closing.\n03. Reliability is a feature, not a phase.\n04. AI is a systems problem first, a modeling problem second.\n05. If I can't explain it simply, I don't understand it yet.\n06. The best systems are invisible.\n07. Cleverness is cheap. Maintainability is priceless.` },
+        'personality.txt': { type: 'file', content: `MBTI:        Probably INTJ (never tested, too busy building)\nCoffee:      Black, no sugar. Like my terminal.\nMusic:       Lo-fi when coding, metal when debugging\nPet peeve:   "It works on my machine"\nGuilty:      Refactoring code that doesn't need it... yet\nSuper power: Making complex systems feel simple\nWeakness:    Will yak-shave a build tool at 2am` },
+        'daily.txt': { type: 'file', content: `┌─ A DAY IN MY LIFE ─────────────────┐\n│                                    │\n│ 06:30  Wake up, no alarm needed    │\n│ 07:00  Gym / Run (non-negotiable)  │\n│ 08:30  Deep work block begins      │\n│ 10:00  Team standup & reviews      │\n│ 11:00  Architecture & design work  │\n│ 13:00  Lunch + tech reading        │\n│ 14:00  Pipeline builds & debugging │\n│ 17:00  Code reviews & mentoring    │\n│ 18:30  Indie project time          │\n│ 21:00  Reading / Writing           │\n│ 23:00  Sleep (usually)             │\n│                                    │\n└────────────────────────────────────┘` },
+      }
+    },
+    'projects': {
+      type: 'dir',
+      children: {
+        'vms': {
+          type: 'dir',
+          children: {
+            'README.md': { type: 'file', content: `# VMS: Visual Management System\n\nEnterprise-grade data unification platform.\n\nScale:    80M+ rows/cycle, 450+ tables, 15+ opcos\nStack:    ADF → Databricks → Synapse → Power BI\nCI/CD:    9 environments, full promotion gates\n\nThis is my magnum opus. Started as a solo intern,\nnow leading 5 engineers on a FTSE-listed rollout.\n\nStatus: Production ✅` },
+            'architecture.txt': { type: 'file', content: `┌──── MEDALLION ARCHITECTURE ────┐\n│                                │\n│  Bronze (Raw)                  │\n│    ↓  Schema-agnostic ingest   │\n│  Silver (Cleansed)             │\n│    ↓  CDF + incremental        │\n│  Gold (Business-ready)         │\n│    ↓  Star/Snowflake schema    │\n│  Power BI (Consumption)        │\n│                                │\n│  Pipelines: 30+ parameterized  │\n│  Metadata tables: dozens       │\n│  RLS: Synapse + Power BI       │\n│                                │\n└────────────────────────────────┘` },
+          }
+        },
+        'pipelineiq': {
+          type: 'dir',
+          children: {
+            'README.md': { type: 'file', content: `# PipelineIQ\n\nAI-powered pipeline observability.\n\nProblem:  25min avg incident triage → 60 seconds\nAI:       LangChain + GPT-4o log analysis\nAlert:    Slack/email in <30s with full RCA\nAccuracy: 91% root cause across 100+ scenarios\n\nBuilt because I was tired of reading raw Airflow\nlogs at 2am. Now nobody has to.` },
+          }
+        },
+        'querymind': {
+          type: 'dir',
+          children: {
+            'README.md': { type: 'file', content: `# QueryMind\n\nConversational NL-to-SQL agent.\n\nValidity: <3% invalid SQL (10x improvement)\nDataset:  5M+ rows on DuckDB\nContext:  10+ turn conversation memory\n\nWatched a PM struggle 30 min writing a SQL query\nfor monthly revenue by region. Built this so nobody\nhas to be a SQL expert to ask their data questions.` },
+          }
+        },
+        'streamsentinel': {
+          type: 'dir',
+          children: {
+            'README.md': { type: 'file', content: `# StreamSentinel\n\nReal-time CDC streaming + AI quality.\n\nLatency:  <2s end-to-end\nScale:    10K+ events/second\nQuality:  GPT-4o auto-generates validation rules\nLineage:  6 stages via Apache Atlas\n\nAfter 2 years of batch-first, I kept hitting:\n"Can we get this data faster?" So I learned\nstreaming by building a full platform from scratch.` },
+          }
+        },
+      }
+    },
+    'skills': {
+      type: 'dir',
+      children: {
+        'data-engineering.txt': { type: 'file', content: `Azure Data Factory  ████████████ Expert\nDatabricks/Spark    ████████████ Expert\nDelta Lake          ███████████░ Advanced\nSynapse Analytics   ███████████░ Advanced\nAirflow             ██████████░░ Advanced\ndbt                 █████████░░░ Proficient\nSnowflake           ████████░░░░ Proficient` },
+        'ai-ml.txt': { type: 'file', content: `LangChain           ███████████░ Advanced\nGPT-4o / OpenAI     ███████████░ Advanced\nRAG Systems         ██████████░░ Advanced\nHuggingFace         █████████░░░ Proficient\nPrompt Engineering  ████████████ Expert\nMLOps               ████████░░░░ Proficient` },
+        'infrastructure.txt': { type: 'file', content: `Terraform           ████████████ Expert\nDocker              ███████████░ Advanced\nAzure DevOps        ████████████ Expert\nCI/CD Pipelines     ████████████ Expert\nKubernetes          ███████░░░░░ Learning\nGitHub Actions      ██████████░░ Advanced` },
+        'languages.txt': { type: 'file', content: `Python              ████████████ Expert\nSQL                 ████████████ Expert\nPySpark             ███████████░ Advanced\nTypeScript          █████████░░░ Proficient\nBash                ██████████░░ Advanced\nGo                  ██████░░░░░░ Exploring` },
+      }
+    },
+    'blog': {
+      type: 'dir',
+      children: {
+        'ideas.txt': { type: 'file', content: `Upcoming posts I'm working on:\n\n→ "Why Your Data Pipeline Needs a Kill Switch"\n→ "Metadata-Driven Everything: Lessons from VMS"\n→ "The Intern Who Built an Enterprise Platform"\n→ "AI Observability: Beyond Pretty Dashboards"\n→ "Schema-Agnostic Design Patterns"\n→ "Why I Choose Boring Technology (Usually)"` },
+      }
+    },
+    'secret': {
+      type: 'dir',
+      children: {
+        '.easter-eggs.txt': { type: 'file', content: `You found the secret directory! 🎉\n\nTry these hidden commands:\n  → sudo hire mohan\n  → rm -rf bugs\n  → git blame life\n  → ping google.com\n  → curl happiness\n  → make coffee\n  → vim vs emacs\n  → docker run career\n  → 42\n  → matrix\n  → snake\n  → hack\n  → motivation` },
+      }
+    }
+  }
+};
 
-  skills: () => `
+function resolvePath(cwd: string, target: string): string {
+  if (target === '/') return '/';
+  if (target === '~') return '/';
+  if (target === '..') {
+    const parts = cwd.split('/').filter(Boolean);
+    parts.pop();
+    return '/' + parts.join('/');
+  }
+  if (target === '.') return cwd;
+  
+  const base = target.startsWith('/') ? '' : cwd;
+  const parts = (base + '/' + target).split('/').filter(Boolean);
+  const resolved: string[] = [];
+  for (const p of parts) {
+    if (p === '..') resolved.pop();
+    else if (p !== '.') resolved.push(p);
+  }
+  return '/' + resolved.join('/');
+}
+
+function getNode(path: string): FSNode | null {
+  if (path === '/' || path === '') return filesystem;
+  const parts = path.split('/').filter(Boolean);
+  let node: FSNode = filesystem;
+  for (const p of parts) {
+    if (node.type !== 'dir' || !node.children?.[p]) return null;
+    node = node.children[p];
+  }
+  return node;
+}
+
+/* ─── Commands ────────────────────────────────── */
+
+const fortunes = [
+  '"The best systems are the ones nobody notices."',
+  '"Make it work, make it right, make it fast." — Kent Beck',
+  '"Premature optimization is the root of all evil." — Knuth',
+  '"A system is only as good as its failure modes."',
+  '"Observability isn\'t optional, it\'s oxygen."',
+  '"Ship boring software. Save excitement for the architecture."',
+  '"If you can\'t explain it simply, you don\'t understand it."',
+  '"Data is the new oil, but pipelines are the refinery."',
+  '"Your pipeline isn\'t production-ready until it\'s failed at 3am."',
+  '"The best code is the code you didn\'t have to write."',
+  '"Logs are love letters from your past self to your future self."',
+  '"Scale is not a feature. It\'s a consequence of good design."',
+  '"Every senior engineer is just a junior who never stopped asking why."',
+  '"git push --force is a cry for help."',
+  '"The cloud is just someone else\'s computer having a bad day."',
+];
+
+const memes = [
+  `  ┌─────────────────────────────────┐
+  │  "Works on my machine"          │
+  │                                 │
+  │  Then we'll ship                │
+  │  your machine.                  │
+  │                                 │
+  │        — Every DevOps engineer  │
+  └─────────────────────────────────┘`,
+  `  Developer: "It's not a bug,
+               it's a feature"
+  
+  QA:  ಠ_ಠ
+  PM:  ಠ_ಠ
+  CTO: ಠ_ಠ
+  The bug: (☞ﾟ∀ﾟ)☞`,
+  `  ┌─────────────────────────┐
+  │   Stages of Debugging    │
+  │                          │
+  │  1. That can't happen    │
+  │  2. That doesn't happen  │
+  │     on my machine        │
+  │  3. That shouldn't       │
+  │     happen               │
+  │  4. Why does that happen? │
+  │  5. Oh, I see.           │
+  │  6. How did that ever    │
+  │     work?                │
+  └─────────────────────────┘`,
+  `  Interviewer: "Where do you see
+                yourself in 5 years?"
+  
+  Me: "Probably still waiting for
+       my Terraform apply to finish."`,
+  `  ┌────────────────────────────┐
+  │  My code:  *compiles*       │
+  │  Me:       "I am a god."    │
+  │                             │
+  │  My code:  *runtime error*  │
+  │  Me:       "I am a fraud."  │
+  └────────────────────────────┘`,
+  `  Junior: "I fixed the bug!"
+  Senior: "Which one?"
+  Junior: "All of them."
+  Senior: "...how many tests did you break?"
+  Junior: "..."
+  Junior: "What are tests?"`,
+  `  ╔══════════════════════════════╗
+  ║  SELECT *                    ║
+  ║  FROM   motivation           ║
+  ║  WHERE  day = 'Monday'       ║
+  ║                              ║
+  ║  → 0 rows returned           ║
+  ╚══════════════════════════════╝`,
+  `  Kubernetes engineer:
+  "My cluster has 47 nodes."
+
+  Me, a data engineer:
+  "My pipeline has 47 retries
+   before it gives up and
+   pages me at 3am."`,
+];
+
+const MATRIX_ART = `
+  ╔══════════════════════════════════╗
+  ║ 01001000 01100101 01101100      ║
+  ║ 01101100 01101111              ║
+  ║                                 ║
+  ║    Wake up, Neo...              ║
+  ║    The pipeline has you.        ║
+  ║                                 ║
+  ║    Follow the white cursor.     ║
+  ║                                 ║
+  ║ ▓▓▓▓░░▓▓░░▓▓▓▓░░▓▓░░▓▓        ║
+  ║ ░░▓▓▓▓░░▓▓░░▓▓▓▓░░▓▓░░        ║
+  ║ ▓▓░░▓▓▓▓░░▓▓░░▓▓▓▓░░▓▓        ║
+  ╚══════════════════════════════════╝`;
+
+const SNAKE_GAME = `
+  ┌── SNAKE (conceptual) ──────────┐
+  │                                │
+  │  ■ ■ ■ ■ ▸                    │
+  │              ●                 │
+  │                                │
+  │  Score: NaN  (it's a terminal) │
+  │                                │
+  │  JK. I built real games on the │
+  │  /about page though. Go check  │
+  │  out the typing speed test,    │
+  │  tic-tac-toe, memory game,     │
+  │  and reaction test!            │
+  │                                │
+  │  → /about                      │
+  └────────────────────────────────┘`;
+
+const HACK_ART = `
+  [*] Initializing hack sequence...
+  [*] Bypassing firewall........... ✓
+  [*] Accessing mainframe.......... ✓
+  [*] Decrypting credentials....... ✓
+  [*] Downloading secrets.......... ✓
+
+  ╔══════════════════════════════════╗
+  ║                                  ║
+  ║  ACCESS GRANTED                  ║
+  ║                                  ║
+  ║  Secret: Mohan is just a guy     ║
+  ║  who really likes building       ║
+  ║  pipelines and drinking black    ║
+  ║  coffee at 2am.                  ║
+  ║                                  ║
+  ║  ... that's it. That's the hack. ║
+  ║                                  ║
+  ╚══════════════════════════════════╝`;
+
+const MOTIVATION = `
+  ┌─────────────────────────────────────┐
+  │                                     │
+  │  "I started as a solo intern on a   │
+  │   4-month pilot. No templates, no   │
+  │   existing architecture, no senior  │
+  │   engineer to lean on.              │
+  │                                     │
+  │   I built it end-to-end, delivered  │
+  │   it, and that success triggered    │
+  │   the full EMEA rollout.            │
+  │                                     │
+  │   I went from intern to leading a   │
+  │   team of 5 in 1.5 years.           │
+  │                                     │
+  │   100% salary hike in year 1.       │
+  │                                     │
+  │   The lesson? Nobody's coming to    │
+  │   save you. Build the thing."       │
+  │                                     │
+  │                    — Mohan Gowda T. │
+  └─────────────────────────────────────┘`;
+
+/* ─── Terminal Component ──────────────────────── */
+
+const INITIAL_HISTORY: HistoryEntry[] = [
+  { type: "ascii", content: ASCII_BANNER },
+  { type: "system", content: '  Welcome to my portfolio terminal! 🖥️\n  Type help or explore with ls, cd, cat.\n  Try: ls · cd projects · meme · hack · fortune' },
+];
+
+export const HeroTerminal = () => {
+  const [history, setHistory] = useState<HistoryEntry[]>(INITIAL_HISTORY);
+  const [input, setInput] = useState("");
+  const [cmdHistory, setCmdHistory] = useState<string[]>([]);
+  const [cmdHistoryIdx, setCmdHistoryIdx] = useState(-1);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [cwd, setCwd] = useState("/");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const allCommands = [
+    'help', 'ls', 'cd', 'cat', 'pwd', 'tree',
+    'about', 'skills', 'experience', 'projects', 'philosophy', 'stack', 'contact', 'links',
+    'clear', 'whoami', 'uptime', 'fortune', 'neofetch', 'meme',
+    'sudo', 'rm', 'git', 'ping', 'curl', 'make', 'vim', 'docker',
+    '42', 'matrix', 'snake', 'hack', 'motivation', 'history',
+  ];
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [history]);
+
+  const out = useCallback((content: string, type: HistoryEntry['type'] = 'output') => {
+    setHistory(prev => [...prev, { type, content }]);
+  }, []);
+
+  const executeCommand = useCallback((raw: string) => {
+    const trimmed = raw.replace(/^\//, "").trim();
+    const parts = trimmed.split(/\s+/);
+    const cmd = parts[0]?.toLowerCase() || '';
+    const args = parts.slice(1).join(' ');
+
+    setHistory(prev => [...prev, { type: "input", content: `${cwd === '/' ? '~' : '~' + cwd} ${raw}` }]);
+    setSuggestions([]);
+
+    if (!cmd) return;
+
+    setCmdHistory(prev => [raw, ...prev]);
+    setCmdHistoryIdx(-1);
+
+    // ── Filesystem commands ──
+    if (cmd === 'ls') {
+      const target = args ? resolvePath(cwd, args) : cwd;
+      const node = getNode(target);
+      if (!node || node.type !== 'dir') {
+        out(`  ls: cannot access '${args || '.'}': Not a directory`, 'error');
+        return;
+      }
+      const entries = Object.entries(node.children || {});
+      if (entries.length === 0) {
+        out('  (empty directory)');
+        return;
+      }
+      const formatted = entries.map(([name, n]) =>
+        n.type === 'dir' ? `  📁 ${name}/` : `  📄 ${name}`
+      ).join('\n');
+      out(formatted);
+      return;
+    }
+
+    if (cmd === 'cd') {
+      if (!args || args === '~' || args === '/') {
+        setCwd('/');
+        out('  ~');
+        return;
+      }
+      const target = resolvePath(cwd, args);
+      const node = getNode(target);
+      if (!node || node.type !== 'dir') {
+        out(`  cd: no such directory: ${args}`, 'error');
+        return;
+      }
+      setCwd(target);
+      out(`  ~${target}`);
+      return;
+    }
+
+    if (cmd === 'cat') {
+      if (!args) { out('  cat: missing file argument', 'error'); return; }
+      const target = resolvePath(cwd, args);
+      const node = getNode(target);
+      if (!node) { out(`  cat: ${args}: No such file or directory`, 'error'); return; }
+      if (node.type === 'dir') { out(`  cat: ${args}: Is a directory. Use 'ls' or 'cd'.`, 'error'); return; }
+      out(node.content || '  (empty file)');
+      return;
+    }
+
+    if (cmd === 'pwd') { out(`  ${cwd === '/' ? '/' : cwd}`); return; }
+
+    if (cmd === 'tree') {
+      const target = args ? resolvePath(cwd, args) : cwd;
+      const node = getNode(target);
+      if (!node || node.type !== 'dir') { out(`  tree: '${args || '.'}': Not a directory`, 'error'); return; }
+      const lines: string[] = [];
+      const walk = (n: FSNode, prefix: string, name: string) => {
+        lines.push(`${prefix}${n.type === 'dir' ? '📁 ' : '📄 '}${name}`);
+        if (n.type === 'dir' && n.children) {
+          const entries = Object.entries(n.children);
+          entries.forEach(([k, v], i) => {
+            const isLast = i === entries.length - 1;
+            walk(v, prefix + (isLast ? '  └─ ' : '  ├─ '), k);
+          });
+        }
+      };
+      walk(node, '  ', target === '/' ? '~' : target.split('/').pop() || '.');
+      out(lines.join('\n'));
+      return;
+    }
+
+    // ── Info commands ──
+    if (cmd === 'help') {
+      out(`
+  ╔══ NAVIGATION ══════════════════════╗
+  ║  ls [dir]      List directory      ║
+  ║  cd <dir>      Change directory    ║
+  ║  cat <file>    Read a file         ║
+  ║  pwd           Current directory   ║
+  ║  tree          Directory tree      ║
+  ╠══ INFO ════════════════════════════╣
+  ║  about         Who I am            ║
+  ║  skills        Technical stack     ║
+  ║  experience    Work history        ║
+  ║  projects      Featured builds     ║
+  ║  philosophy    Engineering ethos   ║
+  ║  stack         Current tech stack  ║
+  ║  contact       How to reach me     ║
+  ║  links         GitHub, LinkedIn    ║
+  ╠══ SYSTEM ══════════════════════════╣
+  ║  whoami        Current user info   ║
+  ║  uptime        Engineering tenure  ║
+  ║  neofetch      System info         ║
+  ║  history       Command history     ║
+  ║  clear         Clear terminal      ║
+  ╠══ FUN ═════════════════════════════╣
+  ║  fortune       Random wisdom       ║
+  ║  meme          Engineering humor   ║
+  ║  matrix        Enter the matrix    ║
+  ║  hack          Hack the mainframe  ║
+  ║  snake         Play snake (kinda)  ║
+  ║  motivation    Need a push?        ║
+  ║  42            The answer           ║
+  ╠══ EASTER EGGS ═════════════════════╣
+  ║  Try: sudo, rm -rf, git blame,    ║
+  ║  ping, curl, make coffee,          ║
+  ║  vim vs emacs, docker run          ║
+  ╚════════════════════════════════════╝
+  
+  💡 Pro tip: Navigate with ls/cd/cat
+     to discover hidden content!`);
+      return;
+    }
+
+    if (cmd === 'clear') { setHistory(INITIAL_HISTORY); return; }
+
+    if (cmd === 'about') {
+      out(`
+  ┌─ ABOUT ──────────────────────────────┐
+  │                                      │
+  │  Mohan Gowda T.                      │
+  │  Lead Data Engineer @ Inclined Plane │
+  │  Bangalore, India 🇮🇳                │
+  │                                      │
+  │  Building enterprise-scale data      │
+  │  platforms on Azure. Leading a team  │
+  │  of 5 engineers. Processing 80M+    │
+  │  rows per ETL cycle across 15+      │
+  │  operating companies in EMEA.       │
+  │                                      │
+  │  Systems-first thinker who stays    │
+  │  hands-on with the craft.           │
+  │                                      │
+  │  → cd about/ for more details       │
+  └──────────────────────────────────────┘`);
+      return;
+    }
+
+    if (cmd === 'skills') {
+      out(`
   ╔══ CORE SKILLS ═══════════════════╗
   ║                                  ║
   ║  Data Platforms      █████████ 9 ║
@@ -59,12 +471,17 @@ const COMMANDS: Record<string, () => string> = {
   ║  System Design       █████████ 9 ║
   ║  Stream Processing   ██████░░░ 6 ║
   ║                                  ║
-  ╚══════════════════════════════════╝`,
+  ╚══════════════════════════════════╝
+  
+  → cd skills/ then cat <file> for details`);
+      return;
+    }
 
-  experience: () => `
+    if (cmd === 'experience') {
+      out(`
   ┌─ EXPERIENCE ─────────────────────────┐
   │                                      │
-  │  ▸ Senior Data Engineer              │
+  │  ▸ Lead Data Engineer                │
   │    Inclined Plane · Feb 2026-Present │
   │    Team lead (5 engineers), EMEA     │
   │    data platform, 9 env CI/CD       │
@@ -79,9 +496,14 @@ const COMMANDS: Record<string, () => string> = {
   │    Solo EDM pilot that triggered     │
   │    full EMEA programme rollout       │
   │                                      │
-  └──────────────────────────────────────┘`,
+  │  Velocity: Intern → DE → Lead in    │
+  │  1.5 years. 100% hike in Y1.        │
+  └──────────────────────────────────────┘`);
+      return;
+    }
 
-  projects: () => `
+    if (cmd === 'projects') {
+      out(`
   ┌─ FEATURED SYSTEMS ───────────────────┐
   │                                      │
   │  ◆ VMS (Enterprise Flagship)         │
@@ -100,12 +522,15 @@ const COMMANDS: Record<string, () => string> = {
   │    Real-time CDC streaming + AI      │
   │    quality monitoring platform       │
   │                                      │
-  │  → Type 'links' for repositories    │
-  └──────────────────────────────────────┘`,
+  │  → cd projects/<name> for deep dives │
+  └──────────────────────────────────────┘`);
+      return;
+    }
 
-  philosophy: () => `
+    if (cmd === 'philosophy') {
+      out(`
   "Simple, boring, and correct beats
-   clever but fragile - every time."
+   clever but fragile — every time."
 
   ┌─ PRINCIPLES ─────────────────────────┐
   │                                      │
@@ -114,10 +539,15 @@ const COMMANDS: Record<string, () => string> = {
   │  03  Reliability & observability     │
   │  04  Systems that age gracefully     │
   │  05  AI is a systems problem first   │
+  │  06  If it can't run at 3am without  │
+  │      you, it's not production-ready  │
   │                                      │
-  └──────────────────────────────────────┘`,
+  └──────────────────────────────────────┘`);
+      return;
+    }
 
-  stack: () => `
+    if (cmd === 'stack') {
+      out(`
   ┌─ TECH STACK ─────────────────────────┐
   │                                      │
   │  Cloud     Azure · AWS · GCP         │
@@ -128,60 +558,74 @@ const COMMANDS: Record<string, () => string> = {
   │  AI        LangChain · GPT-4o · RAG  │
   │  Stream    Kafka · Flink · Debezium  │
   │  Tools     dbt · Airflow · Docker    │
+  │  Frontend  React · TypeScript · Vite │
   │                                      │
-  └──────────────────────────────────────┘`,
+  └──────────────────────────────────────┘`);
+      return;
+    }
 
-  contact: () => `
+    if (cmd === 'contact') {
+      out(`
   ┌─ CONTACT ────────────────────────────┐
   │                                      │
   │  📧  hello@mohangowdat.com           │
+  │  📸  instagram.com/mohangowda_t     │
   │  🔗  linkedin.com/in/mohangowdat    │
   │  💻  github.com/mohangowdatdev      │
   │  🌐  mohangowdat.com                │
   │                                      │
   │  Open to collaboration, freelance,   │
   │  and contribution opportunities.     │
+  │  DMs always open on Instagram.       │
   │                                      │
-  └──────────────────────────────────────┘`,
+  └──────────────────────────────────────┘`);
+      return;
+    }
 
-  links: () => `
-  GitHub   → github.com/mohangowdatdev
+    if (cmd === 'links') {
+      out(`  GitHub   → github.com/mohangowdatdev
   LinkedIn → linkedin.com/in/mohangowdat
+  Insta    → instagram.com/mohangowda_t
   Site     → mohangowdat.com
-  Email    → hello@mohangowdat.com`,
+  Email    → hello@mohangowdat.com`);
+      return;
+    }
 
-  whoami: () => `visitor@mohan-portfolio - guest session
+    if (cmd === 'whoami') {
+      out(`  visitor@mohan-portfolio — guest session
   Access level: read-only
-  Hint: you already have all the access you need ;)`,
+  Clearance: full portfolio access
+  Hint: try 'cd secret' for hidden content ;)`);
+      return;
+    }
 
-  uptime: () => {
-    const start = new Date("2024-08-01");
-    const now = new Date();
-    const diff = now.getTime() - start.getTime();
-    const months = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
-    const years = Math.floor(months / 12);
-    const rem = months % 12;
-    return `  Engineering uptime: ${years > 0 ? years + ' year' + (years > 1 ? 's' : '') + ', ' : ''}${rem} months
-  Promotion velocity: Intern → DE → Senior DE in 1.5 years
-  Status: operational ✓
-  100% salary hike in year 1 for exceptional performance`;
-  },
+    if (cmd === 'uptime') {
+      const start = new Date("2024-08-01");
+      const now = new Date();
+      const diff = now.getTime() - start.getTime();
+      const months = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
+      const years = Math.floor(months / 12);
+      const rem = months % 12;
+      out(`  Engineering uptime: ${years > 0 ? years + ' year' + (years > 1 ? 's' : '') + ', ' : ''}${rem} months
+  Promotion velocity: Intern → DE → Lead in 1.5 years
+  Status: operational ✓ | All systems nominal
+  Performance: 100% salary hike in year 1
+  Coffee consumed: ${Math.floor(diff / (1000 * 60 * 60 * 24)) * 3} cups (estimated)`);
+      return;
+    }
 
-  fortune: () => {
-    const fortunes = [
-      '"The best systems are the ones nobody notices." - Unknown',
-      '"Make it work, make it right, make it fast." - Kent Beck',
-      '"Premature optimization is the root of all evil." - Knuth',
-      '"A system is only as good as its failure modes." - Me',
-      '"Observability isn\'t optional, it\'s oxygen." - Also me',
-      '"Ship boring software. Save excitement for the architecture." - Wisdom',
-      '"If you can\'t explain it simply, you don\'t understand it." - Einstein',
-      '"Data is the new oil, but pipelines are the refinery." - Industry',
-    ];
-    return `\n  🎯 ${fortunes[Math.floor(Math.random() * fortunes.length)]}`;
-  },
+    if (cmd === 'fortune') {
+      out(`\n  🎯 ${fortunes[Math.floor(Math.random() * fortunes.length)]}`);
+      return;
+    }
 
-  neofetch: () => `
+    if (cmd === 'meme') {
+      out(memes[Math.floor(Math.random() * memes.length)]);
+      return;
+    }
+
+    if (cmd === 'neofetch') {
+      out(`
   ╭──────────────────────────────╮
   │     ╱╲      mohan@portfolio  │
   │    ╱  ╲     ──────────────── │
@@ -189,63 +633,149 @@ const COMMANDS: Record<string, () => string> = {
   │  ╱──────╲   Shell: zsh 5.9  │
   │ ╱        ╲  WM: systems     │
   │╱──────────╲ Theme: dark     │
-  │            │ Terminal: v1.0  │
+  │            │ Editor: vscode  │
   │  ▓▓▓▓▓▓▓  │ CPU: caffeine   │
-  │            │ Uptime: 4+ yrs │
+  │            │ GPU: ambition   │
+  │  ▓▓▓▓▓▓▓  │ Uptime: 4+ yrs │
+  │            │ Pkgs: too many  │
   ╰──────────────────────────────╯
-   ████████████████████████████`,
-};
-
-const INITIAL_HISTORY: HistoryEntry[] = [
-  { type: "ascii", content: ASCII_BANNER },
-  { type: "system", content: '  Welcome. Type /help to explore. Tab to autocomplete.' },
-];
-
-export const HeroTerminal = () => {
-  const [history, setHistory] = useState<HistoryEntry[]>(INITIAL_HISTORY);
-  const [input, setInput] = useState("");
-  const [cmdHistory, setCmdHistory] = useState<string[]>([]);
-  const [cmdHistoryIdx, setCmdHistoryIdx] = useState(-1);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const commandNames = Object.keys(COMMANDS);
-
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [history]);
-
-  const executeCommand = useCallback((raw: string) => {
-    const cmd = raw.replace(/^\//, "").trim().toLowerCase();
-    
-    setHistory((prev) => [...prev, { type: "input", content: raw }]);
-    setSuggestions([]);
-
-    if (!cmd) return;
-
-    if (cmd === "clear") {
-      setHistory(INITIAL_HISTORY);
+   ████████████████████████████`);
       return;
     }
 
-    const handler = COMMANDS[cmd];
-    if (handler) {
-      setHistory((prev) => [...prev, { type: "output", content: handler() }]);
-    } else {
-      const close = commandNames.filter((c) => c.startsWith(cmd.slice(0, 2)));
-      setHistory((prev) => [
-        ...prev,
-        {
-          type: "error",
-          content: `  command not found: ${cmd}${close.length ? `\n  Did you mean: ${close.join(", ")}?` : ""}\n  Type /help for available commands.`,
-        },
-      ]);
+    if (cmd === 'history') {
+      if (cmdHistory.length === 0) { out('  No command history yet.'); return; }
+      out(cmdHistory.slice(0, 15).map((c, i) => `  ${String(i + 1).padStart(3)}  ${c}`).reverse().join('\n'));
+      return;
     }
 
-    setCmdHistory((prev) => [raw, ...prev]);
-    setCmdHistoryIdx(-1);
-  }, []);
+    if (cmd === 'matrix') { out(MATRIX_ART, 'ascii'); return; }
+    if (cmd === 'snake') { out(SNAKE_GAME); return; }
+    if (cmd === 'hack') { out(HACK_ART, 'ascii'); return; }
+    if (cmd === 'motivation') { out(MOTIVATION); return; }
+    if (cmd === '42') { out('  The Answer to the Ultimate Question of Life,\n  the Universe, and Everything.\n\n  ...but what was the question?\n  (Hint: it\'s probably about data pipelines)'); return; }
+
+    // ── Easter egg commands ──
+    if (cmd === 'sudo') {
+      if (args.toLowerCase().includes('hire')) {
+        out(`
+  [sudo] password for visitor: ********
+  
+  ✓ Request processed.
+  
+  ┌─────────────────────────────────────┐
+  │  hiring_request.status = APPROVED   │
+  │                                     │
+  │  Great choice! Send an email to:    │
+  │  hello@mohangowdat.com              │
+  │                                     │
+  │  Or better yet, DM on Instagram:    │
+  │  @mohangowda_t                      │
+  └─────────────────────────────────────┘`);
+      } else {
+        out(`  [sudo] Nice try. You don't have permission.\n  But you can always try 'sudo hire mohan' ;)`);
+      }
+      return;
+    }
+
+    if (cmd === 'rm') {
+      if (trimmed.includes('-rf')) {
+        out(`  rm: permission denied. Nice try though! 🛡️\n\n  You can't delete my bugs.\n  They're not bugs, they're undocumented features.\n\n  (...okay, some of them are bugs)`);
+      } else {
+        out(`  rm: this is a read-only portfolio terminal, friend.`);
+      }
+      return;
+    }
+
+    if (cmd === 'git') {
+      if (args.includes('blame')) {
+        out(`  git blame life\n\n  Author: Parents (initial commit)\n  Author: University (feature/education)\n  Author: Mohan (refactor/everything-else)\n\n  Commit message: "built different, shipped different"`);
+      } else if (args.includes('push') && args.includes('force')) {
+        out(`  ⚠️  git push --force?\n  That's a cry for help, not a deployment strategy.`);
+      } else if (args.includes('commit')) {
+        out(`  feat: portfolio terminal now has ${allCommands.length}+ commands\n  chore: added memes because life is short`);
+      } else {
+        out(`  This isn't a real git repo (yet).\n  But if it were, it'd have zero merge conflicts\n  because I'd be the only contributor. 😎`);
+      }
+      return;
+    }
+
+    if (cmd === 'ping') {
+      out(`  PING ${args || 'google.com'} (142.250.80.46): 56 data bytes\n  64 bytes: icmp_seq=0 ttl=117 time=12.4ms\n  64 bytes: icmp_seq=1 ttl=117 time=11.8ms\n  64 bytes: icmp_seq=2 ttl=117 time=13.1ms\n  --- ping statistics ---\n  3 packets transmitted, 3 received, 0% packet loss\n\n  (This is fake. But my uptime is real.)`);
+      return;
+    }
+
+    if (cmd === 'curl') {
+      if (args.includes('happiness')) {
+        out(`  curl: (200) OK\n  {\n    "happiness": true,\n    "source": "building cool systems",\n    "side_effects": ["caffeine_dependency", "late_night_coding"],\n    "recommended_dosage": "daily"\n  }`);
+      } else {
+        out(`  curl: simulated response from ${args || 'nowhere'}\n  HTTP/1.1 200 OK\n  Content-Type: application/json\n  X-Powered-By: Portfolio Terminal v2.0`);
+      }
+      return;
+    }
+
+    if (cmd === 'make') {
+      if (args.includes('coffee')) {
+        out(`  ☕ Brewing...\n\n  ╔═══════════════════════════╗\n  ║                           ║\n  ║    (  )   (  )   (  )    ║\n  ║   ╭─────────────────╮    ║\n  ║   │                 │    ║\n  ║   │  BLACK COFFEE   │    ║\n  ║   │  No sugar.      │    ║\n  ║   │                 │    ║\n  ║   ╰─────────────────╯    ║\n  ║     ═══════════════      ║\n  ║                           ║\n  ╚═══════════════════════════╝\n\n  Coffee ready. Time to build something.`);
+      } else {
+        out(`  make: *** No rule to make target '${args}'. Stop.\n  (but 'make coffee' always works)`);
+      }
+      return;
+    }
+
+    if (cmd === 'vim') {
+      if (args.includes('emacs')) {
+        out(`  ⚔️  THE ETERNAL WAR ⚔️\n\n  Vim:   "I can exit faster"\n  Emacs: "I don't need to exit"\n  VS Code: *sips coffee quietly*\n\n  (I use VS Code btw. Fight me.)`);
+      } else {
+        out(`  ~\n  ~\n  ~ VIM - Vi IMproved\n  ~\n  ~ type :q! to exit\n  ~ type :wq to save and exit\n  ~ type 'help' because you're stuck\n  ~\n  (JK, this is a portfolio terminal.\n   But I do know how to exit vim. AMA.)`);
+      }
+      return;
+    }
+
+    if (cmd === 'docker') {
+      if (args.includes('run')) {
+        out(`  🐳 docker run mohan/career:latest\n\n  Pulling from mohan/career:latest...\n  Status: Image is up to date\n\n  Container started successfully.\n  EXPOSE 80M+ rows\n  EXPOSE unlimited-potential\n  HEALTHCHECK: passing ✓\n\n  Logs: "Currently building the future of\n         data engineering, one pipeline\n         at a time."`);
+      } else {
+        out(`  🐳 Docker is life. 8-container compose files\n  are my love language.\n\n  Try: docker run career`);
+      }
+      return;
+    }
+
+    if (cmd === 'exit' || cmd === 'quit') {
+      out(`  You can check out any time you like,\n  but you can never leave. 🎸\n\n  (Just kidding. But why would you want to leave?\n   There are ${allCommands.length}+ commands to explore!)`);
+      return;
+    }
+
+    if (cmd === 'man') {
+      out(`  man ${args || '???'}: No manual entry.\n  But honestly, who reads the manual?\n  \n  Try 'help' instead — it's friendlier.`);
+      return;
+    }
+
+    if (cmd === 'echo') {
+      out(`  ${args || '(silence...  even the terminal is judging you)'}`);
+      return;
+    }
+
+    if (cmd === 'date') {
+      out(`  ${new Date().toString()}\n  (Your time is valuable. Spend it wisely.\n   Like exploring this terminal. 😉)`);
+      return;
+    }
+
+    if (cmd === 'top' || cmd === 'htop') {
+      out(`  PID   COMMAND         CPU%   MEM%\n  001   data-pipelines  45.2   32.1\n  002   ai-systems      28.7   24.5\n  003   team-leadership  15.3   18.2\n  004   indie-projects    8.1   12.8\n  005   sleep             2.7    3.4\n\n  Load average: always-shipping`);
+      return;
+    }
+
+    if (cmd === 'cat' && !args) {
+      out(`  🐱 meow.\n  (You need to specify a file. Try: cat about/bio.txt)`);
+      return;
+    }
+
+    // ── Command not found ──
+    const close = allCommands.filter(c => c.startsWith(cmd.slice(0, 2)));
+    out(`  command not found: ${cmd}${close.length ? `\n  Did you mean: ${close.join(", ")}?` : ""}\n  Type 'help' for available commands.`, 'error');
+
+  }, [cwd, cmdHistory, out]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
@@ -254,12 +784,27 @@ export const HeroTerminal = () => {
     } else if (e.key === "Tab") {
       e.preventDefault();
       const partial = input.replace(/^\//, "").toLowerCase();
-      const matches = commandNames.filter((c) => c.startsWith(partial));
+      // Also suggest directory contents for cd/cat
+      let matches: string[] = [];
+      const parts = partial.split(/\s+/);
+      if ((parts[0] === 'cd' || parts[0] === 'cat' || parts[0] === 'ls') && parts.length > 1) {
+        const pathPart = parts.slice(1).join(' ');
+        const dir = pathPart.includes('/') ? resolvePath(cwd, pathPart.split('/').slice(0, -1).join('/') || '.') : cwd;
+        const prefix = pathPart.includes('/') ? pathPart.split('/').pop() || '' : pathPart;
+        const node = getNode(dir);
+        if (node?.type === 'dir' && node.children) {
+          matches = Object.keys(node.children)
+            .filter(k => k.toLowerCase().startsWith(prefix.toLowerCase()))
+            .map(k => `${parts[0]} ${pathPart.includes('/') ? pathPart.split('/').slice(0, -1).join('/') + '/' : ''}${k}`);
+        }
+      } else {
+        matches = allCommands.filter(c => c.startsWith(partial));
+      }
       if (matches.length === 1) {
         setInput(matches[0]);
         setSuggestions([]);
       } else if (matches.length > 1) {
-        setSuggestions(matches);
+        setSuggestions(matches.slice(0, 6));
       }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -271,9 +816,8 @@ export const HeroTerminal = () => {
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       if (cmdHistoryIdx > 0) {
-        const next = cmdHistoryIdx - 1;
-        setCmdHistoryIdx(next);
-        setInput(cmdHistory[next]);
+        setCmdHistoryIdx(cmdHistoryIdx - 1);
+        setInput(cmdHistory[cmdHistoryIdx - 1]);
       } else {
         setCmdHistoryIdx(-1);
         setInput("");
@@ -285,11 +829,13 @@ export const HeroTerminal = () => {
     setInput(e.target.value);
     const partial = e.target.value.replace(/^\//, "").toLowerCase();
     if (partial.length > 0) {
-      setSuggestions(commandNames.filter((c) => c.startsWith(partial)).slice(0, 4));
+      setSuggestions(allCommands.filter(c => c.startsWith(partial)).slice(0, 5));
     } else {
       setSuggestions([]);
     }
   };
+
+  const cwdDisplay = cwd === '/' ? '~' : '~' + cwd;
 
   return (
     <motion.div
@@ -299,7 +845,6 @@ export const HeroTerminal = () => {
       className="w-full h-full flex flex-col"
       onClick={() => inputRef.current?.focus()}
     >
-      {/* Terminal window */}
       <div className="flex flex-col h-full rounded-xl border border-border/60 overflow-hidden bg-terminal shadow-[0_0_60px_-15px_hsl(var(--primary)/0.15)]">
         {/* Title bar */}
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/40 bg-terminal-bar">
@@ -309,7 +854,7 @@ export const HeroTerminal = () => {
             <div className="w-2.5 h-2.5 rounded-full bg-terminal-dot-green" />
           </div>
           <span className="text-[10px] font-mono text-muted-foreground/60 ml-2 tracking-wider uppercase">
-            mohan@portfolio - zsh
+            mohan@portfolio:{cwdDisplay}
           </span>
           <div className="ml-auto flex items-center gap-1">
             <div className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse" />
@@ -359,6 +904,7 @@ export const HeroTerminal = () => {
 
           {/* Input line */}
           <div className="flex items-center gap-2">
+            <span className="text-muted-foreground/50 text-[10px] shrink-0">{cwdDisplay}</span>
             <span className="text-primary shrink-0">❯</span>
             <input
               ref={inputRef}
