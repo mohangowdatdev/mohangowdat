@@ -52,7 +52,7 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="font-body text-lg md:text-xl font-medium text-foreground/90 mb-2"
+              className="font-body text-lg md:text-xl font-medium text-foreground/90 mb-2 tracking-tight"
             >
               Hi, I'm Mohan Gowda T.
             </motion.p>
