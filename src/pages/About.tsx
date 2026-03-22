@@ -360,19 +360,21 @@ const AboutPage = () => {
             className="space-y-8"
           >
             <a
-              href="mailto:hello@mohangowdat.com"
+              href="https://instagram.com/mohangowda_t"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-8 py-4 bg-foreground text-background rounded-lg hover:bg-foreground/90 transition-colors shadow-medium hover:shadow-lift"
             >
-              <Mail className="w-5 h-5" />
-              <span className="font-medium">hello@mohangowdat.com</span>
+              <Instagram className="w-5 h-5" />
+              <span className="font-medium">@mohangowda_t</span>
             </a>
 
             <div className="flex justify-center gap-5 flex-wrap">
               {[
+                { href: 'mailto:hello@mohangowdat.com', icon: Mail, label: 'Email' },
                 { href: 'https://www.linkedin.com/in/mohangowdat/', icon: Linkedin, label: 'LinkedIn' },
                 { href: 'https://github.com/mohangowdatdev', icon: Github, label: 'GitHub' },
                 { href: 'https://x.com/mohangowda_t', icon: Twitter, label: 'X / Twitter' },
-                { href: 'https://instagram.com/mohangowda_t', icon: Instagram, label: 'Instagram' },
                 { href: 'https://threads.net/@mohangowda_t', icon: Instagram, label: 'Threads' },
               ].map((s) => (
                 <a
