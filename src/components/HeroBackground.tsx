@@ -289,9 +289,9 @@ export const HeroBackground = () => {
         <line x1="350" y1="130" x2="699" y2="99" stroke="hsl(var(--primary))" strokeWidth="0.4" opacity="0.08" />
 
         {/* Dotted concentric circles from top-right */}
-        <circle cx="1150" cy="50" r="100" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" strokeDasharray="2 6" opacity="0.08" />
-        <circle cx="1150" cy="50" r="200" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1.5 8" opacity="0.05" />
-        <circle cx="1150" cy="50" r="340" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.03" />
+        <circle cx="1150" cy="50" r="100" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.6" strokeDasharray="2 6" opacity="0.14" />
+        <circle cx="1150" cy="50" r="200" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.4" strokeDasharray="1.5 8" opacity="0.08" />
+        <circle cx="1150" cy="50" r="340" fill="none" stroke="hsl(var(--primary))" strokeWidth="0.3" strokeDasharray="1 12" opacity="0.05" />
 
         {/* Dotted arc from bottom-left */}
         <circle cx="50" cy="750" r="150" fill="none" stroke="hsl(var(--secondary))" strokeWidth="0.3" strokeDasharray="2 8" opacity="0.04" />
