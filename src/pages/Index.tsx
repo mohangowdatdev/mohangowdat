@@ -260,13 +260,13 @@ const TechRadar = () => {
   );
 };
 
-/* ─── Live Feed Card ───────────────────────────── */
+/* ─── Fallback feed if HN returns nothing ───── */
 
-const LIVE_FEED = [
+const FALLBACK_FEED = [
   { source: "Hacker News", title: "Databricks open-sources Unity Catalog for multi-cloud lakehouse", url: "https://news.ycombinator.com", tag: "Data Engineering", time: "2h ago" },
   { source: "Dev.to", title: "Why Kafka 4.0 dropping ZooKeeper changes everything", url: "https://dev.to", tag: "Streaming", time: "5h ago" },
-  { source: "The New Stack", title: "Kubernetes Gateway API reaches GA — what it means for platform teams", url: "https://thenewstack.io", tag: "DevOps", time: "8h ago" },
-  { source: "AWS Blog", title: "Amazon Bedrock adds multi-agent collaboration framework", url: "https://aws.amazon.com/blogs", tag: "AI/ML", time: "12h ago" },
+  { source: "The New Stack", title: "Kubernetes Gateway API reaches GA", url: "https://thenewstack.io", tag: "DevOps", time: "8h ago" },
+  { source: "AWS Blog", title: "Amazon Bedrock adds multi-agent collaboration", url: "https://aws.amazon.com/blogs", tag: "AI/ML", time: "12h ago" },
   { source: "InfoQ", title: "Container-native CI/CD: Tekton vs GitHub Actions vs ArgoCD", url: "https://infoq.com", tag: "Containers", time: "1d ago" },
   { source: "Databricks", title: "Delta Lake 4.0: Row-level lineage and liquid clustering", url: "https://databricks.com/blog", tag: "Lakehouse", time: "1d ago" },
 ];
