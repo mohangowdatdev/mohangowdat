@@ -58,8 +58,7 @@ const socials = [
 
 // Tiny page-specific sign-off quotes for non-home pages
 const pageQuotes: Record<string, string> = {
-  '/systems': 'Every system here taught me something no tutorial could.',
-  '/works': 'Built on weekends. Fueled by curiosity and too much coffee.',
+  '/works': 'Every system here taught me something no tutorial could.',
   '/how-i-think': 'Still learning. Still questioning. That\'s the point.',
   '/expertise': 'The stack changes. The thinking doesn\'t.',
   '/leadership': 'Leading is just teaching with higher stakes.',
