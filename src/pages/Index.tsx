@@ -189,10 +189,13 @@ const GitHubHeatmap = ({ weeks }: { weeks?: Array<{ contributionDays: Array<{ co
     return 4;
   };
 
-  // Use real data or generate fallback
+  // Show fewer weeks on mobile
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const weekCount = isMobile ? 12 : 20;
+
   const displayWeeks = weeks
-    ? weeks.slice(-20).map(w => w.contributionDays.map(d => getLevel(d.contributionCount)))
-    : Array.from({ length: 20 }, () => Array.from({ length: 7 }, () => {
+    ? weeks.slice(-weekCount).map(w => w.contributionDays.map(d => getLevel(d.contributionCount)))
+    : Array.from({ length: weekCount }, () => Array.from({ length: 7 }, () => {
         const r = Math.random();
         return r < 0.15 ? 0 : r < 0.4 ? 1 : r < 0.7 ? 2 : r < 0.9 ? 3 : 4;
       }));
@@ -202,12 +205,8 @@ const GitHubHeatmap = ({ weeks }: { weeks?: Array<{ contributionDays: Array<{ co
       {displayWeeks.map((week, wi) => (
         <div key={wi} className="flex flex-col gap-[3px]">
           {week.map((level, di) => (
-            <motion.div
+            <div
               key={di}
-              initial={{ scale: 0, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: (wi * 7 + di) * 0.003 }}
               className={`w-[10px] h-[10px] rounded-[2px] ${colors[level]}`}
             />
           ))}
