@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
-import { Database, Cpu, Activity, Waves } from 'lucide-react';
+import { Database, Cpu, Activity, Waves, ArrowRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
+import { ButtonLink } from '@/components/CustomButton';
 
 const caseStudies = [
   {
@@ -19,6 +20,7 @@ const caseStudies = [
       'Established CI/CD across 9 environments (Dev x3 > Test x3 > Pre-Prod > UAT > Prod) with full promotion gates and GDPR governance',
     ],
     outcome: 'Processing 80M+ rows per ETL cycle across a terabyte-scale estate, 3x daily. Consolidated 20 dashboards into 1 unified Power BI report. Onboarded 15 previously invisible opcos. New opco onboarding reduced to 2-3 weeks (known ERP).',
+    personalNote: 'This is my magnum opus so far. Started as a solo 4-month pilot where I was the only engineer on the project. Delivered. That success triggered the full 12-month EMEA rollout and I went from solo contributor to leading a team of 5. This system taught me more about engineering than any course or certification ever will.',
     metrics: [
       { value: '80M+', label: 'Rows per ETL cycle' },
       { value: '450+', label: 'Tables processed daily' },
@@ -27,7 +29,6 @@ const caseStudies = [
     ],
     tags: ['ADF', 'Databricks', 'PySpark', 'Delta Lake', 'Azure Synapse', 'Power BI', 'Terraform', 'DevOps'],
     icon: Database,
-    origin: 'Originated as a solo 4-month pilot on a single opco (EDM). Pilot success triggered the full 12-month EMEA programme rollout, subsequently led as team lead of 5 engineers.',
   },
   {
     id: 'pipelineiq',
@@ -44,6 +45,7 @@ const caseStudies = [
       'Built Prometheus metrics pipeline: throughput, failure rate trends, anomaly spikes, 30-day rolling window',
     ],
     outcome: 'Cut mean-time-to-diagnosis from ~25 minutes to under 60 seconds. ~91% root cause accuracy across 100+ injected failure scenarios. Sub-30s alerting latency from failure to delivered report.',
+    personalNote: 'This started because I was frustrated. I\'d been on-call and spent 40 minutes reading raw logs to find one failed task. I thought "there has to be a better way." There wasn\'t. So I started building one.',
     metrics: [
       { value: '<60s', label: 'Time to diagnosis' },
       { value: '91%', label: 'RCA accuracy' },
@@ -68,6 +70,7 @@ const caseStudies = [
       'Dockerized with FastAPI backend and Streamlit frontend for one-command deployment',
     ],
     outcome: 'Reduced invalid SQL generation from ~34% baseline to under 3%, a 10x improvement. Multi-turn context retention stable across 10+ turns. 200+ distinct NL query patterns handled.',
+    personalNote: 'I watched a PM spend 30 minutes trying to write a SQL query for monthly revenue by region. They knew exactly what they wanted. They just couldn\'t speak the language. That\'s a systems problem, not a people problem.',
     metrics: [
       { value: '10x', label: 'Query validity improvement' },
       { value: '<3%', label: 'Invalid SQL rate' },
@@ -92,6 +95,7 @@ const caseStudies = [
       'Added Apache Atlas for end-to-end data lineage across 6 pipeline stages, with Delta Lake sink for ACID guarantees and time-travel',
     ],
     outcome: 'End-to-end CDC-to-dashboard latency under 2 seconds. Sustaining 10,000+ events/sec with zero data loss. AI-generated quality rules covering 95%+ of standard validation scenarios.',
+    personalNote: 'After 2 years of batch-first systems, I kept hitting the same wall: "can we get this faster?" I built this to learn what real-time engineering actually feels like when the data never stops arriving.',
     metrics: [
       { value: '<2s', label: 'E2E latency' },
       { value: '10K+', label: 'Events per second' },
@@ -125,10 +129,10 @@ const SystemsPage = () => {
               Portfolio
             </span>
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground mb-6">
-              Systems & Case Studies
+              Systems I've built.
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground">
-              Enterprise platforms, AI-powered tools, and real-time systems. Each represents real engineering decisions, measurable outcomes, and production-grade craft.
+              Not mock-ups. Not concepts. These are real systems with real users, real constraints, and real lessons learned. The kind where if something breaks, actual people notice.
             </p>
           </motion.div>
         </div>
@@ -190,12 +194,13 @@ const SystemsPage = () => {
 
                 {/* Right column - Content */}
                 <div className="lg:col-span-8 space-y-7">
-                  {study.origin && (
+                  {/* Personal note */}
+                  {study.personalNote && (
                     <div className="p-4 bg-primary/5 border border-primary/15 rounded-lg">
                       <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-1.5">
-                        Origin
+                        The Real Story
                       </h3>
-                      <p className="text-sm text-foreground/80">{study.origin}</p>
+                      <p className="text-sm text-foreground/80 italic">{study.personalNote}</p>
                     </div>
                   )}
 
@@ -242,6 +247,24 @@ const SystemsPage = () => {
             </motion.article>
           ))}
         </div>
+      </Section>
+
+      {/* CTA */}
+      <Section muted className="text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="max-w-xl mx-auto space-y-6"
+        >
+          <p className="text-muted-foreground">
+            These systems taught me that the best architecture is the one your team can operate at 3am without you.
+          </p>
+          <ButtonLink to="/how-i-think" variant="heroOutline" size="lg">
+            How I Think About Systems
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </ButtonLink>
+        </motion.div>
       </Section>
     </>
   );

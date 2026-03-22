@@ -79,29 +79,45 @@ export const Footer = () => {
       {/* Ambient glow */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full opacity-30 blur-[120px] bg-primary/20 pointer-events-none" />
 
-      {/* Signature quote band */}
-      <div className="relative border-b border-border/50">
-        <div className="section-container py-12 md:py-16">
-          <motion.blockquote
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl"
-          >
-            <p className="font-display text-xl md:text-2xl lg:text-3xl text-foreground leading-snug tracking-tight">
-              "Tools evolve. Frameworks fade. What endures is{' '}
-              <span className="text-gradient">
-                the architecture you had the discipline to get right.
-              </span>{' '}
-              I don't chase trends — I engineer what stays."
-            </p>
-            <cite className="not-italic block mt-4 text-sm text-muted-foreground font-mono">
-              — Mohan Gowda T.
-            </cite>
-          </motion.blockquote>
+      {/* Signature quote band — full quote on home, tiny sign-off on inner pages */}
+      {isHomePage ? (
+        <div className="relative border-b border-border/50">
+          <div className="section-container py-12 md:py-16">
+            <motion.blockquote
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="max-w-3xl"
+            >
+              <p className="font-display text-xl md:text-2xl lg:text-3xl text-foreground leading-snug tracking-tight">
+                "Tools evolve. Frameworks fade. What endures is{' '}
+                <span className="text-gradient">
+                  the architecture you had the discipline to get right.
+                </span>{' '}
+                I don't chase trends — I engineer what stays."
+              </p>
+              <cite className="not-italic block mt-4 text-sm text-muted-foreground font-mono">
+                — Mohan Gowda T.
+              </cite>
+            </motion.blockquote>
+          </div>
         </div>
-      </div>
+      ) : pageQuote ? (
+        <div className="relative border-b border-border/50">
+          <div className="section-container py-6 md:py-8">
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="text-sm text-muted-foreground/70 italic font-body"
+            >
+              "{pageQuote}"
+            </motion.p>
+          </div>
+        </div>
+      ) : null}
 
       {/* Main footer grid */}
       <div className="section-container py-12 md:py-16">
