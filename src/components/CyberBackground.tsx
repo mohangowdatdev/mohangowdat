@@ -105,18 +105,25 @@ export const CyberBackground = ({ variant = 'hero', className = '' }: CyberBackg
     <div className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}>
       {/* Gradient radials from corners */}
       <div className="absolute inset-0">
-        {/* Top-right corner radial */}
+        {/* Top-right corner radial — primary anchor glow */}
         <div
           className="absolute -top-[20%] -right-[10%] w-[60%] h-[60%]"
           style={{
-            background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.08), transparent 70%)',
+            background: `radial-gradient(ellipse at center, hsl(var(--primary) / ${isHero ? 0.12 : 0.04}), transparent 70%)`,
           }}
         />
         {/* Bottom-left corner radial */}
         <div
           className="absolute -bottom-[15%] -left-[10%] w-[50%] h-[50%]"
           style={{
-            background: 'radial-gradient(ellipse at center, hsl(var(--secondary) / 0.06), transparent 70%)',
+            background: `radial-gradient(ellipse at center, hsl(var(--secondary) / ${isHero ? 0.08 : 0.03}), transparent 70%)`,
+          }}
+        />
+        {/* Dim gradient wash across top — hero differentiator */}
+        <div
+          className="absolute inset-x-0 top-0 h-[60%]"
+          style={{
+            background: `linear-gradient(135deg, transparent 30%, hsl(var(--primary) / ${isHero ? 0.06 : 0.025}) 60%, hsl(var(--secondary) / ${isHero ? 0.04 : 0.015}) 100%)`,
           }}
         />
         {isHero && (
