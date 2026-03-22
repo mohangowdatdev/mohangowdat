@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Github, Linkedin, Mail, ArrowUpRight, ArrowUp, Twitter } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUpRight, ArrowUp, Twitter, Instagram } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 
@@ -39,6 +39,16 @@ const socials = [
     href: 'https://x.com/mohangowda_t',
     label: 'X / Twitter',
     icon: Twitter,
+  },
+  {
+    href: 'https://instagram.com/mohangowda_t',
+    label: 'Instagram',
+    icon: Instagram,
+  },
+  {
+    href: 'https://threads.net/@mohangowda_t',
+    label: 'Threads',
+    icon: Instagram,
   },
   {
     href: 'mailto:hello@mohangowdat.com',
