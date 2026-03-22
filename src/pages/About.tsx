@@ -6,6 +6,7 @@ import { Section, SectionHeader } from '@/components/Section';
 import { FocusGlassStory } from '@/components/about/FocusGlassStory';
 import { RunningSection, BucketListSection, FuturePlansSection, BurnoutNote } from '@/components/about/LifeSections';
 import { TicTacToe } from '@/components/about/TicTacToe';
+import { MemoryGame, ReactionGame } from '@/components/about/MiniGames';
 
 /* ─── Typing Game ──────────────────────────────────── */
 
