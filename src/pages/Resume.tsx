@@ -22,7 +22,7 @@ const highlights = [
 const experience = [
   {
     role: 'Senior Data Engineer & Team Lead',
-    company: 'Sail Analytics (prev. Inclined Plane)',
+    company: 'Inclined Plane (prev. Sail Analytics LLP)',
     location: 'Bangalore, India',
     period: 'Feb 2026 - Present',
     type: 'current',
@@ -41,7 +41,7 @@ const experience = [
   },
   {
     role: 'Data Engineer',
-    company: 'Sail Analytics',
+    company: 'Inclined Plane (prev. Sail Analytics LLP)',
     location: 'Bangalore, India',
     period: 'Dec 2024 - Feb 2026',
     type: 'past',
@@ -58,7 +58,7 @@ const experience = [
   },
   {
     role: 'Data Engineering Intern',
-    company: 'Inclined Plane / Sail Analytics',
+    company: 'Sail Analytics LLP (now Inclined Plane)',
     location: 'Bangalore, India',
     period: 'Aug 2024 - Dec 2024',
     type: 'past',
@@ -241,7 +241,7 @@ const ResumePage = () => {
                 <MapPin className="w-4 h-4 text-primary/60" /> Bangalore, India
               </span>
               <span className="flex items-center gap-1.5">
-                <Briefcase className="w-4 h-4 text-primary/60" /> Sail Analytics
+                <Briefcase className="w-4 h-4 text-primary/60" /> Inclined Plane
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-primary/60" /> Since Aug 2024

@@ -33,7 +33,7 @@ const COMMANDS: Record<string, () => string> = {
 ┌─ ABOUT ──────────────────────────────┐
 │                                      │
 │  Mohan Gowda T.                      │
-│  Senior Data Engineer @ Sail Analytics│
+│  Senior Data Engineer @ Inclined Plane│
 │  Bangalore, India                    │
 │                                      │
 │  Building enterprise-scale data      │
@@ -65,17 +65,17 @@ const COMMANDS: Record<string, () => string> = {
   ┌─ EXPERIENCE ─────────────────────────┐
   │                                      │
   │  ▸ Senior Data Engineer              │
-  │    Sail Analytics · Feb 2026-Present │
+  │    Inclined Plane · Feb 2026-Present │
   │    Team lead (5 engineers), EMEA     │
   │    data platform, 9 env CI/CD       │
   │                                      │
   │  ▸ Data Engineer                     │
-  │    Sail Analytics · Dec 2024-Feb 2026│
+  │    Inclined Plane · Dec 2024-Feb 2026│
   │    450+ tables daily, 30+ ADF       │
   │    pipelines, Databricks transforms  │
   │                                      │
   │  ▸ Data Engineering Intern           │
-  │    Sail Analytics · Aug-Dec 2024     │
+  │    Sail Analytics LLP · Aug-Dec 2024 │
   │    Solo EDM pilot that triggered     │
   │    full EMEA programme rollout       │
   │                                      │
