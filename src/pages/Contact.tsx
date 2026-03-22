@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Mail, MapPin, ArrowRight, Instagram, Linkedin, Github, Twitter, CheckCircle2, Loader2, ChevronDown, Search } from 'lucide-react';
+import { Send, Mail, MapPin, ArrowRight, Instagram, Linkedin, Github, Twitter, CheckCircle2, ChevronDown, Search } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section } from '@/components/Section';
 
