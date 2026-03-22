@@ -10,6 +10,7 @@ const navLinks = [
   { href: '/leadership', label: 'Leadership' },
   { href: '/resume', label: 'Resume' },
   { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 export const Navbar = () => {
