@@ -229,7 +229,8 @@ const BlogList = () => (
   <>
     <SEOHead title="Blog — Mohan Gowda T." description="Thoughts on data engineering, systems design, AI, and the craft of building reliable software." path="/blog" />
 
-    <section className="pt-32 pb-8">
+    <section className="relative pt-32 pb-8 overflow-hidden">
+      <CyberBackground variant="hero" />
       <div className="section-container">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-primary mb-4">
