@@ -251,7 +251,7 @@ export const HeroBackground = () => {
               fill="none"
               stroke="hsl(var(--primary))"
               strokeWidth="0.5"
-              opacity={0.08 - i * 0.01}
+              opacity={0.16 - i * 0.02}
             />
           );
         })}
