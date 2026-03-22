@@ -63,7 +63,7 @@ export const Footer = () => {
   return (
     <footer className="relative border-t border-border bg-card/30 overflow-hidden">
       {/* Ambient glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-radial from-primary/[0.04] to-transparent pointer-events-none" />
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full opacity-30 blur-[120px] bg-primary/20 pointer-events-none" />
 
       {/* Signature quote band */}
       <div className="relative border-b border-border/50">
