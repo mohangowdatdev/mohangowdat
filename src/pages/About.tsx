@@ -214,6 +214,7 @@ const AboutPage = () => {
             >
               <div className="sticky top-32 space-y-6">
                 <TypingGame />
+                <ReactionGame />
                 <ClickCounter />
               </div>
             </motion.div>
