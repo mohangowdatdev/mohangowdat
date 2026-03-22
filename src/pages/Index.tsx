@@ -757,66 +757,66 @@ const HomePage = () => {
               category: "Data Engineering",
               icon: Database,
               tools: [
-                { name: "PySpark", level: 95 },
-                { name: "Azure Data Factory", level: 92 },
-                { name: "Databricks", level: 90 },
-                { name: "Synapse Serverless", level: 85 },
-                { name: "dbt", level: 70 },
+                { name: "PySpark", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apachespark/apachespark-original.svg" },
+                { name: "Databricks", logo: "https://www.vectorlogo.zone/logos/databricks/databricks-icon.svg" },
+                { name: "Azure Data Factory", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
+                { name: "Synapse", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
+                { name: "dbt", logo: "https://seeklogo.com/images/D/dbt-logo-500AB0BAA7-seeklogo.com.png" },
               ],
             },
             {
               category: "Streaming & Orchestration",
               icon: Activity,
               tools: [
-                { name: "Apache Kafka", level: 80 },
-                { name: "Apache Airflow", level: 75 },
-                { name: "Apache Flink", level: 55 },
-                { name: "Azure Event Hubs", level: 70 },
-                { name: "Celery", level: 60 },
+                { name: "Kafka", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apachekafka/apachekafka-original.svg" },
+                { name: "Airflow", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apacheairflow/apacheairflow-original.svg" },
+                { name: "Flink", logo: "https://flink.apache.org/img/logo/png/50/color_50.png" },
+                { name: "Event Hubs", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
+                { name: "Celery", logo: "https://docs.celeryq.dev/en/stable/_static/celery_512.png" },
               ],
             },
             {
               category: "Cloud & Infra",
               icon: Cloud,
               tools: [
-                { name: "Azure", level: 90 },
-                { name: "AWS (S3, Glue, Bedrock)", level: 70 },
-                { name: "Terraform", level: 78 },
-                { name: "Docker", level: 82 },
-                { name: "Kubernetes", level: 65 },
+                { name: "Azure", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
+                { name: "AWS", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" },
+                { name: "Terraform", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/terraform/terraform-original.svg" },
+                { name: "Docker", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" },
+                { name: "Kubernetes", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg" },
               ],
             },
             {
-              category: "Languages & Frameworks",
+              category: "Languages",
               icon: Code2,
               tools: [
-                { name: "Python", level: 95 },
-                { name: "SQL", level: 95 },
-                { name: "TypeScript", level: 65 },
-                { name: "Bash / Shell", level: 75 },
-                { name: "React", level: 55 },
+                { name: "Python", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
+                { name: "SQL", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" },
+                { name: "TypeScript", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" },
+                { name: "Bash", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bash/bash-original.svg" },
+                { name: "React", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
               ],
             },
             {
               category: "AI & ML",
               icon: Brain,
               tools: [
-                { name: "Scikit-learn", level: 75 },
-                { name: "LangChain", level: 65 },
-                { name: "OpenAI / Azure AI", level: 70 },
-                { name: "MLflow", level: 60 },
-                { name: "Hugging Face", level: 55 },
+                { name: "Scikit-learn", logo: "https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg" },
+                { name: "LangChain", logo: "https://python.langchain.com/img/brand/wordmark.png" },
+                { name: "OpenAI", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/openai/openai-original.svg" },
+                { name: "MLflow", logo: "https://mlflow.org/img/mlflow-black.svg" },
+                { name: "HuggingFace", logo: "https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo.svg" },
               ],
             },
             {
               category: "DevOps & Tooling",
               icon: Terminal,
               tools: [
-                { name: "Git / GitHub Actions", level: 88 },
-                { name: "Azure DevOps", level: 85 },
-                { name: "VS Code", level: 95 },
-                { name: "Grafana / Prometheus", level: 60 },
-                { name: "ArgoCD", level: 50 },
+                { name: "Git", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" },
+                { name: "GitHub Actions", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" },
+                { name: "Azure DevOps", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
+                { name: "Grafana", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/grafana/grafana-original.svg" },
+                { name: "ArgoCD", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/argocd/argocd-original.svg" },
               ],
             },
           ].map((group, gi) => (
@@ -834,23 +834,22 @@ const HomePage = () => {
                 </div>
                 <span className="font-display text-sm font-medium text-foreground">{group.category}</span>
               </div>
-              <div className="space-y-3">
+              <div className="flex flex-wrap gap-3">
                 {group.tools.map((tool, ti) => (
-                  <div key={tool.name}>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs text-foreground/80 font-mono">{tool.name}</span>
-                      <span className="text-[10px] text-muted-foreground/60 font-mono">{tool.level}%</span>
+                  <motion.div
+                    key={tool.name}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: gi * 0.06 + ti * 0.05 }}
+                    className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-muted/30 transition-colors cursor-default"
+                    title={tool.name}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-background/60 border border-border/30 flex items-center justify-center p-1.5">
+                      <img src={tool.logo} alt={tool.name} className="w-full h-full object-contain" loading="lazy" />
                     </div>
-                    <div className="h-1.5 rounded-full bg-muted/40 overflow-hidden">
-                      <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${tool.level}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1, delay: gi * 0.08 + ti * 0.06, ease: "easeOut" }}
-                      />
-                    </div>
-                  </div>
+                    <span className="text-[10px] font-mono text-muted-foreground text-center leading-tight max-w-[60px] truncate">{tool.name}</span>
+                  </motion.div>
                 ))}
               </div>
             </motion.div>
