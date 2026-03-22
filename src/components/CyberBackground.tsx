@@ -85,9 +85,9 @@ const CyberLine = ({ x1, y1, x2, y2, delay = 0 }: {
   <motion.line
     x1={x1} y1={y1} x2={x2} y2={y2}
     stroke="hsl(var(--primary))"
-    strokeWidth="0.3"
+    strokeWidth="0.4"
     initial={{ pathLength: 0, opacity: 0 }}
-    animate={{ pathLength: 1, opacity: 0.1 }}
+    animate={{ pathLength: 1, opacity: 0.15 }}
     transition={{ duration: 2, delay, ease: 'easeOut' }}
   />
 );
