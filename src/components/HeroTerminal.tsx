@@ -1165,8 +1165,8 @@ export const HeroTerminal = () => {
           <div className="ml-auto flex items-center gap-1">
             {isProcessing ? (
               <>
-                <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-[9px] font-mono text-amber-400/80">processing</span>
+                <div className="w-1.5 h-1.5 rounded-full bg-terminal-dot-yellow animate-pulse" />
+                <span className="text-[9px] font-mono text-terminal-dot-yellow/80">processing</span>
               </>
             ) : (
               <>
