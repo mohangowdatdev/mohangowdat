@@ -84,24 +84,6 @@ export const RunningSection = () => (
         ))}
       </div>
 
-      <motion.p
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        className="text-center text-sm text-muted-foreground"
-      >
-        Follow the journey (or lack thereof) on{' '}
-        <a
-          href="https://instagram.com/mohangowda_t"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary hover:text-primary/80 transition-colors inline-flex items-center gap-1"
-        >
-          <Instagram className="w-3.5 h-3.5" />
-          Instagram
-        </a>
-        . Content creation arc loading.
-      </motion.p>
     </div>
   </Section>
 );
