@@ -16,7 +16,7 @@ const leadershipAreas = [
     icon: Users,
     title: 'Team Leadership & Mentorship',
     content: 'I lead a team of 5 engineers (2 Senior DEs, 3 DEs), serving as both technical anchor and Scrum Master. Engineers come to me for architectural clarity, help untangling complex problems, and guidance when requirements are ambiguous.',
-    aside: 'I learned early that the best way to grow someone isn\'t to give them answers — it\'s to ask them the right questions until they find it themselves. Takes longer. Works better.',
+    aside: 'I learned early that the best way to grow someone isn\'t to give them answers - it\'s to ask them the right questions until they find it themselves. Takes longer. Works better.',
     example: 'Team grew from a solo pilot to 5 engineers over 12 months. Established code review culture, sprint planning rhythm, and cross-team delivery with UK client engineering.',
   },
   {
@@ -30,7 +30,7 @@ const leadershipAreas = [
     icon: MessageSquare,
     title: 'Stakeholder Communication',
     content: 'I serve as primary liaison between our internal engineering team and the UK client engineering team, managing sprint planning, PR approvals, codebase governance, and cross-team delivery.',
-    aside: 'I\'ve learned that most "miscommunication" between business and engineering isn\'t about vocabulary — it\'s about assumptions. I make assumptions explicit. Even the uncomfortable ones.',
+    aside: 'I\'ve learned that most "miscommunication" between business and engineering isn\'t about vocabulary - it\'s about assumptions. I make assumptions explicit. Even the uncomfortable ones.',
     example: 'Conducted ~60 technical interviews as final-round evaluator for DE candidates. Led architecture proposals and data maturity assessments for ~10 enterprise client engagements.',
   },
   {

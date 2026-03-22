@@ -135,7 +135,7 @@ const funFacts = [
 const storyChapters = [
   {
     title: 'The Kid Who Broke Things',
-    content: 'I was the kid who took apart every gadget in the house to see how it worked. TV remotes, alarm clocks, my dad\'s old radio — nothing was safe. I rarely put them back together correctly, but I learned something every time. That curiosity never went away. It just graduated from hardware to systems.',
+    content: 'I was the kid who took apart every gadget in the house to see how it worked. TV remotes, alarm clocks, my dad\'s old radio - nothing was safe. I rarely put them back together correctly, but I learned something every time. That curiosity never went away. It just graduated from hardware to systems.',
   },
   {
     title: 'The Accidental Engineer',
@@ -147,7 +147,7 @@ const storyChapters = [
   },
   {
     title: 'The Present',
-    content: 'Today, I lead a team, architect enterprise systems, and build indie tools on weekends. I\'m still the kid who takes things apart — I just put them back together better now. I don\'t have a 10-year plan. I have a direction: build things that matter, lead teams that ship, and keep learning until the curiosity runs out. (It won\'t.)',
+    content: 'Today, I lead a team, architect enterprise systems, and build indie tools on weekends. I\'m still the kid who takes things apart - I just put them back together better now. I don\'t have a 10-year plan. I have a direction: build things that matter, lead teams that ship, and keep learning until the curiosity runs out. (It won\'t.)',
   },
 ];
 
@@ -188,7 +188,7 @@ const AboutPage = () => {
                   I'm the kind of person who reads architecture docs for fun, debates biryani recipes with the same intensity as system design, and genuinely believes that good engineering and good taste are the same skill expressed differently.
                 </p>
                 <p>
-                  I care about craft, depth, and doing work that ages well — whether that's a data platform or a friendship. I don't have all the answers, but I'm pretty good at asking the right questions.
+                  I care about craft, depth, and doing work that ages well - whether that's a data platform or a friendship. I don't have all the answers, but I'm pretty good at asking the right questions.
                 </p>
               </div>
 
@@ -257,7 +257,7 @@ const AboutPage = () => {
         </div>
       </Section>
 
-      {/* Values — Casual */}
+      {/* Values - Casual */}
       <Section muted>
         <div className="max-w-3xl mx-auto">
           <SectionHeader label="Beliefs" title="What I care about" />
@@ -265,7 +265,7 @@ const AboutPage = () => {
             {[
               { title: 'Craft over credentials', text: 'I\'d rather show you what I built than tell you where I went to school. The work speaks.' },
               { title: 'Depth over breadth', text: 'I\'d rather know 5 things deeply than 50 things loosely. T-shaped, not pancake-shaped.' },
-              { title: 'Honesty is underrated', text: 'I\'ll tell you what I don\'t know. I\'ll tell you when something is harder than expected. That\'s not weakness — that\'s how trust is built.' },
+              { title: 'Honesty is underrated', text: 'I\'ll tell you what I don\'t know. I\'ll tell you when something is harder than expected. That\'s not weakness - that\'s how trust is built.' },
               { title: 'Show up consistently', text: 'Talent gets you noticed. Consistency gets you trusted. I show up every day, especially the days I don\'t feel like it.' },
               { title: 'Have strong opinions, loosely held', text: 'I\'ll argue for what I believe in. But show me evidence and I\'ll change my mind mid-sentence. Ego is expensive.' },
             ].map((v, i) => (
@@ -301,7 +301,7 @@ const AboutPage = () => {
           <p className="font-display text-2xl md:text-3xl text-foreground leading-relaxed mb-4">
             "I think the best engineers are the ones who remember what it felt like to <span className="text-gradient">not understand something</span>."
           </p>
-          <p className="text-sm text-muted-foreground/60">That empathy — for the confused, the stuck, the overwhelmed — is what makes leadership actually work.</p>
+          <p className="text-sm text-muted-foreground/60">That empathy - for the confused, the stuck, the overwhelmed - is what makes leadership actually work.</p>
         </motion.blockquote>
       </Section>
 
@@ -312,7 +312,7 @@ const AboutPage = () => {
             centered
             label="Say Hi"
             title="Let's talk."
-            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated — I'd genuinely love to hear from you."
+            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated - I'd genuinely love to hear from you."
           />
 
           <motion.div
@@ -349,7 +349,7 @@ const AboutPage = () => {
             </div>
 
             <p className="text-xs text-muted-foreground/40 italic">
-              P.S. — If you played the typing game, we're already friends.
+              P.S. - If you played the typing game, we're already friends.
             </p>
           </motion.div>
         </div>
