@@ -282,13 +282,13 @@ export const HeroTerminal = () => {
       onClick={() => inputRef.current?.focus()}
     >
       {/* Terminal window */}
-      <div className="flex flex-col h-full rounded-xl border border-border/60 overflow-hidden bg-[hsl(222_47%_4%)] shadow-[0_0_60px_-15px_hsl(var(--primary)/0.15)]">
+      <div className="flex flex-col h-full rounded-xl border border-border/60 overflow-hidden bg-terminal shadow-[0_0_60px_-15px_hsl(var(--primary)/0.15)]">
         {/* Title bar */}
-        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/40 bg-[hsl(222_35%_7%)]">
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/40 bg-terminal-bar">
           <div className="flex gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-[hsl(0_70%_55%)]" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[hsl(45_80%_55%)]" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[hsl(130_60%_45%)]" />
+            <div className="w-2.5 h-2.5 rounded-full bg-terminal-dot-red" />
+            <div className="w-2.5 h-2.5 rounded-full bg-terminal-dot-yellow" />
+            <div className="w-2.5 h-2.5 rounded-full bg-terminal-dot-green" />
           </div>
           <span className="text-[10px] font-mono text-muted-foreground/60 ml-2 tracking-wider uppercase">
             mohan@portfolio — zsh

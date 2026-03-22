@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Space Grotesk', 'Sora', 'sans-serif'],
+        display: ['Space Grotesk', 'sans-serif'],
         body: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       },
@@ -61,6 +61,13 @@ export default {
           "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
+        },
+        terminal: {
+          DEFAULT: "hsl(var(--terminal))",
+          bar: "hsl(var(--terminal-bar))",
+          "dot-red": "hsl(var(--terminal-dot-red))",
+          "dot-yellow": "hsl(var(--terminal-dot-yellow))",
+          "dot-green": "hsl(var(--terminal-dot-green))",
         },
       },
       borderRadius: {
