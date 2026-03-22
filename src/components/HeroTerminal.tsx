@@ -155,13 +155,16 @@ const COMMANDS: Record<string, () => string> = {
   Hint: you already have all the access you need ;)`,
 
   uptime: () => {
-    const start = new Date("2021-01-01");
+    const start = new Date("2024-08-01");
     const now = new Date();
-    const years = now.getFullYear() - start.getFullYear();
-    const months = now.getMonth() - start.getMonth();
-    return `  Engineering uptime: ${years} years, ${months >= 0 ? months : months + 12} months
+    const diff = now.getTime() - start.getTime();
+    const months = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
+    const years = Math.floor(months / 12);
+    const rem = months % 12;
+    return `  Engineering uptime: ${years > 0 ? years + ' year' + (years > 1 ? 's' : '') + ', ' : ''}${rem} months
+  Promotion velocity: Intern → DE → Senior DE in 1.5 years
   Status: operational ✓
-  Last incident: none (we don't do those here)`;
+  100% salary hike in year 1 for exceptional performance`;
   },
 
   fortune: () => {
