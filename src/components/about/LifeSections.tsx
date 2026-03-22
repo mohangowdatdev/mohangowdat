@@ -142,20 +142,6 @@ export const FuturePlansSection = () => (
         </motion.div>
       ))}
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        className="text-center pt-4"
-      >
-        <p className="text-xs text-muted-foreground/50">
-          If any of these actually happen, I'll document it on{' '}
-          <a href="https://instagram.com/mohangowda_t" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">
-            @mohangowda_t
-          </a>
-          . Don't hold your breath.
-        </p>
-      </motion.div>
     </div>
   </Section>
 );

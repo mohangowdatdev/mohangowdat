@@ -343,14 +343,14 @@ const AboutPage = () => {
       {/* ADHD & FocusGlass - before you go */}
       <FocusGlassStory />
 
-      {/* Contact */}
+      {/* Contact - "you already like me" */}
       <Section>
         <div className="max-w-3xl mx-auto text-center">
           <SectionHeader
             centered
-            label="Say Hi"
-            title="Let's talk."
-            description="Whether it's a role, a project, an open-source idea, or just to say something I wrote resonated. I'd genuinely love to hear from you."
+            label="Still Here?"
+            title="You like me. I knew it."
+            description="You scrolled past my ADHD confessions, played my games, read about my biryani opinions, and you're still here. At this point we're basically friends. Let's make it official."
           />
 
           <motion.div
@@ -389,7 +389,7 @@ const AboutPage = () => {
             </div>
 
             <p className="text-xs text-muted-foreground/40 italic">
-              P.S. - If you played either game, we're already friends.
+              Seriously though. A DM, an email, a carrier pigeon. I'm easy to reach and I reply to everything.
             </p>
           </motion.div>
         </div>
