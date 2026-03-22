@@ -1,0 +1,196 @@
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, ExternalLink, ArrowRight } from 'lucide-react';
+
+export interface ProjectDetail {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: 'enterprise' | 'indie';
+  status: string;
+  duration: string;
+  icon: React.ComponentType<{ className?: string }>;
+  context: string;
+  challenge: string;
+  approach: string[];
+  architecturePrinciples: string[];
+  outcome: string;
+  personalNote: string;
+  whyBuilding: string;
+  metrics: { value: string; label: string }[];
+  stack: { category: string; tools: string[] }[];
+  tags: string[];
+  links?: { label: string; href: string }[];
+}
+
+interface ProjectModalProps {
+  project: ProjectDetail | null;
+  onClose: () => void;
+}
+
+export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
+  if (!project) return null;
+
+  return (
+    <AnimatePresence>
+      {project && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
+          />
+
+          {/* Modal */}
+          <motion.div
+            initial={{ opacity: 0, y: 40, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 40, scale: 0.96 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="fixed inset-4 md:inset-8 lg:inset-y-8 lg:inset-x-[10%] z-50 rounded-2xl border border-border bg-card overflow-hidden flex flex-col"
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between p-6 md:p-8 border-b border-border/50 shrink-0">
+              <div className="flex items-start gap-4">
+                <div className="p-3 rounded-xl bg-primary/10 text-primary shrink-0">
+                  <project.icon className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-3 mb-1">
+                    <h2 className="font-display text-2xl md:text-3xl text-foreground">{project.title}</h2>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
+                      project.category === 'enterprise' ? 'bg-primary/10 text-primary' : 'status-beta'
+                    }`}>
+                      {project.category === 'enterprise' ? 'Enterprise' : project.status}
+                    </span>
+                  </div>
+                  <p className="text-sm text-primary/70 font-medium">{project.subtitle}</p>
+                  <p className="text-xs text-muted-foreground font-mono mt-1">{project.duration}</p>
+                </div>
+              </div>
+              <button
+                onClick={onClose}
+                className="p-2 rounded-lg border border-border hover:bg-muted transition-colors shrink-0"
+              >
+                <X className="w-5 h-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            {/* Scrollable content */}
+            <div className="overflow-y-auto flex-1 p-6 md:p-8">
+              <div className="max-w-4xl mx-auto space-y-10">
+
+                {/* Metrics strip */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {project.metrics.map((m) => (
+                    <div key={m.label} className="p-4 rounded-xl bg-muted/50 border border-border/50 text-center">
+                      <div className="font-display text-2xl text-primary font-semibold">{m.value}</div>
+                      <div className="text-[11px] text-muted-foreground mt-1">{m.label}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* The Real Story */}
+                <div className="p-5 bg-primary/5 border border-primary/15 rounded-xl">
+                  <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-2">
+                    The Real Story
+                  </h3>
+                  <p className="text-sm text-foreground/80 italic leading-relaxed">{project.personalNote}</p>
+                </div>
+
+                {/* Context & Challenge - side by side on desktop */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-3">Context</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{project.context}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-3">Challenge</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{project.challenge}</p>
+                  </div>
+                </div>
+
+                {/* Why I'm Building This */}
+                <div>
+                  <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-3">Why This Exists</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{project.whyBuilding}</p>
+                </div>
+
+                {/* Approach */}
+                <div>
+                  <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-4">Technical Approach</h3>
+                  <ul className="space-y-3">
+                    {project.approach.map((item, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <span className="font-mono text-xs text-primary/40 mt-0.5 shrink-0 w-5">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="text-sm text-muted-foreground leading-relaxed">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Architecture Principles */}
+                <div className="p-5 rounded-xl border border-border bg-muted/30">
+                  <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-4">Architecture Principles</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {project.architecturePrinciples.map((p, i) => (
+                      <div key={i} className="flex items-start gap-2">
+                        <ArrowRight className="w-3.5 h-3.5 text-primary/50 mt-0.5 shrink-0" />
+                        <span className="text-sm text-foreground/80">{p}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Stack - grouped */}
+                <div>
+                  <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-4">Technology Stack</h3>
+                  <div className="space-y-4">
+                    {project.stack.map((group) => (
+                      <div key={group.category}>
+                        <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider mb-2">{group.category}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {group.tools.map((tool) => (
+                            <span key={tool} className="px-3 py-1.5 text-xs font-mono bg-muted border border-border/50 text-muted-foreground rounded-lg hover:border-primary/30 hover:text-foreground transition-colors">
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Outcome */}
+                <div className="p-6 bg-primary/5 border border-primary/20 rounded-xl">
+                  <h3 className="text-xs font-mono font-medium uppercase tracking-wider text-primary mb-3">Outcome & Impact</h3>
+                  <p className="text-sm text-foreground font-medium leading-relaxed">{project.outcome}</p>
+                </div>
+
+                {/* Links */}
+                {project.links && project.links.length > 0 && (
+                  <div className="flex flex-wrap gap-3">
+                    {project.links.map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 text-sm text-muted-foreground hover:text-foreground transition-all"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};
