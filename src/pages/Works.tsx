@@ -104,7 +104,7 @@ const allProjects: ProjectDetail[] = [
     subtitle: 'Conversational NL-to-SQL Agent',
     category: 'indie',
     status: 'Building',
-    duration: '2025 · Indie Project',
+    duration: '2026 · Indie Project',
     icon: Cpu,
     context: 'Business analysts and non-technical stakeholders struggle to extract insights from large analytical datasets. Writing SQL requires training and context that most teams simply don\'t have. The gap between "I know what I want" and "I can get it from the data" is where productivity goes to die.',
     challenge: 'Off-the-shelf NL-to-SQL tools hallucinate columns, generate roughly 34% invalid queries at baseline, and lack multi-turn context awareness. They work in demos but fall apart when pointed at real schemas with ambiguous naming conventions and complex joins.',
