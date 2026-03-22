@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
-import { useState, useEffect, useCallback } from 'react';
-import { Mail, Linkedin, Github, Twitter, MapPin, Coffee, Dumbbell, BookOpen, Gamepad2, Heart, Zap, Music, Utensils, Moon, Sun, ArrowRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Mail, Linkedin, Github, Twitter, MapPin, Coffee, Dumbbell, BookOpen, Gamepad2, Heart, Zap, Music, Utensils, Moon, Brain, Battery, Instagram } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Section, SectionHeader } from '@/components/Section';
-import { ButtonLink } from '@/components/CustomButton';
+import { FocusGlassStory } from '@/components/about/FocusGlassStory';
+import { RunningSection, BucketListSection, FuturePlansSection, BurnoutNote } from '@/components/about/LifeSections';
+import { TicTacToe } from '@/components/about/TicTacToe';
 
 /* ─── Typing Game ──────────────────────────────────── */
 
@@ -122,12 +124,16 @@ const ClickCounter = () => {
 const funFacts = [
   { icon: Coffee, text: 'Filter coffee enthusiast. The South Indian kind, not the hipster kind.' },
   { icon: Moon, text: 'Most of my best ideas happen between 11pm and 2am. My worst code happens then too.' },
-  { icon: Dumbbell, text: 'Gym at 6am, 5 days a week. Discipline in one area leaks into everything else.' },
+  { icon: Dumbbell, text: 'Gym at 6am, 5 days a week. Non-negotiable. The discipline leaks into everything else.' },
   { icon: Music, text: 'Code soundtrack: lo-fi for focus, metal for debugging, silence for architecture.' },
   { icon: Utensils, text: 'Will argue passionately about biryani. Don\'t test me on this.' },
   { icon: Gamepad2, text: 'Grew up on Need for Speed and Age of Empires. The strategic thinking stuck.' },
   { icon: BookOpen, text: 'Currently reading about systems thinking and occasionally philosophy I barely understand.' },
-  { icon: Heart, text: 'Dog person. Would pet every stray if my schedule allowed.' },
+  { icon: Heart, text: 'Dog person. Would adopt every stray if my landlord allowed. One day.' },
+  { icon: Brain, text: 'ADHD brain. Opens laptop for "one thing", ends up reading about sourdough history.' },
+  { icon: Battery, text: 'Cycles between shipping at absurd speed and not opening VS Code for a week. No in-between.' },
+  { icon: Instagram, text: 'Planning a content creation arc. It\'ll either be great or abandoned in 2 weeks.' },
+  { icon: MapPin, text: 'Dream of riding a motorcycle through Ladakh. Have not started planning. Classic.' },
 ];
 
 /* ─── Story Arc ────────────────────────────────────── */
@@ -158,7 +164,7 @@ const AboutPage = () => {
     <>
       <SEOHead
         title="About Me"
-        description="The person behind the systems. My story, interests, and what drives me beyond the terminal."
+        description="The person behind the systems. My story, interests, ADHD, fitness goals, and what drives me beyond the terminal."
         path="/about"
       />
 
@@ -188,13 +194,13 @@ const AboutPage = () => {
                   I'm the kind of person who reads architecture docs for fun, debates biryani recipes with the same intensity as system design, and genuinely believes that good engineering and good taste are the same skill expressed differently.
                 </p>
                 <p>
-                  I care about craft, depth, and doing work that ages well - whether that's a data platform or a friendship. I don't have all the answers, but I'm pretty good at asking the right questions.
+                  I also have ADHD, hit burnout more often than I'd like, dream of finishing an Ironman, and once spent three hours researching sourdough bread instead of writing a migration script. This page exists because resumes don't capture any of that.
                 </p>
               </div>
 
               <div className="flex items-center gap-2 mt-6 text-sm text-muted-foreground">
                 <MapPin className="w-4 h-4 text-primary/70" />
-                <span>Bangalore, India · usually within 2m of filter coffee</span>
+                <span>Bangalore, India - usually within 2m of filter coffee</span>
               </div>
             </motion.div>
 
@@ -237,8 +243,11 @@ const AboutPage = () => {
         </div>
       </Section>
 
+      {/* ADHD & FocusGlass */}
+      <FocusGlassStory />
+
       {/* Fun Facts */}
-      <Section>
+      <Section muted>
         <SectionHeader label="Off The Record" title="Things that don't fit on a resume" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {funFacts.map((fact, i) => (
@@ -255,9 +264,20 @@ const AboutPage = () => {
             </motion.div>
           ))}
         </div>
+
+        {/* Burnout note */}
+        <div className="max-w-3xl mx-auto mt-8">
+          <BurnoutNote />
+        </div>
       </Section>
 
-      {/* Values - Casual */}
+      {/* Running & Fitness */}
+      <RunningSection />
+
+      {/* Bucket List */}
+      <BucketListSection />
+
+      {/* Values */}
       <Section muted>
         <div className="max-w-3xl mx-auto">
           <SectionHeader label="Beliefs" title="What I care about" />
@@ -290,6 +310,9 @@ const AboutPage = () => {
         </div>
       </Section>
 
+      {/* Future Plans (sarcastic) */}
+      <FuturePlansSection />
+
       {/* Quote */}
       <Section>
         <motion.blockquote
@@ -305,8 +328,33 @@ const AboutPage = () => {
         </motion.blockquote>
       </Section>
 
-      {/* Contact */}
+      {/* Tic Tac Toe */}
       <Section muted>
+        <SectionHeader
+          centered
+          label="One More Game"
+          title="You've scrolled this far. Might as well play."
+        />
+        <TicTacToe />
+        <motion.p
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className="text-center text-xs text-muted-foreground/50 mt-6"
+        >
+          If you enjoyed this, you'd probably enjoy my content too.{' '}
+          <a href="https://instagram.com/mohangowda_t" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">
+            @mohangowda_t
+          </a>{' '}
+          on Instagram, Threads, and{' '}
+          <a href="https://x.com/mohangowda_t" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">
+            X
+          </a>.
+        </motion.p>
+      </Section>
+
+      {/* Contact */}
+      <Section>
         <div className="max-w-3xl mx-auto text-center">
           <SectionHeader
             centered
@@ -329,11 +377,13 @@ const AboutPage = () => {
               <span className="font-medium">hello@mohangowdat.com</span>
             </a>
 
-            <div className="flex justify-center gap-5">
+            <div className="flex justify-center gap-5 flex-wrap">
               {[
                 { href: 'https://www.linkedin.com/in/mohangowdat/', icon: Linkedin, label: 'LinkedIn' },
                 { href: 'https://github.com/mohangowdatdev', icon: Github, label: 'GitHub' },
                 { href: 'https://x.com/mohangowda_t', icon: Twitter, label: 'X / Twitter' },
+                { href: 'https://instagram.com/mohangowda_t', icon: Instagram, label: 'Instagram' },
+                { href: 'https://threads.net/@mohangowda_t', icon: Instagram, label: 'Threads' },
               ].map((s) => (
                 <a
                   key={s.label}
@@ -349,7 +399,7 @@ const AboutPage = () => {
             </div>
 
             <p className="text-xs text-muted-foreground/40 italic">
-              P.S. - If you played the typing game, we're already friends.
+              P.S. - If you played either game, we're already friends.
             </p>
           </motion.div>
         </div>

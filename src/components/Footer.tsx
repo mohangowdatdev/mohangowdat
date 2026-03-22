@@ -41,6 +41,16 @@ const socials = [
     icon: Twitter,
   },
   {
+    href: 'https://instagram.com/mohangowda_t',
+    label: 'Instagram',
+    icon: Instagram,
+  },
+  {
+    href: 'https://threads.net/@mohangowda_t',
+    label: 'Threads',
+    icon: Instagram,
+  },
+  {
     href: 'mailto:hello@mohangowdat.com',
     label: 'Email',
     icon: Mail,
