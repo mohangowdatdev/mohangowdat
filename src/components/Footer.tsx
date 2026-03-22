@@ -14,8 +14,7 @@ const navColumns = [
   {
     title: 'About',
     links: [
-      { href: '/thesis', label: 'How I Think' },
-      { href: '/thesis', label: 'Leadership' },
+      { href: '/thesis', label: 'Thesis' },
       { href: '/exploring', label: "What I'm Exploring" },
       { href: '/resume', label: 'Resume' },
       { href: '/about', label: 'About Me' },
