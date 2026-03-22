@@ -46,9 +46,23 @@ const socials = [
   },
 ];
 
+// Tiny page-specific sign-off quotes for non-home pages
+const pageQuotes: Record<string, string> = {
+  '/systems': 'Every system here taught me something no tutorial could.',
+  '/works': 'Built on weekends. Fueled by curiosity and too much coffee.',
+  '/how-i-think': 'Still learning. Still questioning. That\'s the point.',
+  '/expertise': 'The stack changes. The thinking doesn\'t.',
+  '/leadership': 'Leading is just teaching with higher stakes.',
+  '/exploring': 'Half of these will matter in 5 years. I\'m betting on the right half.',
+  '/about': 'Thanks for reading this far. Seriously.',
+};
+
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const location = useLocation();
+  const isHomePage = location.pathname === '/';
+  const pageQuote = pageQuotes[location.pathname];
 
   useEffect(() => {
     const handleScroll = () => setShowScrollTop(window.scrollY > 400);
