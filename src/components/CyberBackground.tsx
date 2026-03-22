@@ -136,19 +136,19 @@ export const CyberBackground = ({ variant = 'hero', className = '' }: CyberBackg
       {!isSubtle && (
         <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1200 800">
           {/* Hexagons scattered */}
-          <HexShape x="1050" y="120" size={80} rotation={15} delay={0.2} opacity={isHero ? 0.1 : 0.06} />
-          <HexShape x="150" y="600" size={60} rotation={30} delay={0.5} opacity={0.07} />
-          <HexShape x="900" y="500" size={45} rotation={0} delay={0.8} opacity={0.05} />
-          <HexShape x="300" y="150" size={35} rotation={10} delay={1} opacity={0.04} />
+          <HexShape x="1050" y="120" size={80} rotation={15} delay={0.2} opacity={isHero ? 0.18 : 0.10} />
+          <HexShape x="150" y="600" size={60} rotation={30} delay={0.5} opacity={isHero ? 0.14 : 0.08} />
+          <HexShape x="900" y="500" size={45} rotation={0} delay={0.8} opacity={isHero ? 0.10 : 0.06} />
+          <HexShape x="300" y="150" size={35} rotation={10} delay={1} opacity={isHero ? 0.08 : 0.05} />
 
           {/* Pentagons */}
-          <PentShape x="1100" y="400" size={50} rotation={20} delay={0.4} opacity={0.06} />
-          <PentShape x="80" y="300" size={40} rotation={-15} delay={0.7} opacity={0.05} />
+          <PentShape x="1100" y="400" size={50} rotation={20} delay={0.4} opacity={isHero ? 0.12 : 0.07} />
+          <PentShape x="80" y="300" size={40} rotation={-15} delay={0.7} opacity={isHero ? 0.10 : 0.06} />
 
           {/* Diamonds */}
-          <DiamondShape x="950" y="250" size={30} delay={0.6} opacity={0.06} />
-          <DiamondShape x="200" y="450" size={20} delay={0.9} opacity={0.04} />
-          <DiamondShape x="700" y="100" size={25} delay={1.1} opacity={0.05} />
+          <DiamondShape x="950" y="250" size={30} delay={0.6} opacity={isHero ? 0.14 : 0.08} />
+          <DiamondShape x="200" y="450" size={20} delay={0.9} opacity={isHero ? 0.08 : 0.05} />
+          <DiamondShape x="700" y="100" size={25} delay={1.1} opacity={isHero ? 0.10 : 0.06} />
 
           {/* Cyber connection lines */}
           <CyberLine x1="1050" y1="120" x2="950" y2="250" delay={1.2} />
