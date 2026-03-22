@@ -18,6 +18,7 @@ const navColumns = [
       { href: '/how-i-think', label: 'How I Think' },
       { href: '/leadership', label: 'Leadership' },
       { href: '/exploring', label: "What I'm Exploring" },
+      { href: '/resume', label: 'Resume' },
       { href: '/about', label: 'About Me' },
     ],
   },
@@ -55,6 +56,7 @@ const pageQuotes: Record<string, string> = {
   '/leadership': 'Leading is just teaching with higher stakes.',
   '/exploring': 'Half of these will matter in 5 years. I\'m betting on the right half.',
   '/about': 'Thanks for reading this far. Seriously.',
+  '/resume': 'Same story. Better formatting. Fewer easter eggs.',
 };
 
 export const Footer = () => {
