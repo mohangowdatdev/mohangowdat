@@ -60,22 +60,35 @@ export const CustomCursor = () => {
       setIsHovering(false);
     };
 
-    const attachListeners = () => {
-      const interactiveElements = document.querySelectorAll(
+    // Use event delegation instead of attaching to every element
+    const handleOver = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement).closest(
         'a, button, [role="button"], input, textarea, select, [data-cursor-hover]'
       );
-      interactiveElements.forEach((el) => {
-        el.addEventListener('mouseenter', handleElementHover as EventListener);
-        el.addEventListener('mouseleave', handleElementLeave);
-      });
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        setMagnetTarget({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+        setIsHovering(true);
+      }
     };
 
-    attachListeners();
+    const handleOut = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement).closest(
+        'a, button, [role="button"], input, textarea, select, [data-cursor-hover]'
+      );
+      if (target) {
+        setMagnetTarget(null);
+        setIsHovering(false);
+      }
+    };
 
-    const observer = new MutationObserver(attachListeners);
-    observer.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('mouseover', handleOver, { passive: true });
+    document.addEventListener('mouseout', handleOut, { passive: true });
 
-    return () => observer.disconnect();
+    return () => {
+      document.removeEventListener('mouseover', handleOver);
+      document.removeEventListener('mouseout', handleOut);
+    };
   }, [isMobile]);
 
   if (isMobile) return null;

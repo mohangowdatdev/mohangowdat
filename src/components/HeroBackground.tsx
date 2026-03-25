@@ -305,22 +305,13 @@ export const HeroBackground = () => {
         style={{ pointerEvents: isMobile ? 'none' : 'auto' }}
       />
 
-      {/* Rough paper / salty dots texture */}
+      {/* Subtle dot texture — single layer */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: 0.14,
-          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.4) 0.5px, transparent 0.5px)',
+          opacity: 0.1,
+          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.3) 0.5px, transparent 0.5px)',
           backgroundSize: '5px 5px',
-        }}
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          opacity: 0.07,
-          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.2) 0.3px, transparent 0.3px)',
-          backgroundSize: '3px 3px',
-          backgroundPosition: '1.5px 1.5px',
         }}
       />
 
