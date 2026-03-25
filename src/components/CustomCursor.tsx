@@ -6,7 +6,6 @@ export const CustomCursor = () => {
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(true);
-  const [magnetTarget, setMagnetTarget] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -42,32 +41,15 @@ export const CustomCursor = () => {
     };
   }, [isMobile, handleMouseMove]);
 
-  // Magnetic hover effect
+  // Hover detection (no magnetic snapping)
   useEffect(() => {
     if (isMobile) return;
 
-    const handleElementHover = (e: MouseEvent) => {
-      const target = e.currentTarget as HTMLElement;
-      const rect = target.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      setMagnetTarget({ x: centerX, y: centerY });
-      setIsHovering(true);
-    };
-
-    const handleElementLeave = () => {
-      setMagnetTarget(null);
-      setIsHovering(false);
-    };
-
-    // Use event delegation instead of attaching to every element
     const handleOver = (e: MouseEvent) => {
       const target = (e.target as HTMLElement).closest(
         'a, button, [role="button"], input, textarea, select, [data-cursor-hover]'
       );
       if (target) {
-        const rect = target.getBoundingClientRect();
-        setMagnetTarget({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
         setIsHovering(true);
       }
     };
@@ -77,7 +59,6 @@ export const CustomCursor = () => {
         'a, button, [role="button"], input, textarea, select, [data-cursor-hover]'
       );
       if (target) {
-        setMagnetTarget(null);
         setIsHovering(false);
       }
     };
@@ -93,19 +74,14 @@ export const CustomCursor = () => {
 
   if (isMobile) return null;
 
-  const cursorX = magnetTarget ? magnetTarget.x - 4 : position.x - 4;
-  const cursorY = magnetTarget ? magnetTarget.y - 4 : position.y - 4;
-  const ringX = magnetTarget ? magnetTarget.x : position.x;
-  const ringY = magnetTarget ? magnetTarget.y : position.y;
-
   return (
     <>
       {/* Inner dot */}
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[9999]"
         animate={{
-          x: cursorX,
-          y: cursorY,
+          x: position.x - 4,
+          y: position.y - 4,
           scale: isHovering ? 0.5 : 1,
           opacity: isVisible ? 1 : 0,
         }}
@@ -126,8 +102,8 @@ export const CustomCursor = () => {
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[9998]"
         animate={{
-          x: ringX - (isHovering ? 24 : 16),
-          y: ringY - (isHovering ? 24 : 16),
+          x: position.x - (isHovering ? 24 : 16),
+          y: position.y - (isHovering ? 24 : 16),
           scale: isHovering ? 1.5 : 1,
           opacity: isVisible ? 0.5 : 0,
         }}
