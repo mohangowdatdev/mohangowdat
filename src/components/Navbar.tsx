@@ -60,9 +60,9 @@ export const Navbar = () => {
             to="/" 
             className="font-display text-lg font-medium tracking-tight text-foreground hover:text-primary transition-colors"
           >
-            <span className="text-primary font-bold">&lt;</span>
-            <span className="font-bold tracking-tighter">mg</span>
-            <span className="text-primary font-bold">/&gt;</span>
+            <span className="text-primary font-bold" style={{ fontFamily: "'DM Sans', sans-serif" }}>&lt;</span>
+            <span className="font-bold tracking-tighter" style={{ fontFamily: "'DM Sans', sans-serif" }}>mg</span>
+            <span className="text-primary font-bold" style={{ fontFamily: "'DM Sans', sans-serif" }}>/&gt;</span>
           </Link>
 
           {/* Desktop Navigation */}
