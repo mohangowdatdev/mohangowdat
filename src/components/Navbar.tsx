@@ -58,11 +58,13 @@ export const Navbar = () => {
           {/* Logo */}
           <Link 
             to="/" 
-            className="font-display text-lg font-medium tracking-tight text-foreground hover:text-primary transition-colors"
+            className="group font-display text-lg font-medium tracking-tight text-foreground hover:text-primary transition-all duration-300"
           >
-            <span className="text-primary font-bold" style={{ fontFamily: "'DM Sans', sans-serif" }}>&lt;</span>
-            <span className="font-bold tracking-tighter" style={{ fontFamily: "'DM Sans', sans-serif" }}>mg</span>
-            <span className="text-primary font-bold" style={{ fontFamily: "'DM Sans', sans-serif" }}>/&gt;</span>
+            <span className="inline-flex items-center transition-all duration-300 group-hover:drop-shadow-[0_0_8px_hsl(168,84%,63%,0.5)]">
+              <span className="text-primary font-bold transition-transform duration-300 group-hover:-translate-x-0.5" style={{ fontFamily: "'DM Sans', sans-serif" }}>&lt;</span>
+              <span className="font-bold tracking-tighter transition-transform duration-300 group-hover:scale-105" style={{ fontFamily: "'DM Sans', sans-serif" }}>mg</span>
+              <span className="text-primary font-bold transition-transform duration-300 group-hover:translate-x-0.5" style={{ fontFamily: "'DM Sans', sans-serif" }}>/&gt;</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
