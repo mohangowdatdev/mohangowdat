@@ -92,42 +92,50 @@ export const HeroBackground = () => {
       return () => resizeObserver.disconnect();
     }
 
-    // Animated grid
-    const tick = () => {
+    // Animated grid — only runs RAF when mouse is present
+    let isActive = false;
+
+    const drawStatic = () => {
       const rect = canvas.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = `hsla(218, 30%, 60%, ${BASE_OPACITY})`;
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += GRID_SIZE) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = 0; y <= h; y += GRID_SIZE) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke();
+    };
 
-      // Smooth mouse interpolation
-      const raw = mouseRef.current;
-      if (raw) {
-        if (!smoothMouseRef.current) {
-          smoothMouseRef.current = { ...raw };
-        } else {
-          smoothMouseRef.current.x += (raw.x - smoothMouseRef.current.x) * LERP_FACTOR;
-          smoothMouseRef.current.y += (raw.y - smoothMouseRef.current.y) * LERP_FACTOR;
-        }
-      } else {
+    drawStatic();
+
+    const tick = () => {
+      if (!mouseRef.current) {
         smoothMouseRef.current = null;
+        drawStatic();
+        isActive = false;
+        return;
+      }
+
+      isActive = true;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const raw = mouseRef.current;
+
+      if (!smoothMouseRef.current) {
+        smoothMouseRef.current = { ...raw };
+      } else {
+        smoothMouseRef.current.x += (raw.x - smoothMouseRef.current.x) * LERP_FACTOR;
+        smoothMouseRef.current.y += (raw.y - smoothMouseRef.current.y) * LERP_FACTOR;
       }
 
       ctx.clearRect(0, 0, w, h);
       const mouse = smoothMouseRef.current;
       const rSq = PROXIMITY_RADIUS * PROXIMITY_RADIUS;
 
-      // Draw vertical lines
       for (let x = 0; x <= w; x += GRID_SIZE) {
-        if (!mouse) {
-          ctx.strokeStyle = `hsla(218, 30%, 60%, ${BASE_OPACITY})`;
-          ctx.lineWidth = 0.5;
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, h);
-          ctx.stroke();
-          continue;
-        }
-
-        // Draw line in segments for proximity effect
         for (let y = 0; y < h; y += GRID_SIZE) {
           const segEnd = Math.min(y + GRID_SIZE, h);
           const midY = (y + segEnd) / 2;
@@ -136,15 +144,12 @@ export const HeroBackground = () => {
           const distSq = dx * dx + dy * dy;
 
           let opacity = BASE_OPACITY;
-          let hue = 218;
-          let sat = 30;
-          let light = 60;
+          let hue = 218, sat = 30, light = 60;
 
           if (distSq < rSq) {
             const t = 1 - Math.sqrt(distSq) / PROXIMITY_RADIUS;
-            const smooth = t * t * (3 - 2 * t); // smoothstep
+            const smooth = t * t * (3 - 2 * t);
             opacity = BASE_OPACITY + (MAX_OPACITY - BASE_OPACITY) * smooth;
-            // Shift toward teal accent near cursor
             hue = 218 + (168 - 218) * smooth * 0.7;
             sat = 30 + (84 - 30) * smooth * 0.5;
             light = 60 + (63 - 60) * smooth;
@@ -159,18 +164,7 @@ export const HeroBackground = () => {
         }
       }
 
-      // Draw horizontal lines
       for (let y = 0; y <= h; y += GRID_SIZE) {
-        if (!mouse) {
-          ctx.strokeStyle = `hsla(218, 30%, 60%, ${BASE_OPACITY})`;
-          ctx.lineWidth = 0.5;
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
-          continue;
-        }
-
         for (let x = 0; x < w; x += GRID_SIZE) {
           const segEnd = Math.min(x + GRID_SIZE, w);
           const midX = (x + segEnd) / 2;
@@ -179,9 +173,7 @@ export const HeroBackground = () => {
           const distSq = dx * dx + dy * dy;
 
           let opacity = BASE_OPACITY;
-          let hue = 218;
-          let sat = 30;
-          let light = 60;
+          let hue = 218, sat = 30, light = 60;
 
           if (distSq < rSq) {
             const t = 1 - Math.sqrt(distSq) / PROXIMITY_RADIUS;
@@ -204,7 +196,24 @@ export const HeroBackground = () => {
       rafRef.current = requestAnimationFrame(tick);
     };
 
-    rafRef.current = requestAnimationFrame(tick);
+    // Start animation loop when mouse enters, stop when it leaves
+    const startLoop = () => {
+      if (!isActive) {
+        isActive = true;
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      mouseRef.current = null;
+      // Let the next tick draw static and stop
+      if (!isActive) {
+        drawStatic();
+      }
+    };
+
+    window.addEventListener('mousemove', () => startLoop(), { passive: true });
+    document.addEventListener('mouseleave', stopLoop);
     return () => {
       cancelAnimationFrame(rafRef.current);
       resizeObserver.disconnect();
@@ -305,22 +314,13 @@ export const HeroBackground = () => {
         style={{ pointerEvents: isMobile ? 'none' : 'auto' }}
       />
 
-      {/* Rough paper / salty dots texture */}
+      {/* Subtle dot texture — single layer */}
       <div
         className="absolute inset-0"
         style={{
-          opacity: 0.14,
-          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.4) 0.5px, transparent 0.5px)',
+          opacity: 0.1,
+          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.3) 0.5px, transparent 0.5px)',
           backgroundSize: '5px 5px',
-        }}
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          opacity: 0.07,
-          backgroundImage: 'radial-gradient(circle, hsl(var(--foreground) / 0.2) 0.3px, transparent 0.3px)',
-          backgroundSize: '3px 3px',
-          backgroundPosition: '1.5px 1.5px',
         }}
       />
 
