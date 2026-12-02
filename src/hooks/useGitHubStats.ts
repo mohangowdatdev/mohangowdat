@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 
 const CACHE_KEY = 'github_stats_cache';
 const CACHE_TTL = 60 * 60 * 1000; // 1 hour
@@ -59,9 +58,9 @@ export function useGitHubStats() {
       } catch { /* ignore */ }
 
       try {
-        const { data, error } = await supabase.functions.invoke('github-stats');
-        
-        if (error) throw error;
+        const res = await fetch('/api/github-stats');
+        if (!res.ok) throw new Error(`github-stats API responded ${res.status}`);
+        const data: GitHubStats = await res.json();
 
         if (!cancelled && data) {
           setStats(data);
