@@ -359,8 +359,8 @@ const HomePage = () => {
   return (
     <>
       <SEOHead
-        title="Mohan Gowda T. — Lead Data Engineer & Systems Builder"
-        description="Lead Data Engineer building orchestration platforms, streaming systems, and production-grade AI at scale. Databricks, Kafka, Kubernetes, AWS."
+        title="Mohan Gowda T. — Senior Data Engineer & Systems Builder"
+        description="Senior Data Engineer building orchestration platforms, production-grade data systems, and applied AI. Azure, Databricks, PySpark, Synapse, Power BI."
         path="/"
       />
 

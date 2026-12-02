@@ -10,7 +10,7 @@ interface SEOHeadProps {
   jsonLd?: Record<string, unknown>;
 }
 
-const SITE_URL = 'https://mohangowdat.lovable.app';
+const SITE_URL = 'https://mohangowdat.com';
 const SITE_NAME = 'Mohan Gowda T.';
 const DEFAULT_IMAGE = '/og-image.jpg';
 
@@ -37,7 +37,7 @@ export const SEOHead = ({
     author: {
       '@type': 'Person',
       name: 'Mohan Gowda T.',
-      jobTitle: 'Lead Data Engineer',
+      jobTitle: 'Senior Data Engineer',
       url: SITE_URL,
     },
     ...(jsonLd || {}),
