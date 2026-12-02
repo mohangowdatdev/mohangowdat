@@ -90,7 +90,7 @@ const skillCategories = [
   {
     title: 'Data Engineering',
     icon: Database,
-    skills: ['Azure Data Factory', 'Databricks', 'Delta Lake', 'Apache Kafka', 'Apache Flink', 'Apache Airflow', 'dbt', 'Debezium'],
+    skills: ['Azure Data Factory', 'Databricks', 'Delta Lake', 'Power BI', 'Apache Flink', 'Apache Airflow', 'dbt', 'Debezium'],
   },
   {
     title: 'AI & ML',
@@ -100,7 +100,7 @@ const skillCategories = [
   {
     title: 'Cloud & Infra',
     icon: Cloud,
-    skills: ['Azure (ADF, Synapse, ADLS, DevOps)', 'AWS (S3, Glue, Redshift)', 'GCP (BigQuery)', 'Terraform', 'Docker', 'CI/CD'],
+    skills: ['Azure (ADF, Synapse, ADLS Gen2, DevOps)', 'GCP (BigQuery)', 'Terraform', 'Docker', 'CI/CD'],
   },
   {
     title: 'Databases',

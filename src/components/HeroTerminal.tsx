@@ -146,7 +146,7 @@ const Spinner = ({ label, duration = 1500, onComplete }: {
 
 const ASCII_BANNER = `  ┌─────────────────────────────────┐
   │  mohan@portfolio ~ $           │
-  │  Lead Data Engineer            │
+  │  Senior Data Engineer          │
   │  AI Systems · Open Source      │
   └─────────────────────────────────┘`;
 
@@ -164,7 +164,7 @@ const filesystem: FSNode = {
     'about': {
       type: 'dir',
       children: {
-        'bio.txt': { type: 'file', content: `Name:     Mohan Gowda T.\nRole:     Lead Data Engineer @ Inclined Plane\nBase:     Bangalore, India 🇮🇳\nAge:      Early 20s\nVibe:     Systems-first, hands-on leader\n\n"I build things that don't break at 3am."` },
+        'bio.txt': { type: 'file', content: `Name:     Mohan Gowda T.\nRole:     Senior Data Engineer @ Inclined Plane\nBase:     Bangalore, India 🇮🇳\nAge:      Early 20s\nVibe:     Systems-first, hands-on leader\n\n"I build things that don't break at 3am."` },
         'values.txt': { type: 'file', content: `01. Ship boring software. Save excitement for the architecture.\n02. End-to-end ownership > ticket-closing.\n03. Reliability is a feature, not a phase.\n04. AI is a systems problem first, a modeling problem second.\n05. If I can't explain it simply, I don't understand it yet.\n06. The best systems are invisible.\n07. Cleverness is cheap. Maintainability is priceless.` },
         'personality.txt': { type: 'file', content: `MBTI:        Probably INTJ (never tested, too busy building)\nCoffee:      Black, no sugar. Like my terminal.\nMusic:       Lo-fi when coding, metal when debugging\nPet peeve:   "It works on my machine"\nGuilty:      Refactoring code that doesn't need it... yet\nSuper power: Making complex systems feel simple\nWeakness:    Will yak-shave a build tool at 2am` },
         'daily.txt': { type: 'file', content: `┌─ A DAY IN MY LIFE ─────────────────┐\n│                                    │\n│ 06:30  Wake up, no alarm needed    │\n│ 07:00  Gym / Run (non-negotiable)  │\n│ 08:30  Deep work block begins      │\n│ 10:00  Team standup & reviews      │\n│ 11:00  Architecture & design work  │\n│ 13:00  Lunch + tech reading        │\n│ 14:00  Pipeline builds & debugging │\n│ 17:00  Code reviews & mentoring    │\n│ 18:30  Indie project time          │\n│ 21:00  Reading / Writing           │\n│ 23:00  Sleep (usually)             │\n│                                    │\n└────────────────────────────────────┘` },
@@ -205,7 +205,7 @@ const filesystem: FSNode = {
       children: {
         'data-engineering.txt': { type: 'file', content: `Azure Data Factory  ████████████ Expert\nDatabricks/Spark    ████████████ Expert\nDelta Lake          ███████████░ Advanced\nSynapse Analytics   ███████████░ Advanced\nAirflow             ██████████░░ Advanced\ndbt                 █████████░░░ Proficient\nSnowflake           ████████░░░░ Proficient` },
         'ai-ml.txt': { type: 'file', content: `LangChain           ███████████░ Advanced\nGPT-4o / OpenAI     ███████████░ Advanced\nRAG Systems         ██████████░░ Advanced\nHuggingFace         █████████░░░ Proficient\nPrompt Engineering  ████████████ Expert\nMLOps               ████████░░░░ Proficient` },
-        'infrastructure.txt': { type: 'file', content: `Terraform           ████████████ Expert\nDocker              ███████████░ Advanced\nAzure DevOps        ████████████ Expert\nCI/CD Pipelines     ████████████ Expert\nKubernetes          ███████░░░░░ Learning\nGitHub Actions      ██████████░░ Advanced` },
+        'infrastructure.txt': { type: 'file', content: `Terraform           ████████████ Expert\nDocker              ███████████░ Advanced\nAzure DevOps        ████████████ Expert\nCI/CD Pipelines     ████████████ Expert\nGitHub Actions      ██████████░░ Advanced` },
         'languages.txt': { type: 'file', content: `Python              ████████████ Expert\nSQL                 ████████████ Expert\nPySpark             ███████████░ Advanced\nTypeScript          █████████░░░ Proficient\nBash                ██████████░░ Advanced\nGo                  ██████░░░░░░ Exploring` },
       }
     },
@@ -329,7 +329,7 @@ const memes = [
   ║                              ║
   ║  → 0 rows returned           ║
   ╚══════════════════════════════╝`,
-  `  Kubernetes engineer:
+  `  Platform engineer:
   "My cluster has 47 nodes."
 
   Me, a data engineer:
@@ -708,7 +708,8 @@ export const HeroTerminal = () => {
   ┌─ ABOUT ──────────────────────────────┐
   │                                      │
   │  Mohan Gowda T.                      │
-  │  Lead Data Engineer @ Inclined Plane │
+  │  Senior Data Engineer                │
+  │  Inclined Plane                      │
   │  Bangalore, India 🇮🇳                │
   │                                      │
   │  Building enterprise-scale data      │
@@ -748,7 +749,7 @@ export const HeroTerminal = () => {
       addEntry(`
   ┌─ EXPERIENCE ─────────────────────────┐
   │                                      │
-  │  ▸ Lead Data Engineer                │
+  │  ▸ Senior Data Engineer              │
   │    Inclined Plane · Feb 2026-Present │
   │    Team lead (5 engineers), EMEA     │
   │    data platform, 9 env CI/CD       │
@@ -763,7 +764,7 @@ export const HeroTerminal = () => {
   │    Solo EDM pilot that triggered     │
   │    full EMEA programme rollout       │
   │                                      │
-  │  Velocity: Intern → DE → Lead in    │
+  │  Velocity: Intern → DE → Senior in  │
   │  1.5 years. 100% hike in Y1.        │
   └──────────────────────────────────────┘`, 'output', 'typewriter', 3);
       return;
@@ -817,13 +818,13 @@ export const HeroTerminal = () => {
       addEntry(`
   ┌─ TECH STACK ─────────────────────────┐
   │                                      │
-  │  Cloud     Azure · AWS · GCP         │
+  │  Cloud     Azure · GCP               │
   │  Data      ADF · Databricks · Spark  │
   │  Lake      Delta Lake · Synapse      │
   │  IaC       Terraform · DevOps        │
   │  Lang      Python · SQL · PySpark    │
   │  AI        LangChain · GPT-4o · RAG  │
-  │  Stream    Kafka · Flink · Debezium  │
+  │  Stream    Flink · Debezium          │
   │  Tools     dbt · Airflow · Docker    │
   │  Frontend  React · TypeScript · Vite │
   │                                      │

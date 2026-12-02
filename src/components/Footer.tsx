@@ -142,7 +142,7 @@ export const Footer = () => {
             </Link>
 
             <p className="text-muted-foreground text-sm leading-relaxed max-w-sm">
-              Lead Data Engineer crafting orchestration platforms, production AI systems, and open-source tools. Based in India, building for the world.
+              Senior Data Engineer crafting orchestration platforms, production AI systems, and open-source tools. Based in India, building for the world.
             </p>
 
             <a
