@@ -7,10 +7,8 @@ import { HelmetProvider } from "react-helmet-async";
 import { Layout } from "@/components/Layout";
 import { lazy, Suspense } from "react";
 
-// Eagerly load homepage for FCP
-import Index from "./pages/Index";
-
-// Lazy load all other routes
+// Lazy load every route so each page ships as its own chunk
+const Index = lazy(() => import("./pages/Index"));
 const Thesis = lazy(() => import("./pages/Thesis"));
 const Works = lazy(() => import("./pages/Works"));
 const Expertise = lazy(() => import("./pages/Expertise"));
@@ -24,7 +22,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient();
 
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center">
+  <div className="min-h-screen flex items-center justify-center bg-background" role="status" aria-label="Loading">
     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
   </div>
 );
