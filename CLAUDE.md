@@ -22,6 +22,7 @@ Until Phase 3, don't change layout, styling, copy tone, animations or component 
 - **Supabase**: see below.
 - **Vitest + Testing Library** (jsdom). Only a placeholder test exists so far.
 - **npm only.** `package-lock.json` is the single lockfile. Don't add bun/yarn/pnpm lockfiles.
+- **Node 24** (`.nvmrc`, `engines`), matching Cloudflare's build (Node 24, npm 10.9.2). Change dependencies or regenerate the lockfile with `npx -y npm@10.9.2 install`, not a newer npm: npm 11 omits optional peer entries (e.g. wrangler's nested vitest/vite) that npm 10's `npm ci` requires, and the Cloudflare build fails.
 
 ## Folder structure
 
