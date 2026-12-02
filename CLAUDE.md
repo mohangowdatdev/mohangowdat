@@ -14,7 +14,7 @@ Until Phase 3, don't change layout, styling, copy tone, animations or component 
 ## Stack
 
 - **Vite 5 + React 18 + TypeScript**: a client-side SPA, with no SSR.
-- **React Router 6** (`BrowserRouter`). Every route is lazy-loaded.
+- **React Router 6** (`BrowserRouter`). The home page (`Index`) is imported eagerly because it is the main landing page and first paint matters; every other route is lazy-loaded.
 - **Tailwind CSS 3 + shadcn/ui** (Radix primitives). Theme tokens are in `src/index.css` and `tailwind.config.ts`. The site is dark-only (`<html class="dark">`).
 - **framer-motion** for animation, **recharts** (Thesis page only), **lucide-react** icons.
 - **react-helmet-async** for per-page `<title>`/meta/JSON-LD through `SEOHead`.
@@ -29,8 +29,8 @@ Until Phase 3, don't change layout, styling, copy tone, animations or component 
 index.html                 Static <head>: title, description, OG/Twitter, JSON-LD Person
 public/                    Copied as-is to dist/ (robots.txt, sitemap.xml, favicon, images)
 src/
-  main.tsx                 Entry point; mounts <App/>
-  App.tsx                  Providers + routes (all React.lazy, one <Suspense> fallback)
+  main.tsx                 Entry point; mounts <App/>, reloads once on vite:preloadError (stale chunks after a deploy)
+  App.tsx                  Providers + routes (Index eager, the rest React.lazy, one <Suspense> fallback)
   index.css                Tailwind layers + CSS variables (theme)
   pages/                   One file per route (see routes below)
   components/              Site-specific components (Layout, Navbar, Footer, SEOHead, Section, ...)
