@@ -1,9 +1,32 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mohangowdat",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-02",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Only API routes run the Worker; everything else is served straight from ./dist.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mohangowdat-db",
+      "database_id": "59b64940-a9c2-4703-975f-4df2e53f43c2",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  // Set with `npx wrangler secret put GITHUB_PAT` (remote) and .dev.vars (local).
+  "secrets": {
+    "required": ["GITHUB_PAT"]
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
   }
 }

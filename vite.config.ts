@@ -10,6 +10,10 @@ export default defineConfig(() => ({
     hmr: {
       overlay: false,
     },
+    // API routes live in the Cloudflare Worker; run `npx wrangler dev` alongside `npm run dev`.
+    proxy: {
+      "/api": "http://127.0.0.1:8787",
+    },
   },
   plugins: [react()],
   resolve: {
