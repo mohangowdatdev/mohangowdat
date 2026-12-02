@@ -7,8 +7,10 @@ import { HelmetProvider } from "react-helmet-async";
 import { Layout } from "@/components/Layout";
 import { lazy, Suspense } from "react";
 
-// Lazy load every route so each page ships as its own chunk
-const Index = lazy(() => import("./pages/Index"));
+// Eagerly load the homepage (main landing page) for first paint
+import Index from "./pages/Index";
+
+// Lazy load every other route so each ships as its own chunk
 const Thesis = lazy(() => import("./pages/Thesis"));
 const Works = lazy(() => import("./pages/Works"));
 const Expertise = lazy(() => import("./pages/Expertise"));
