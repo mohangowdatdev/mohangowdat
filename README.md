@@ -382,7 +382,7 @@ After browsing, visitors should think:
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://mohangowdat.lovable.app
+**Live app**: https://mohangowdat.com
 
 ## Build with Lovable
 

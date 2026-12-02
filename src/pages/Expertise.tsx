@@ -23,7 +23,7 @@ const skillTiers = [
     tier: 'Working',
     description: 'Built with, shipped in projects, confident to discuss',
     items: [
-      'Apache Kafka', 'Apache Flink', 'Apache Airflow',
+      'Apache Flink', 'Apache Airflow',
       'dbt', 'Debezium', 'Spark Structured Streaming',
       'Snowflake', 'BigQuery', 'DuckDB', 'PostgreSQL', 'MongoDB',
       'Terraform', 'Docker', 'GitHub Actions',
@@ -31,7 +31,7 @@ const skillTiers = [
       'FastAPI', 'Streamlit',
       'LangChain', 'GPT-4o / OpenAI APIs', 'HuggingFace', 'RAG Pipelines',
       'Great Expectations', 'Apache Atlas',
-      'AWS S3', 'AWS Glue', 'Redshift', 'ADLS',
+      'ADLS Gen2',
     ],
   },
   {
@@ -78,8 +78,8 @@ const expertiseAreas = [
     title: 'Cloud & Infrastructure',
     description: 'Azure-primary with multi-cloud fluency. Terraform-managed infrastructure with full CI/CD across environments.',
     skills: [
-      'Azure (ADF, Databricks, Synapse, ADLS, DevOps)',
-      'AWS (S3, Glue, Redshift)',
+      'Azure (ADF, Databricks, Synapse, ADLS Gen2, DevOps)',
+      'Delta Lake on ADLS Gen2',
       'GCP (BigQuery, Vertex AI)',
       'Terraform for IaC',
       '9-environment CI/CD pipelines',
@@ -103,7 +103,7 @@ const expertiseAreas = [
     description: 'Real-time data architectures with CDC capture, stateful stream processing, and event-driven pipelines.',
     skills: [
       'Debezium CDC capture',
-      'Apache Kafka (10K+ events/sec)',
+      'Spark Structured Streaming (PySpark)',
       'Apache Flink stateful operators',
       'Watermark & late-arrival handling',
       'Delta Lake ACID sinks',

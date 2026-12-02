@@ -220,7 +220,7 @@ const GitHubHeatmap = ({ weeks }: { weeks?: Array<{ contributionDays: Array<{ co
 
 const TechRadar = () => {
   const rings = [
-    { label: "Adopt", items: ["Databricks", "Kafka", "Kubernetes", "Terraform", "Docker"] },
+    { label: "Adopt", items: ["Databricks", "PySpark", "Delta Lake", "Terraform", "Docker"] },
     { label: "Trial", items: ["dbt", "Apache Iceberg", "Flink", "ArgoCD"] },
     { label: "Assess", items: ["Pulumi", "Wasm", "DuckDB", "Polars"] },
     { label: "Hold", items: ["Hadoop", "SSIS", "Pentaho"] },
@@ -335,9 +335,9 @@ const HOT_TAKES = [
 
 const DEEP_DIVES = [
   { name: "Databricks", icon: Database, detail: "Unity Catalog, Delta Live Tables, Workflows orchestration", intensity: 90 },
-  { name: "Apache Kafka", icon: Activity, detail: "KRaft mode, exactly-once semantics, Schema Registry patterns", intensity: 80 },
-  { name: "AWS", icon: Cloud, detail: "S3, Glue, Step Functions, Bedrock — building multi-cloud fluency", intensity: 70 },
-  { name: "Kubernetes", icon: Container, detail: "Pod scheduling, Helm charts, ArgoCD GitOps workflows", intensity: 60 },
+  { name: "LLM Apps", icon: Sparkles, detail: "LLM-powered tools built on top of real data platforms", intensity: 80 },
+  { name: "RAG", icon: Layers, detail: "Retrieval over enterprise data: chunking, embeddings, evaluation", intensity: 70 },
+  { name: "AI Agents", icon: Workflow, detail: "Tool-using agents that automate data engineering workflows", intensity: 60 },
   { name: "DevOps & IaC", icon: Server, detail: "Terraform modules, GitHub Actions, container registries", intensity: 75 },
 ];
 
@@ -384,7 +384,7 @@ const HomePage = () => {
                 transition={{ duration: 0.5, delay: 0.08 }}
                 className="font-body text-sm md:text-base text-muted-foreground tracking-wide mb-8"
               >
-                Lead Data Engineer · Inclined Plane · Bangalore
+                Senior Data Engineer · Inclined Plane · Bangalore
               </motion.p>
 
               <motion.h1
@@ -414,7 +414,7 @@ const HomePage = () => {
                 className="font-body text-base md:text-lg text-muted-foreground max-w-xl mb-10 leading-relaxed"
               >
                 Leading a team of 5 engineers building enterprise-scale data platforms.
-                Processing 80M+ rows per ETL cycle. Deep into Databricks, Kafka, Kubernetes, and AWS.
+                Processing 80M+ rows per ETL cycle. Deep into Azure, Databricks, PySpark, and Delta Lake.
                 Currently obsessed with making data systems that survive contact with reality.
               </motion.p>
 
@@ -691,7 +691,7 @@ const HomePage = () => {
               <div className="mt-6 pt-4 border-t border-border/30">
                 <div className="text-[10px] text-muted-foreground/50 mb-3 uppercase tracking-wider">Daily Toolkit</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {["Python", "PySpark", "SQL", "Azure ADF", "Databricks", "Terraform", "Docker", "Kafka", "Git", "K8s", "dbt", "VS Code"].map((tool) => (
+                  {["Python", "PySpark", "SQL", "Azure ADF", "Databricks", "Terraform", "Docker", "Power BI", "Git", "Synapse", "dbt", "VS Code"].map((tool) => (
                     <span key={tool} className="px-2 py-1 text-[10px] font-mono bg-muted/40 text-foreground/60 rounded border border-border/30 hover:border-primary/30 hover:text-primary transition-colors">
                       {tool}
                     </span>
@@ -767,7 +767,6 @@ const HomePage = () => {
               category: "Streaming & Orchestration",
               icon: Activity,
               tools: [
-                { name: "Kafka", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apachekafka/apachekafka-original.svg" },
                 { name: "Airflow", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apacheairflow/apacheairflow-original.svg" },
                 { name: "Flink", logo: "https://flink.apache.org/img/logo/png/50/color_50.png" },
                 { name: "Event Hubs", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
@@ -779,10 +778,9 @@ const HomePage = () => {
               icon: Cloud,
               tools: [
                 { name: "Azure", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
-                { name: "AWS", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" },
+                { name: "ADLS Gen2", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" },
                 { name: "Terraform", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/terraform/terraform-original.svg" },
                 { name: "Docker", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" },
-                { name: "Kubernetes", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg" },
               ],
             },
             {
