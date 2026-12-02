@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mohangowdat.lovable.app/sitemap.xml
+Sitemap: https://mohangowdat.com/sitemap.xml
