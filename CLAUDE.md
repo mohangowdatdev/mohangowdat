@@ -47,6 +47,10 @@ Copy rules (non-negotiable):
 
 The look is premium, modern and minimal: light mode, editorial and engineered, like a well-made technical report rather than a startup landing page. Keep new work consistent with what exists. Don't introduce a second visual language.
 
+**The user has approved this direction (December 2026), so build on it rather than replacing it.** The site should feel like a white-and-blue geometric, blueprint-and-artwork site for the AI era, with premium finishes. Illustrations, lines and blueprints carry the identity. That means isometric plates, ruled section heads, hairline dividers, grid backgrounds, schematic diagrams and traces that look drawn rather than decorated. When adding something new, ask how it would look as a technical drawing on blueprint paper. Prefer line, geometry and cobalt over photos, gradients or colour.
+
+The user especially likes **blueprint mode** (`html.blueprint`, toggled by the Konami code or the ⌘K palette; styles at the end of `src/styles/global.css`). It is the purest form of this direction. It needs refining so every section is fully blue-oriented. Known gaps: some light sections (for example the home contact band) keep white or pale backgrounds, washed-out text and invisible input fields instead of switching to blueprint blue with white linework. Any new component must look right in both paper and blueprint modes.
+
 - **Palette** (tokens in `src/styles/global.css`): blueprint-grey background `#f3f5fa`, white paper, ink `#0b0b0f`, one accent, cobalt `#2f5bff`. Coral `#e8590c` is used only for failure or risk. Dark sections use `#0d0f17`.
 - **Type:** Schibsted Grotesk for UI and headings (tight negative tracking), Newsreader italic for the accent phrase in headings (`<span class="serif">`), Geist Mono for labels, figures, captions and metadata.
 - **Structure:** ruled, report-style section heads (`SectionHead`: index number, title, meta), generous whitespace, bento-style cards with 1px borders and large radii, thin dividers. Headlines follow a statement + serif-accent pattern.
