@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohan Gowda T</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a senior consultant's own site — quiet confidence, exact words, nothing shouted
+   IDEA: an exploded drawing of the stack under enterprise AI; scrolling takes it apart layer by layer
+   PICTURE: a pinned 3D lakehouse stack with each layer's tools printed on it, then working instruments
+   COLOUR and TYPE: blueprint mist #f3f5fa, white cards, ink #0b0b0f, cobalt #2f5bff (coral only for failure); Schibsted Grotesk, Newsreader italic, Geist Mono
+   LAYOUT: report-style section heads, pinned chapters, a sideways evidence reel, a bento of instruments */
+:root{color-scheme:light;--bg:#f3f5fa;--card:#fff;--ink:#0b0b0f;--ink2:#2b2d36;--mute:#5a5d6b;--soft:#868998;--line:#e3e6ef;--ac:#2f5bff;--ac2:#eaeeff;--ac3:#c9d3ff;--co:#e8590c;--co2:#fdeee5;--dk:#0d0f17}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,20px)}
+.serif{font-family:Newsreader,Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.015em}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.h2{font-size:clamp(34px,4.6vw,62px);line-height:1.03}
+.lede{color:var(--mute);max-width:620px;margin:18px 0 0;font-size:18px}
+.grid{background-image:linear-gradient(rgba(47,91,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(47,91,255,.06) 1px,transparent 1px);background-size:48px 48px}
+.sec{padding:clamp(88px,10vw,140px) 0;position:relative}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);margin-bottom:clamp(36px,5vw,56px)}
+.shead b{color:var(--ink);font-weight:600}
+.dark .shead{border-color:#262a38;color:#8a8fa3}.dark .shead b{color:#fff}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.16,.8,.2,1),transform .9s cubic-bezier(.16,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;width:min(1000px,calc(100% - 24px));--g:rgba(255,255,255,.66);--gb:rgba(11,11,15,.08);--gi:#0b0b0f;--gm:#4d505d;--gh:rgba(47,91,255,.1);--ga:#2f5bff;--gs:0 12px 40px -16px rgba(20,30,80,.35)}
+.nav.dark{--g:rgba(18,20,30,.55);--gb:rgba(255,255,255,.12);--gi:#fff;--gm:#c3c6d4;--gh:rgba(255,255,255,.12);--ga:#9fb2ff;--gs:0 12px 40px -16px rgba(0,0,0,.7)}
+.nav.blue{--g:rgba(32,62,210,.45);--gb:rgba(255,255,255,.28);--gi:#fff;--gm:#e3e8ff;--gh:rgba(255,255,255,.16);--ga:#fff;--gs:0 12px 40px -16px rgba(10,20,90,.6)}
+.glass{display:flex;align-items:center;justify-content:space-between;gap:10px;height:60px;padding:0 8px 0 8px;border-radius:20px;background:var(--g);border:1px solid var(--gb);box-shadow:var(--gs),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%);color:var(--gi);transition:background .7s cubic-bezier(.2,.7,.2,1),border-color .7s,box-shadow .7s,color .7s,height .4s}
+.nav.sm .glass{height:52px}
+.me{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.015em;padding:6px 10px;border-radius:14px}
+.ring{width:28px;height:28px;flex:none}
+.lk{position:relative;display:flex;gap:2px;font-size:14px;font-weight:500}
+.lk a{position:relative;z-index:1;padding:9px 14px;border-radius:12px;color:var(--gm);transition:color .3s}
+.lk a.on,.lk a:hover{color:var(--gi)}
+.blob{position:absolute;top:0;height:100%;border-radius:12px;background:var(--gh);transition:left .55s cubic-bezier(.2,.8,.2,1),width .55s cubic-bezier(.2,.8,.2,1),opacity .3s,background .7s;opacity:0}
+.sb{min-height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:600;background:var(--gi);color:#fff;transition:background .7s,color .7s}
+.nav.dark .sb,.nav.blue .sb{color:#0b0b0f}
+.mb{display:none;width:44px;height:42px;border:0;background:var(--gh);border-radius:13px;cursor:pointer;color:var(--gi)}
+.sheet{margin-top:8px;border-radius:20px;padding:8px;background:var(--g);border:1px solid var(--gb);box-shadow:var(--gs);backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%);display:none;flex-direction:column}
+.sheet a{padding:13px 14px;border-radius:12px;color:var(--gi);font-weight:500}
+.sheet.op{display:flex;animation:drop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(max-width:920px){.lk,.sb{display:none}.mb{display:inline-grid;place-items:center}}
+</style>
+<header class="nav" id="nav">
+  <div class="glass">
+    <a class="me" href="#top"><svg class="ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="2.6"/><circle id="pr" cx="14" cy="14" r="11" fill="none" stroke="var(--ga)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="69.1" transform="rotate(-90 14 14)"/></svg>Mohan Gowda T</a>
+    <nav class="lk" id="lk" aria-label="Sections"><span class="blob" id="blob"></span><a href="#stack">Stack</a><a href="#evidence">Evidence</a><a href="#trace">Demo</a><a href="#practice">Practice</a><a href="#work">Work</a><a href="#theses">Thesis</a><a href="#about">About</a></nav>
+    <a class="sb" href="#contact">Subscribe</a>
+    <button class="mb" id="mb" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="sheet" id="sheet"><a href="#stack">Stack</a><a href="#evidence">Evidence</a><a href="#trace">Demo</a><a href="#practice">Practice</a><a href="#work">Work</a><a href="#theses">Thesis</a><a href="#about">About</a><a href="#contact">Subscribe</a></div>
+</header>
+
+<style>
+#stack{position:relative;height:460vh;background:#f7f8fc}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.hbg{position:absolute;inset:0;pointer-events:none}
+.hbg::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 60% at 74% 52%,rgba(47,91,255,.14),rgba(47,91,255,0) 70%),radial-gradient(40% 40% at 10% 90%,rgba(47,91,255,.06),transparent 70%)}
+.hbg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(47,91,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(47,91,255,.07) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(80% 80% at 60% 50%,#000 20%,transparent 80%);mask-image:radial-gradient(80% 80% at 60% 50%,#000 20%,transparent 80%)}
+.hgrid{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:96px;padding-bottom:40px}
+.htxt{display:grid;grid-template-rows:auto auto;align-content:center}
+.intro,.capt{grid-area:1/1}
+.capt{pointer-events:none;opacity:0}
+.avail{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-bottom:22px;padding:7px 14px 7px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);width:max-content;max-width:100%}
+.avail i{width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px var(--ac2);animation:pu 2.4s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 7px rgba(47,91,255,0)}}
+.hero-h{font-size:clamp(40px,5vw,74px);line-height:.98;letter-spacing:-.05em}
+.hero-h .serif{color:var(--ac);display:block;font-size:1.04em;line-height:1}
+.hsub{margin:24px 0 0;max-width:500px;font-size:18px;color:var(--ink2)}
+.hcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:14px;font-weight:600;font-size:15px;background:var(--ink);color:#fff;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--ac)}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{background:#fff;border-color:var(--ac3)}
+.lnum{font-size:13px;font-weight:600;color:var(--ac);display:flex;align-items:center;gap:10px}
+.lnum::after{content:"";flex:0 0 60px;height:1px;background:var(--ac3)}
+.capt h2{font-size:clamp(38px,4.4vw,64px);line-height:1;margin:12px 0 16px}
+.capt p{margin:0;max-width:470px;font-size:18px;color:var(--ink2)}
+.capt .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.capt .tools span{font-size:13px;font-weight:600;padding:6px 11px;border-radius:9px;background:#fff;border:1px solid var(--line)}
+.capt .th{margin-top:20px;font-size:21px;color:var(--mute);max-width:470px;padding-left:14px;border-left:2px solid var(--ac)}
+.rail{grid-row:2;display:flex;gap:6px;margin-top:36px}
+.rail button{flex:1;border:0;background:none;cursor:pointer;padding:12px 0 2px;text-align:left;font-size:12px;font-weight:500;color:var(--soft);border-top:2px solid #dde1ec;transition:color .3s,border-color .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail button.on{color:var(--ink);border-color:var(--ac)}
+.rail button.done{border-color:var(--ac3)}
+.stage{position:relative;height:min(80vh,700px)}
+.iso{position:absolute;left:50%;top:64%;width:min(330px,62vw);aspect-ratio:1;transform:translate(-50%,-50%) rotateX(57deg) rotateZ(var(--rz,-42deg));transform-style:preserve-3d}
+.pl{position:absolute;inset:0;border-radius:24px;border:1px solid #d9def0;background-color:#fff;background-image:linear-gradient(rgba(47,91,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(47,91,255,.09) 1px,transparent 1px);background-size:10% 10%;box-shadow:0 24px 48px -30px rgba(20,30,80,.55),inset 0 0 0 1px rgba(255,255,255,.6);transition:background-color .6s,border-color .6s,box-shadow .6s,opacity .6s}
+.pl .nm{position:absolute;left:8%;top:7%;font-weight:800;font-size:22px;letter-spacing:-.03em;color:rgba(11,11,15,.18);transition:color .6s}
+.pl .dc{position:absolute;left:8%;right:8%;bottom:9%;display:flex;flex-wrap:wrap;gap:6px}
+.pl .dc span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:5px 8px 5px 6px;border-radius:8px;background:#fff;border:1px solid #dfe3f0;color:#2b2d36;box-shadow:0 2px 0 rgba(20,30,80,.06);transition:all .6s}
+.pl .dc i{width:14px;height:14px;border-radius:4px;flex:none;display:grid;place-items:center;font-style:normal;font-size:8px;font-weight:800;color:#fff}
+.pl.ctx{border-color:#bfcaff;background-color:#eef1ff}
+.pl.on{background-color:var(--ac);border-color:var(--ac);background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px);box-shadow:0 40px 80px -24px rgba(47,91,255,.65)}
+.pl.on .nm{color:rgba(255,255,255,.9)}
+.pl.on .dc span{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:none}
+.pl.dim{opacity:.28;background-color:#f4f6fd}.pl.dim .dc,.pl.dim .nm{opacity:0}.pl .dc,.pl .nm{transition:opacity .5s}
+.dt{position:absolute;width:3.5%;aspect-ratio:1;border-radius:3px;background:var(--ac);animation:rise 5s linear infinite;box-shadow:0 0 12px rgba(47,91,255,.6)}
+@keyframes rise{0%{transform:translateZ(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateZ(var(--top,300px));opacity:0}}
+.meta{position:absolute;right:0;bottom:4%;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.meta span{font-size:12px;color:var(--mute);background:rgba(255,255,255,.75);border:1px solid var(--line);padding:5px 10px;border-radius:8px;backdrop-filter:blur(6px)}
+.scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);transition:opacity .4s}
+.scrollhint i{width:20px;height:32px;border-radius:12px;border:1.5px solid #c3c8d8;position:relative}
+.scrollhint i::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--ac);animation:sc 1.8s infinite}
+@keyframes sc{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+@media(max-width:900px){
+  #stack{height:400vh}
+  .hgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:44% 56%;gap:0;padding-top:78px;padding-bottom:16px;align-items:stretch}
+  .stage{height:100%;order:-1}.iso{top:62%;width:min(200px,52vw)}
+  .pl .nm{font-size:16px}.pl .dc span{font-size:9.5px;padding:3px 6px 3px 4px}.pl .dc i{width:11px;height:11px}
+  .htxt{align-content:start;padding-top:6px}
+  .hero-h{font-size:clamp(32px,8.6vw,46px)}.hsub{font-size:15px;margin-top:12px}.avail{margin-bottom:12px;font-size:12px}.hcta{margin-top:16px}.btn{min-height:46px;font-size:14px;padding:0 16px}
+  .capt h2{font-size:clamp(30px,8vw,40px);margin:8px 0 10px}.capt p{font-size:15px}.capt .th{font-size:17px;margin-top:12px}.capt .tools{margin-top:12px}
+  .rail{margin-top:18px}.rail button{font-size:0;padding-top:8px}
+  .meta,.scrollhint{display:none}
+}
+@media(max-width:900px) and (max-height:700px){.hsub{display:none}.capt .th{display:none}}
+</style>
+<section id="top" data-tone="light">
+<div id="stack" data-tone="light">
+  <div class="stick">
+    <div class="hbg" aria-hidden="true"></div>
+    <div class="wrap hgrid">
+      <div class="htxt">
+        <div class="intro" id="intro">
+          <span class="avail"><i></i>Writing now · advisory opening 2028</span>
+          <h1 class="hero-h">I build the data and context layer <span class="serif">enterprise AI runs on.</span></h1>
+          <p class="hsub">Governed, affordable and production-grade. I make Microsoft data estates AI-ready, from Synapse-era pipelines to a Fabric or Databricks foundation that Copilot and agents can actually use.</p>
+          <div class="hcta"><a class="btn" href="#contact">Get the essays <span aria-hidden="true">→</span></a><a class="btn g" href="#trace">Watch an agent fail</a></div>
+        </div>
+        <div class="capt" id="capt" aria-live="polite"></div>
+        <div class="rail" id="rail" role="group" aria-label="Jump to a layer"></div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="iso" id="iso"></div>
+        <div class="meta"><span>Exploded view · medallion lakehouse</span><span class="mono" id="gapv">layer gap 46px</span></div>
+      </div>
+    </div>
+    <div class="scrollhint" id="hint"><i aria-hidden="true"></i>Scroll to take the stack apart</div>
+  </div>
+</div>
+</section>
+
+<style>
+.glance{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.gl div{padding:28px 22px;border-left:1px solid var(--line)}
+.gl div:first-child{border-left:0;padding-left:0}
+.gl b{display:block;font-size:clamp(26px,2.6vw,36px);letter-spacing:-.04em;line-height:1.05}
+.gl span{font-size:13px;color:var(--mute)}
+.mq{overflow:hidden;border-top:1px solid var(--line);padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mq .row{display:flex;gap:44px;width:max-content;animation:mq 38s linear infinite}
+.mq span{font-size:15px;font-weight:600;color:#9a9eae;display:inline-flex;align-items:center;gap:44px;white-space:nowrap}
+.mq span::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ac3)}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(max-width:900px){.gl{grid-template-columns:repeat(2,minmax(0,1fr))}.gl div{border-left:0;padding:18px 0;border-top:1px solid var(--line)}.gl div:nth-child(-n+2){border-top:0}.gl div:last-child{grid-column:span 2}}
+</style>
+<section class="glance" data-tone="light" aria-label="At a glance">
+  <div class="wrap">
+    <div class="gl">
+      <div><b class="mono">30+</b><span>production pipelines led</span></div>
+      <div><b class="mono">9</b><span>environments, one framework</span></div>
+      <div><b class="mono">80M+</b><span>rows per ETL cycle</span></div>
+      <div><b class="mono">4×</b><span>Microsoft Azure certified</span></div>
+      <div><b>FTSE</b><span>listed flagship client, unnamed by design</span></div>
+    </div>
+  </div>
+  <div class="mq" aria-hidden="true"><div class="row" id="mq"></div></div>
+</section>
+
+<style>
+#manifesto{height:200vh;background:#fff}
+.mf{height:100%;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.mf p{margin:0;font-size:clamp(28px,4.2vw,58px);line-height:1.12;letter-spacing:-.035em;font-weight:600;max-width:1120px}
+.mf .w{opacity:.13;transition:opacity .25s}
+.mf .w.on{opacity:1}
+.mf .w.em{font-family:Newsreader,Georgia,serif;font-style:italic;font-weight:400;color:var(--ac)}
+.mf .by{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.mf .by i{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#7d95ff);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:13px}
+</style>
+<section id="manifesto" data-tone="light">
+  <div class="stick"><div class="wrap mf">
+    <span class="shead" style="margin:0"><b>Position</b><span>Why this work, why now</span></span>
+    <p id="mfp" data-text="Models are rented by the hour. Clean, governed data with agreed meaning is ~not.~ The value in AI has moved ~below~ ~the~ ~model,~ and that is where I work: the definitions, pipelines, costs and evidence that decide whether an AI project ships or stalls."></p>
+    <div class="by"><i aria-hidden="true">MG</i>Mohan Gowda T · Senior data engineer, Bangalore</div>
+  </div></div>
+</section>
+
+<style>
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wc{background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:14px;min-height:280px;transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.wc:hover{transform:translateY(-4px);box-shadow:0 30px 60px -36px rgba(20,30,80,.35)}
+.wc .ic{width:48px;height:48px;border-radius:14px;background:var(--ac2);display:grid;place-items:center}
+.wc h3{font-size:24px}
+.wc q{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:20px;line-height:1.3;color:var(--ink2);quotes:"“" "”"}
+.wc p{margin:auto 0 0;font-size:14px;color:var(--mute);padding-top:14px;border-top:1px solid var(--line)}
+.trig{margin-top:16px;background:var(--dk);color:#fff;border-radius:26px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px;align-items:center}
+.trig h3{font-size:clamp(22px,2.2vw,28px)}
+.trig .ch{display:flex;flex-wrap:wrap;gap:8px}
+.trig .ch span{font-size:14px;padding:10px 14px;border-radius:12px;background:#1b1e2b;border:1px solid #2a2e3f;color:#dfe2ee;transition:background .3s,border-color .3s}
+.trig .ch span:hover{background:#232845;border-color:#3b4a9a}
+@media(max-width:980px){.who{grid-template-columns:minmax(0,1fr)}.wc{min-height:0}.trig{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec grid" id="who" data-tone="light">
+  <div class="wrap">
+    <div class="shead rv"><b>Who this is for</b><span>Mid-market to enterprise · UK and EU first · Microsoft-heavy estates</span></div>
+    <h2 class="h2 rv" style="max-width:900px">Written for the people <span class="serif">who sign the budget.</span></h2>
+    <div class="who" style="margin-top:48px">
+      <article class="wc rv"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="2" y="12" width="4" height="8" rx="1.5" fill="#2f5bff"/><rect x="9" y="7" width="4" height="13" rx="1.5" fill="#2f5bff" opacity=".6"/><rect x="16" y="2" width="4" height="18" rx="1.5" fill="#2f5bff" opacity=".35"/></svg></span><h3>Heads of data</h3><q>Two to ten people, and nobody owns the architecture.</q><p>Frameworks a small team can actually run, and decisions written down.</p></article>
+      <article class="wc rv"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#2f5bff" stroke-width="2"/><circle cx="11" cy="11" r="3" fill="#2f5bff"/></svg></span><h3>CTOs</h3><q>The Copilot pilot impressed the board. Production is another matter.</q><p>A context layer agents can trust, before the rollout, not after.</p></article>
+      <article class="wc rv"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 17l5-6 4 3 7-9" fill="none" stroke="#2f5bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>CFOs</h3><q>The data and AI bill went up, and nobody can say why.</q><p>Spend with owners, waste removed, and savings that fund the next phase.</p></article>
+    </div>
+    <div class="trig rv"><h3>You'll recognise the moment.</h3><div class="ch"><span>A Copilot or agent rollout stalled</span><span>A Synapse decision is looming</span><span>Two reports disagree on one number</span><span>The data or AI bill jumped</span><span>An EU AI Act deadline is coming</span></div></div>
+  </div>
+</section>
+
+<style>
+#evidence{position:relative;background:var(--dk);color:#fff}
+.reel{height:100%;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.track{display:flex;gap:18px;padding:0 max(5vw,20px);will-change:transform}
+.ec{flex:none;width:min(360px,78vw);height:min(430px,58vh);border-radius:28px;background:linear-gradient(180deg,#161a28,#121522);border:1px solid #242940;padding:28px;display:flex;flex-direction:column}
+.ec.ttl{width:min(500px,86vw);background:none;border:0;padding:0 32px 0 0;justify-content:center}
+.ec.ttl h2{font-size:clamp(32px,3.8vw,52px);line-height:1.03}
+.ec.ttl p{color:#a5aabd;margin:16px 0 0;font-size:17px}
+.ec b{font-size:clamp(52px,5.6vw,80px);font-weight:700;letter-spacing:-.05em;line-height:1}
+.ec p{margin:16px 0 0;color:#d6d9e6;font-size:16px;line-height:1.5}
+.ec .bar{height:6px;border-radius:3px;background:#262b40;margin-top:auto;overflow:hidden}.ec .bar i{display:block;height:100%;background:linear-gradient(90deg,#2f5bff,#8aa0ff);width:var(--w)}
+.ec .src{font-size:13px;color:#8a8fa3;display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.ec.end{background:var(--ac);border-color:var(--ac)}
+.ec.end h3{font-size:clamp(26px,2.6vw,36px);line-height:1.08;margin-top:auto}
+.ec.end p{color:#e3e8ff}
+.rmeta{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 max(5vw,20px);font-size:13px;color:#8a8fa3}
+.rbar{flex:1;height:2px;background:#262b40;border-radius:1px}.rbar i{display:block;height:100%;background:#fff;width:0}
+</style>
+<section id="evidence" class="dark" data-tone="dark">
+  <div class="stick">
+    <div class="reel">
+      <div class="wrap" style="width:100%"><div class="shead" style="margin:0"><b>Evidence</b><span>Every figure cited and dated · reviewed every December</span></div></div>
+      <div class="track" id="track"></div>
+      <div class="rmeta"><span class="mono" id="rcount">1 / 8</span><div class="rbar" aria-hidden="true"><i id="rb"></i></div><span>Scroll</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.con{border:1px solid var(--line);border-radius:26px;background:#fff;overflow:hidden;box-shadow:0 60px 100px -60px rgba(20,30,80,.45)}
+.cbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:#fafbfe;border-bottom:1px solid var(--line)}
+.lights{display:flex;gap:6px}.lights i{width:10px;height:10px;border-radius:50%;background:#e2e4ec}
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:#eceef5}
+.seg button{border:0;cursor:pointer;min-height:40px;padding:0 15px;border-radius:9px;background:transparent;font-size:14px;font-weight:600;color:var(--mute);transition:all .25s}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cbody{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.q{padding:30px}
+.ask{display:flex;gap:12px;align-items:flex-start}
+.av{flex:none;width:32px;height:32px;border-radius:10px;background:var(--ac2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ac)}
+.ask p{margin:2px 0 0;font-size:19px;font-weight:600;letter-spacing:-.015em}
+.car{color:var(--ac);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.steps{list-style:none;margin:24px 0 0 15px;padding:0;border-left:1px dashed #d4d7e2;display:flex;flex-direction:column;gap:18px}
+.steps li{position:relative;padding-left:22px;opacity:0;animation:sIn .55s cubic-bezier(.2,.7,.2,1) forwards}
+.steps li::before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #fff}
+.steps .mono{font-size:12px;color:var(--soft)}.steps div+div{font-size:15px;color:var(--ink2);margin-top:2px}
+@keyframes sIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ans{border-left:1px solid var(--line);background:#fbfcfe;padding:30px;display:flex;flex-direction:column;gap:14px}
+.big{font-size:clamp(60px,6.4vw,92px);font-weight:700;line-height:1;letter-spacing:-.055em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.tag{padding:4px 9px;border-radius:7px;background:var(--co2);color:#9a3412}.tag.ok{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.fine{font-size:12px;color:var(--soft)}
+.fade{animation:fd .5s ease both}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.three div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.three b{display:block;font-size:16px;margin-bottom:4px}.three span{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.cbody{grid-template-columns:minmax(0,1fr)}.ans{border-left:0;border-top:1px solid var(--line)}.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="trace" data-tone="light">
+  <div class="wrap">
+    <div class="shead rv"><b>Live demonstration</b><span>Illustrative example · not client data</span></div>
+    <h2 class="h2 rv" style="max-width:900px">Agents don't fail on reasoning. <span class="serif" style="color:var(--ac)">They fail on context.</span></h2>
+    <p class="lede rv" style="margin-bottom:44px">Same model, same question. Flip the layer underneath and watch the trace change.</p>
+    <div class="con rv">
+      <div class="cbar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="seg" role="group" aria-label="Compare agent runs"><button type="button" id="mOff" aria-pressed="true">Without a context layer</button><button type="button" id="mOn" aria-pressed="false">With a context layer</button></div>
+        <span class="mono" style="font-size:12px;color:var(--soft)">agent.trace</span></div>
+      <div class="cbody">
+        <div class="q"><div class="ask"><span class="av" aria-hidden="true">FD</span><div><div style="font-size:13px;color:var(--mute)">A finance director asks the agent</div><p>What was gross margin in EMEA last quarter?<span class="car" aria-hidden="true">▍</span></p></div></div><ol class="steps" id="steps"></ol></div>
+        <div class="ans" id="ans" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="three rv"><div><b>Metrics</b><span>One written definition per number, with an owner and a version.</span></div><div><b>Entities</b><span>EMEA means the same 23 countries everywhere, in one spelling.</span></div><div><b>Access</b><span>Agents inherit the asker's role. No looser back door for bots.</span></div></div>
+  </div>
+</section>
+
+<style>
+#practice{background:#fff}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.tile{background:var(--bg);border-radius:28px;padding:clamp(22px,2.6vw,32px);position:relative;overflow:hidden;border:1px solid var(--line);opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.16,.8,.2,1),transform .9s cubic-bezier(.16,.8,.2,1),box-shadow .4s}
+.tile.in{opacity:1;transform:none}
+.tile:hover{box-shadow:0 30px 60px -40px rgba(20,30,80,.4)}
+.tl{font-size:13px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:8px}.tl i{width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.tile h3{font-size:clamp(22px,2vw,27px);line-height:1.15;margin-top:10px}
+.tile .d{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}.c8{grid-column:span 8}
+@media(max-width:1000px){.c7,.c5,.c4,.c8{grid-column:span 12}}
+.ar{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;margin-top:18px}
+.al{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.ab{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;min-height:54px;padding:10px 2px;font-weight:600;font-size:15px;color:var(--soft);transition:color .25s}
+.ab[aria-selected=true]{color:var(--ink)}.ab i{width:7px;height:7px;border-radius:50%;flex:none}.ab[aria-selected=true] i{background:var(--ac)}
+.ap{background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.ap h4{font-size:21px;letter-spacing:-.025em}
+.ap p{margin:0;font-size:15px;color:var(--ink2)}
+.ap .k{font-size:12px;font-weight:600;color:var(--ac);display:block;margin-bottom:2px}
+@media(max-width:620px){.ar{grid-template-columns:minmax(0,1fr)}}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:18px}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl label span{font-weight:500;color:var(--mute)}
+input[type=range]{width:100%;height:28px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;margin:2px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--p,50%),#dde1ec var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#dde1ec}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ac)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);margin-top:-8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.out{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kp div{background:var(--bg);border-radius:14px;padding:12px 14px}.kp b{display:block;font-size:22px;letter-spacing:-.03em}.kp span{font-size:12px;color:var(--mute)}
+.rw{display:grid;grid-template-columns:84px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.rw .br{height:12px;border-radius:6px;background:var(--co2);overflow:hidden}.rw .br i{display:block;height:100%;background:var(--ac);transition:width .5s}
+.rw .v{text-align:right;font-size:12px}
+@media(max-width:620px){.sim{grid-template-columns:minmax(0,1fr)}}
+.mx{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.mx button{border:1px solid var(--line);background:#fff;cursor:pointer;min-height:40px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;transition:all .2s}
+.mx button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rec{margin-top:14px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.rec .hd{padding:13px 16px;background:var(--ac2);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;color:#1f3bb8}
+.kv{display:grid;grid-template-columns:88px minmax(0,1fr);margin:0}
+.kv>*{padding:10px 16px;font-size:14px;border-top:1px solid var(--line)}.kv dt{color:var(--mute);font-size:13px}.kv dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.chips span{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--bg)}.chips em{font-style:normal;color:#a0a6b0;font-size:11px}
+.eng{position:relative;margin-top:16px;height:270px;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.eng svg{position:absolute;inset:0;width:100%;height:100%}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:150px}
+.cyl{width:96px;height:76px;margin:0 auto;position:relative}
+.cyl i{position:absolute;left:0;right:0;height:20px;border-radius:50%;border:1.5px solid var(--ink);background:#fff}
+.cyl i:nth-child(1){top:0;z-index:3;background:var(--ac2)}.cyl i:nth-child(2){top:28px;z-index:2}.cyl i:nth-child(3){top:56px;z-index:1}
+.cyl::before{content:"";position:absolute;left:0;right:0;top:10px;bottom:10px;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);background:#fff}
+.core b{display:block;margin-top:8px;font-size:13px}.core span{font-size:12px;color:var(--mute)}
+.en{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--line);background:#fff;cursor:pointer;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;font-size:14px;transition:all .25s;white-space:nowrap}
+.en[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.flow{stroke-dasharray:4 8;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-12}}
+.cd{background:var(--dk);color:#fff;border-color:var(--dk);display:flex;flex-direction:column;gap:14px}
+.cd .tl{color:#9aa1b5}.cd .tl i{background:var(--co)}
+.days{font-size:clamp(70px,7vw,104px);font-weight:700;line-height:.95;letter-spacing:-.055em}
+.cd p{margin:0;color:#c3c8d6;font-size:15px}
+.trk{height:6px;border-radius:3px;background:#272c3e;overflow:hidden;margin-top:6px}.trk i{display:block;height:100%;background:var(--co);width:0;transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.not{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.not div{border-radius:16px;background:#fff;border:1px solid var(--line);padding:16px;font-size:15px}
+.not s{color:var(--soft);text-decoration-thickness:1.5px}
+.not b{display:block;font-weight:600;margin-top:4px}
+@media(max-width:620px){.not{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="practice" data-tone="light">
+  <div class="wrap">
+    <div class="shead rv"><b>Practice</b><span>Described now · advisory opening 2028 · fixed fees, never hourly</span></div>
+    <h2 class="h2 rv" style="max-width:920px">Five areas, and the instruments <span class="serif">I think with.</span></h2>
+    <p class="lede rv" style="margin-bottom:44px">Every tile works. Move the sliders, pick a metric, switch the engine.</p>
+    <div class="bento">
+      <article class="tile c7">
+        <span class="tl"><i></i>Practice areas</span><h3>Where AI projects actually get stuck</h3>
+        <div class="ar"><div class="al" id="al" role="tablist" aria-label="Practice areas"></div><div class="ap" id="ap" role="tabpanel"></div></div>
+      </article>
+      <article class="tile c5">
+        <span class="tl"><i></i>Context layer · explorer</span><h3>What an agent reads before it writes a query</h3>
+        <div class="mx" id="mx" role="group" aria-label="Business terms"></div>
+        <div id="mrec" aria-live="polite"></div>
+        <p class="fine" style="margin:10px 0 0">Illustrative records, not client data.</p>
+      </article>
+      <article class="tile c7" id="cost">
+        <span class="tl"><i style="background:var(--co)"></i>Cost control · simulator</span><h3>Every AI dollar needs a cost owner</h3>
+        <p class="d">Your monthly spend and how much is attributed to a team. Coral is money nobody owns: the budget that gets cut first.</p>
+        <div class="sim">
+          <div class="ctl">
+            <div><label for="r1">Databricks DBUs <span class="mono" id="o1"></span></label><input type="range" id="r1" min="0" max="400" step="5" value="120"></div>
+            <div><label for="r2">Snowflake credits <span class="mono" id="o2"></span></label><input type="range" id="r2" min="0" max="400" step="5" value="80"></div>
+            <div><label for="r3">LLM tokens <span class="mono" id="o3"></span></label><input type="range" id="r3" min="0" max="200" step="5" value="45"></div>
+            <div><label for="r4">Attributed to a team <span class="mono" id="o4"></span></label><input type="range" id="r4" min="0" max="100" step="5" value="35"></div>
+            <div><label for="r5">Waste you expect to find <span class="mono" id="o5"></span></label><input type="range" id="r5" min="0" max="40" step="1" value="15"></div>
+          </div>
+          <div class="out" aria-live="polite">
+            <div class="kp"><div><b class="mono" id="k1"></b><span>monthly spend</span></div><div><b class="mono" id="k2" style="color:var(--co)"></b><span>with no owner</span></div><div><b class="mono" id="k3" style="color:var(--ac)"></b><span>a year back at your rate</span></div><div><b class="mono" id="k4"></b><span>LLM share</span></div></div>
+            <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+        </div>
+        <p class="fine" style="margin:12px 0 0">Your inputs and assumptions, in thousands of dollars a month. A model to think with, not a quote.</p>
+      </article>
+      <article class="tile c5">
+        <span class="tl"><i></i>Platforms · interoperability</span><h3>One copy of the data, many engines</h3>
+        <p class="d">OneLake and Snowflake read each other's Iceberg tables; Fabric serves Delta as Iceberg. The table never moves.</p>
+        <div class="eng" id="eng"><svg id="esvg" aria-hidden="true"></svg><div class="core"><div class="cyl" aria-hidden="true"><i></i><i></i><i></i></div><b class="mono">gold.orders</b><span>Delta · Iceberg</span></div></div>
+        <p id="edesc" style="margin:12px 0 0;font-size:14px;color:var(--ink2);min-height:44px" aria-live="polite"></p>
+      </article>
+      <article class="tile c4 cd">
+        <span class="tl"><i></i>EU AI Act · high-risk obligations</span>
+        <div class="days mono" id="days">—</div>
+        <p>days until Annex III obligations apply on 2 December 2027. Data governance is on the list.</p>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px;font-size:13px;color:#c3c8d6">
+          <div><b style="color:#fff">Dec 2027</b> · Annex III<div class="trk"><i id="tk1"></i></div></div>
+          <div><b style="color:#fff">Aug 2028</b> · Annex I<div class="trk"><i id="tk2"></i></div></div>
+        </div>
+        <span class="fine" style="color:#8a90a5">Future of Privacy Forum; Cloud Security Alliance</span>
+      </article>
+      <article class="tile c8">
+        <span class="tl"><i></i>What the practice is not</span><h3>Specialist by design. <span class="serif" style="color:var(--mute)">On purpose.</span></h3>
+        <div class="not">
+          <div><s>A generalist AI agency</s><b>The data, context, cost and governance layer only</b></div>
+          <div><s>Model training or research</s><b>Making the models you rent useful</b></div>
+          <div><s>Dashboard-only BI work</s><b>The semantic layer every dashboard and agent reads</b></div>
+          <div><s>Hourly staff augmentation</s><b>Fixed scope, fixed fee, outcome first</b></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+#work{background:var(--bg)}
+.case{border-radius:32px;background:var(--dk);color:#fff;padding:clamp(28px,4.4vw,56px);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px;position:relative;overflow:hidden}
+.case::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px}
+.case::after{content:"";position:absolute;right:-10%;top:-40%;width:65%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(47,91,255,.5),rgba(47,91,255,0))}
+.case>*{position:relative;z-index:1}
+.case .live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:#fff;color:var(--ink);padding:5px 11px;border-radius:999px}
+.case .live i{width:7px;height:7px;border-radius:50%;background:#16a34a}
+.case h3{font-size:clamp(28px,3vw,42px);line-height:1.06;margin:20px 0 14px}
+.case p{margin:0;color:#b7bbcc}
+.stk{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}.stk span{font-size:13px;padding:6px 11px;border-radius:10px;background:#1b1f2e;border:1px solid #2a2f44;color:#d6d9e6}
+.kps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#272c40;border-radius:20px;overflow:hidden;align-self:end}
+.kps div{background:#121522;padding:22px 18px}
+.kps b{display:block;font-size:clamp(32px,3.4vw,48px);letter-spacing:-.045em;line-height:1}
+.kps span{font-size:13px;color:#a5aabd}
+.howl{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#272c40;border-radius:18px;overflow:hidden}
+.howl div{background:#121522;padding:16px 18px;font-size:14px;color:#c7cbda}
+.howl b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+.filt{display:flex;gap:3px;padding:4px;border-radius:999px;background:#e6e9f2}
+.filt button{border:0;cursor:pointer;min-height:40px;padding:0 16px;border-radius:999px;background:transparent;font-size:14px;font-weight:600;transition:all .2s}
+.filt button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;min-height:250px;background:#fff;transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.card:hover{transform:translateY(-5px);box-shadow:0 30px 50px -30px rgba(20,30,80,.3)}
+.spark{height:64px;border-radius:14px;background:#f5f7ff;padding:14px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.spark i{display:block;height:7px;border-radius:4px;background:#dfe4ff}
+.status{align-self:flex-start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#eef0f6;color:var(--mute)}.status.p{background:var(--ac2);color:var(--ac)}
+.card h4{font-size:20px;letter-spacing:-.02em;line-height:1.2}
+.card p{margin:0;font-size:15px;color:var(--mute)}
+.card .pv{margin-top:auto;font-size:13px;color:var(--soft)}
+.whead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-top:64px}
+@media(max-width:980px){.case{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.howl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}.kps,.howl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="work" data-tone="light">
+  <div class="wrap">
+    <div class="shead rv"><b>Work</b><span>One live engagement · builds public from the first commit</span></div>
+    <h2 class="h2 rv" style="max-width:900px;margin-bottom:44px">One live engagement. <span class="serif">Everything else in the open.</span></h2>
+    <div class="case rv">
+      <div>
+        <span class="live"><i></i>Live · flagship engagement</span>
+        <h3>An Azure medallion lakehouse for a FTSE-listed group.</h3>
+        <p>Technical lead from ingestion to reporting, with metadata-driven pipelines doing the heavy lifting, so a small team runs a large estate without drowning in it.</p>
+        <div class="stk"><span>Data Factory</span><span>Databricks</span><span>Synapse</span><span>Power BI</span><span>PySpark</span><span>Delta Lake</span></div>
+      </div>
+      <div class="kps"><div><b class="mono" data-count="30" data-suf="+">30+</b><span>production pipelines</span></div><div><b class="mono" data-count="9">9</b><span>environments</span></div><div><b class="mono" data-count="80" data-suf="M+">80M+</b><span>rows per ETL cycle</span></div></div>
+      <div class="howl"><div><b>Ingest</b>Metadata-driven, config per source</div><div><b>Refine</b>Bronze, silver, gold on Delta</div><div><b>Serve</b>Synapse and Power BI models</div><div><b>Run</b>Team lead and Scrum Master</div></div>
+    </div>
+    <div class="whead rv"><div><h3 style="font-size:clamp(24px,2.4vw,32px)">Reference builds</h3><p class="lede" style="margin-top:8px;font-size:16px">Status labels are honest; the ambition is in the plan.</p></div><div class="filt" id="filt" role="group" aria-label="Filter builds"></div></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<style>
+#theses{background:#fff}
+.thg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,72px)}
+.thl{position:sticky;top:120px;align-self:start}
+.thl .cnt{margin-top:28px;font-size:clamp(64px,8vw,120px);font-weight:700;letter-spacing:-.06em;line-height:.9;color:var(--ac)}
+.thl .cnt span{color:#d3d7e4}
+.tli{list-style:none;margin:0;padding:0}
+.tli li{padding:clamp(26px,4vh,40px) 0;border-top:1px solid var(--line);opacity:.3;transition:opacity .5s}
+.tli li.on{opacity:1}
+.tli h3{font-size:clamp(24px,2.6vw,36px);line-height:1.1}
+.tli p{margin:12px 0 0;color:var(--ink2);max-width:560px}
+.tli .ess{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;color:var(--ac)}
+@media(max-width:900px){.thg{grid-template-columns:minmax(0,1fr)}.thl{position:static}.thl .cnt{display:none}.tli li{opacity:1}}
+</style>
+<section class="sec" id="theses" data-tone="light">
+  <div class="wrap">
+    <div class="shead rv"><b>Thesis</b><span>Each position becomes an essay · each essay ends with a decision</span></div>
+    <div class="thg">
+      <div class="thl"><h2 class="h2" style="font-size:clamp(34px,3.8vw,54px)">Eight positions, <span class="serif">defended in public.</span></h2><p class="lede" style="font-size:16px">Not predictions. Working positions, argued with evidence and revisited every year.</p><div class="cnt mono" id="tcnt">1<span>/8</span></div></div>
+      <ol class="tli" id="tli"></ol>
+    </div>
+  </div>
+</section>
+
+<style>
+#notes{background:var(--bg)}
+.nl{border-top:1px solid var(--line)}
+.nr{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:10px 32px;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--line);position:relative;isolation:isolate}
+.nr::before{content:"";position:absolute;left:-20px;right:-20px;top:0;bottom:0;border-radius:16px;background:#fff;z-index:-1;opacity:0;transform:scaleX(.98);transition:opacity .4s,transform .4s}
+.nr:hover::before{opacity:1;transform:none}
+.nr .t{font-size:14px;color:var(--mute)}
+.nr .h{font-size:clamp(21px,2.3vw,30px);font-weight:600;letter-spacing:-.025em;line-height:1.15;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.nr:hover .h{transform:translateX(10px)}
+.nr .s{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--mute)}
+@media(max-width:760px){.nr{grid-template-columns:minmax(0,1fr)}.nr .s{justify-self:start}}
+</style>
+<section class="sec" id="notes" data-tone="light">
+  <div class="wrap">
+    <div class="shead rv"><b>Notes</b><span>Every two weeks · publishing from December 2026</span></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:40px"><h2 class="h2 rv">Field notes, <span class="serif">for people who sign budgets.</span></h2></div>
+    <div class="nl rv" id="nl"></div>
+  </div>
+</section>
+
+<style>
+#about{background:#fff}
+.abg{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:start}
+.quote{font-size:clamp(34px,4.2vw,58px);line-height:1.06}
+.abt p{margin:0 0 16px;color:var(--ink2)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pills span,.pills a{font-size:14px;font-weight:500;background:var(--bg);border:1px solid var(--line);padding:9px 15px;border-radius:999px}
+.pills a:hover{background:var(--ac2);color:var(--ac)}
+.prin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:64px}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:24px;min-height:210px;display:flex;flex-direction:column;gap:10px}
+.pc h4{margin-top:auto;font-size:19px;letter-spacing:-.02em;line-height:1.2}
+.pc p{margin:0;font-size:14px;color:var(--mute)}
+.off{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.off div{border-radius:20px;padding:18px 20px;background:var(--dk);color:#fff;font-size:14px}
+.off b{display:block;font-size:17px;margin-bottom:2px}.off span{color:#a5aabd}
+@media(max-width:980px){.abg{grid-template-columns:minmax(0,1fr)}.prin,.off{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.prin,.off{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="about" data-tone="light">
+  <div class="wrap">
+    <div class="shead rv"><b>About</b><span>Bangalore · IST (UTC+5:30) · working with UK and EU estates</span></div>
+    <div class="abg">
+      <h2 class="quote serif rv" style="font-weight:400">“The person you speak to is the person who does the work.”</h2>
+      <div class="abt rv">
+        <p>Mohan Gowda T is a senior data engineer in Bangalore. He leads technical delivery on an Azure medallion lakehouse for a FTSE-listed group, as team lead and Scrum Master, and writes about the layer between enterprise data and the AI that depends on it.</p>
+        <p>The aim is simple: be the person heads of data call when the AI project stalls and nobody can say why.</p>
+        <div class="pills"><span>4× Microsoft Azure certified</span><span>Computer science, 9.0 GPA</span><a href="https://github.com/mohangowdatdev">GitHub</a><a href="https://www.linkedin.com/in/mohangowdat">LinkedIn</a></div>
+      </div>
+    </div>
+    <div class="prin">
+      <div class="pc rv"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#eaeeff"/><circle cx="22" cy="22" r="7" fill="#2f5bff"/></svg><h4>One person, end to end</h4><p>No hand-off from the pitch to a junior team.</p></div>
+      <div class="pc rv"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#eaeeff"/><path d="M12 30h20M12 22h14M12 14h8" stroke="#2f5bff" stroke-width="3" stroke-linecap="round"/></svg><h4>Numbers over adjectives</h4><p>Every claim carries a source, a date or a status label.</p></div>
+      <div class="pc rv"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#eaeeff"/><path d="M14 22l6 6 10-12" stroke="#2f5bff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Fixed scope, fixed fee</h4><p>Priced on the outcome. Never billed by the hour.</p></div>
+      <div class="pc rv"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#eaeeff"/><path d="M11 31l8-10 6 6 9-13" stroke="#2f5bff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h4>Built in the open</h4><p>Reference builds and checklists, public from day one.</p></div>
+    </div>
+    <div class="off rv"><div><b>Triathlon</b><span>Training, plus Hyrox</span></div><div><b>Guitar</b><span>Learning, and singing</span></div><div><b>Travel</b><span>A trip every six weeks or so</span></div><div><b>H.O.V.E.R</b><span>A gesture-controlled mouse, built in college</span></div></div>
+  </div>
+</section>
+
+<style>
+#contact{background:var(--ac);color:#fff;padding:clamp(96px,12vw,160px) 0 0;overflow:hidden;position:relative}
+#contact::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+#contact>*{position:relative}
+#contact .shead{border-color:rgba(255,255,255,.28);color:#d4dcff}#contact .shead b{color:#fff}
+#contact h2{font-size:clamp(42px,7vw,100px);line-height:.96;letter-spacing:-.055em;max-width:1100px}
+#contact .serif{color:#c9d4ff}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:56px;align-items:end}
+.cgrid p{margin:0;color:#e3e8ff;font-size:18px;max-width:460px}
+.form{display:flex;flex-wrap:wrap;gap:8px;padding:6px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px)}
+.form input{flex:1 1 220px;min-height:52px;border:0;border-radius:14px;padding:0 18px;font-size:16px;background:#fff;color:var(--ink)}
+.form button{min-height:52px;padding:0 24px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.word{margin-top:clamp(64px,9vw,120px);font-size:clamp(60px,15vw,230px);font-weight:800;letter-spacing:-.065em;line-height:.8;white-space:nowrap;color:rgba(255,255,255,.16);transform:translateX(var(--wx,0px));will-change:transform}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:26px 0 36px;font-size:14px;color:#d4dcff;border-top:1px solid rgba(255,255,255,.24)}
+.foot a:hover{color:#fff}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="contact" data-tone="blue">
+  <div class="wrap">
+    <div class="shead rv"><b>Contact</b><span>hello@mohangowdat.com · advisory opening 2028</span></div>
+    <h2 class="rv">Let's talk about the layer <span class="serif">under your AI.</span></h2>
+    <div class="cgrid">
+      <p class="rv">Until advisory opens, the best way in is the newsletter: one essay every two weeks, each ending with a decision you can make. Or write to hello@mohangowdat.com.</p>
+      <div class="rv" id="sbox">
+        <form class="form" id="form" novalidate><label for="em" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Email address</label><input id="em" type="email" placeholder="you@company.com" autocomplete="email"><button type="submit">Subscribe</button></form>
+        <p id="err" style="margin:10px 0 0 8px;font-size:14px;min-height:20px;color:#ffe1d1" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <div class="word" id="word" aria-hidden="true">Mohan Gowda T · Mohan Gowda T</div>
+  <div class="wrap"><div class="foot"><span>© 2026 Mohan Gowda T · Bangalore</span><span style="display:flex;gap:24px"><a href="https://github.com/mohangowdatdev">GitHub</a><a href="https://www.linkedin.com/in/mohangowdat">LinkedIn</a><a href="#top">Back to top ↑</a></span></div></div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const K = reduce ? 1 : 0.12;
+let VH = innerHeight;
+const progOf = el => { const r = el.getBoundingClientRect(); const t = r.height - VH; return t > 0 ? clamp(-r.top / t, 0, 1) : 0; };
+
+/* nav */
+const nav = $('#nav'), blob = $('#blob'), links = $$('#lk a'), pr = $('#pr'), tones = $$('[data-tone]');
+const mb = $('#mb'), sheet = $('#sheet');
+mb.addEventListener('click', () => { const o = !sheet.classList.contains('op'); sheet.classList.toggle('op', o); mb.setAttribute('aria-expanded', o); });
+sheet.addEventListener('click', e => { if (e.target.closest('a')){ sheet.classList.remove('op'); mb.setAttribute('aria-expanded', false); } });
+let lastTone = '', lastAct = null;
+function navUpdate(){
+  let tone = 'light';
+  for (const s of tones){ const r = s.getBoundingClientRect(); if (r.top <= 44 && r.bottom > 44) tone = s.dataset.tone; }
+  if (tone !== lastTone){ lastTone = tone; nav.classList.toggle('dark', tone === 'dark'); nav.classList.toggle('blue', tone === 'blue'); }
+  nav.classList.toggle('sm', scrollY > 40);
+  pr.style.strokeDashoffset = 69.1 * (1 - scrollY / Math.max(1, document.documentElement.scrollHeight - VH));
+  let act = null;
+  for (const a of links){ const s = document.querySelector(a.getAttribute('href')); if (!s) continue; const r = s.getBoundingClientRect(); if (r.top <= VH*.4 && r.bottom > VH*.4) act = a; }
+  if (act !== lastAct){ lastAct = act; links.forEach(a => a.classList.toggle('on', a === act)); if (act){ blob.style.opacity = 1; blob.style.left = act.offsetLeft + 'px'; blob.style.width = act.offsetWidth + 'px'; } else blob.style.opacity = 0; }
+}
+
+/* stack */
+const LAYERS = [
+  {n:'Sources',c:'#0b0b0f',t:[['SAP','#0a6ed1'],['Salesforce','#00a1e0'],['SharePoint','#038387'],['Files','#5a5d6b']],l:'ERP, CRM, files and SaaS, landed exactly as they are.',q:'Nothing is trustworthy yet, and that is fine.'},
+  {n:'Bronze',c:'#a46a2c',t:[['Data Factory','#0078d4'],['ADLS Gen2','#2f5bff'],['Parquet','#50a14f']],l:'Raw, append-only and replayable. Nothing fixed yet, nothing ever lost.',q:'If you cannot replay it, you cannot fix it.'},
+  {n:'Silver',c:'#7b8496',t:[['Databricks','#ff3621'],['PySpark','#e25a1c'],['Data contracts','#2f5bff']],l:'Cleaned, typed and conformed: one customer, one product, one calendar.',q:'Metadata-driven pipelines keep this alive with a small team.'},
+  {n:'Gold',c:'#c9a227',t:[['Delta Lake','#00add4'],['Synapse','#0078d4'],['Fabric','#117865']],l:'Business-ready tables built for the questions people actually ask.',q:'Built at the grain decisions are made.'},
+  {n:'Context layer',c:'#2f5bff',t:[['Semantic model','#f2c811'],['Purview','#0078d4'],['Unity Catalog','#ff3621'],['MCP','#0b0b0f']],l:'Governed metrics, entities and access rules: what margin means, who may see it, and where it came from.',q:'This is where most AI projects stall.'},
+  {n:'Copilot and agents',c:'#2f5bff',t:[['Copilot','#7b61ff'],['Foundry','#0078d4'],['Agents','#0b0b0f']],l:'The part everyone demos. It is only as good as the layers beneath it.',q:'It didn’t stall at the model. It stalled at the data.'}
+];
+const stackEl = $('#stack'), iso = $('#iso'), intro = $('#intro'), capt = $('#capt'), rail = $('#rail'), gapv = $('#gapv'), hint = $('#hint');
+const ini = s => s.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+iso.innerHTML = LAYERS.map((l,i) => `<div class="pl${i===4?' ctx':''}"><span class="nm">${l.n}</span><div class="dc">${l.t.map(([n,c]) => `<span><i style="background:${c}">${ini(n)}</i>${n}</span>`).join('')}</div></div>`).join('')
+  + [[16,24,0],[62,34,1.25],[36,70,2.5],[80,78,3.75]].map(([x,y,d],k)=>`<i class="dt" style="left:${x}%;top:${y}%;animation-delay:${d}s;${k===2?'background:#0b0b0f;box-shadow:none':''}"></i>`).join('');
+rail.innerHTML = LAYERS.map((l,i) => `<button type="button" data-i="${i}" aria-label="Layer ${i+1}: ${l.n}">${l.n}</button>`).join('');
+const planes = $$('#iso .pl'), railB = [...rail.children];
+const INTRO = .1;
+let sP = 0, curL = -2;
+function stackRender(p){
+  const mob = innerWidth < 900;
+  const base = mob ? 22 : 46, spread = mob ? 12 : 34;
+  const gap = base + clamp((p - .02) / .45, 0, 1) * spread;
+  for (let i = 0; i < planes.length; i++) planes[i].style.transform = `translateZ(${i*gap}px)`;
+  iso.style.setProperty('--rz', (-42 + p*12).toFixed(2) + 'deg');
+  iso.style.setProperty('--top', (5*gap + 20) + 'px');
+  gapv.textContent = 'layer gap ' + Math.round(gap) + 'px';
+  const io = clamp(1 - p / INTRO, 0, 1);
+  intro.style.opacity = io; intro.style.transform = `translateY(${((1-io)*-24).toFixed(1)}px)`; intro.style.visibility = io < .02 ? 'hidden' : 'visible';
+  capt.style.opacity = clamp((p - INTRO*.7) / (INTRO*.5), 0, 1);
+  hint.style.opacity = p > .02 ? 0 : 1;
+  const li = p < INTRO ? -1 : Math.min(5, Math.floor((p - INTRO) / ((1 - INTRO) / 6)));
+  if (li !== curL){
+    curL = li;
+    planes.forEach((pl,k) => { pl.classList.toggle('on', k === li); pl.classList.toggle('dim', li >= 0 && k > li); });
+    railB.forEach((b,k) => { b.classList.toggle('on', k === li); b.classList.toggle('done', k < li); });
+    if (li >= 0){ const l = LAYERS[li]; capt.innerHTML = `<div class="fade"><span class="lnum">Layer ${li+1} of 6</span><h2>${l.n}</h2><p>${l.l}</p><div class="tools">${l.t.map(t=>`<span>${t[0]}</span>`).join('')}</div><p class="th serif">${l.q}</p></div>`; }
+  }
+}
+rail.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, total = stackEl.offsetHeight - VH;
+  const top = stackEl.getBoundingClientRect().top + scrollY + (INTRO + (i + .5) * (1 - INTRO) / 6) * total;
+  scrollTo({top, behavior: reduce ? 'auto' : 'smooth'});
+});
+
+/* marquee */
+const MQ = ['Microsoft Fabric','Databricks','Azure Data Factory','Synapse','Power BI','Delta Lake','Apache Iceberg','Snowflake','Unity Catalog','Purview','PySpark','MCP','OneLake','dbt'];
+$('#mq').innerHTML = [...MQ,...MQ].map(m => `<span>${m}</span>`).join('');
+
+/* manifesto */
+const mfp = $('#mfp'), mfs = $('#manifesto');
+mfp.innerHTML = mfp.dataset.text.split(' ').map(w => { const em = /^~.*~$/.test(w); return `<span class="w${em?' em':''}">${w.replace(/~/g,'')}</span> `; }).join('');
+const words = $$('#mfp .w'); let lastN = -1;
+function manifesto(){ const p = clamp(progOf(mfs) * 1.2, 0, 1); const n = Math.round(p * words.length); if (n !== lastN){ lastN = n; words.forEach((w,i) => w.classList.toggle('on', i < n)); } }
+
+/* evidence reel */
+const EV = [
+  ['60%','of AI projects without AI-ready data will be abandoned through 2026.','Gartner','Feb 2025',60],
+  ['40%+','of agentic AI projects will be cancelled by the end of 2027, on cost, unclear value or weak risk controls.','Gartner','Jun 2025',40],
+  ['$746B','forecast spend on AI services in 2027, up 29.5%, heading for $1.2T by 2030.','Gartner','Sep, Nov 2026',62],
+  ['59%','of enterprises with $100M+ revenue are directing new budget to semantic layers.','Futurum','Mar 2026',59],
+  ['98%','of FinOps teams now manage AI spend, up from 31% two years earlier.','State of FinOps','2026',98],
+  ['40,000+','paid Microsoft Fabric customers, growing more than 60% a year.','Futurum','mid-2026',72]
+];
+const track = $('#track'), evs = $('#evidence'), rb = $('#rb'), rcount = $('#rcount');
+track.innerHTML = `<div class="ec ttl"><h2>The money moved to implementation. <span class="serif" style="color:#9fb2ff">The work stalls at one layer.</span></h2><p>Six figures, each with its source.</p></div>`
+  + EV.map(e => `<div class="ec"><b class="mono">${e[0]}</b><p>${e[1]}</p><div class="bar"><i style="--w:${e[4]}%"></i></div><div class="src"><span>${e[2]}</span><span>${e[3]}</span></div></div>`).join('')
+  + `<div class="ec end"><span style="font-size:13px;font-weight:600;color:#e3e8ff">So</span><h3>The value in AI has moved below the model.</h3><p>Definitions, pipelines, cost and evidence decide what ships.</p></div>`;
+const ecCount = track.children.length;
+let extra = 0, sR = 0, lastW = 0;
+function sizeReel(force){
+  if (!force && innerWidth === lastW) return;
+  lastW = innerWidth; VH = innerHeight;
+  extra = Math.max(0, track.scrollWidth - innerWidth);
+  evs.style.height = (VH + extra) + 'px';
+}
+function reelRender(p){
+  track.style.transform = `translate3d(${(-p * extra).toFixed(1)}px,0,0)`;
+  rb.style.width = (p*100).toFixed(1) + '%';
+  rcount.textContent = Math.min(ecCount, 1 + Math.round(p * (ecCount - 1))) + ' / ' + ecCount;
+}
+
+/* trace */
+const RUNS = {
+  off:{steps:[['search_tables("margin")','Finds three candidates: fin_margin_v2, sales_gm and pbi_gross_margin_final.','#cfd2dc'],['pick(sales_gm)','Chooses the one with no owner, last refreshed 41 days ago.','#e8590c'],['join(region = "EMEA")','Half the rows say Europe, so 18% of revenue silently disappears.','#e8590c'],['respond()','Returns a number with no definition, no source and full confidence.','#e8590c']],
+    ans:`<span style="font-size:13px;color:var(--mute)">Answer</span><div class="big" style="color:var(--co)">41.2%</div><p style="margin:0;color:var(--mute);font-size:15px">Confident, unsourced and wrong. Nobody can say which definition it used.</p><div class="tags mono"><span class="tag">no owner</span><span class="tag">no lineage</span><span class="tag">18% of rows dropped</span></div>`},
+  on:{steps:[['resolve_metric("gross margin")','Maps to gross_margin v3, owned by Finance, with one written definition.','#0b0b0f'],['resolve_entity("EMEA")','Uses the conformed region: 23 countries, one spelling.','#0b0b0f'],['check_access(role)','This user may read finance aggregates. Row-level rules applied.','#0b0b0f'],['respond(with_lineage)','Returns the figure with its definition and the path it came from.','#2f5bff']],
+    ans:`<span style="font-size:13px;color:var(--mute)">Answer</span><div class="big">36.8%</div><p style="margin:0;color:var(--mute);font-size:15px">Finance's definition, the agreed region, and a trail anyone can audit.</p><span style="font-size:13px;color:var(--mute);margin-top:6px">Lineage</span><div class="tags mono">${['ERP','bronze','silver','gold','gross_margin v3'].map((n,i,a)=>`<span class="tag ok">${n}</span>${i<a.length-1?'<span style="color:#b5b8c4">→</span>':''}`).join('')}</div>`}
+};
+const mOff = $('#mOff'), mOn = $('#mOn');
+function run(k){
+  mOff.setAttribute('aria-pressed', k==='off'); mOn.setAttribute('aria-pressed', k==='on');
+  $('#steps').innerHTML = RUNS[k].steps.map((s,i) => `<li style="--c:${s[2]};animation-delay:${i*.35}s"><div class="mono">${s[0]}</div><div>${s[1]}</div></li>`).join('');
+  $('#ans').innerHTML = `<div class="fade" style="animation-delay:1.4s;display:flex;flex-direction:column;gap:14px">${RUNS[k].ans}</div><p class="fine" style="margin-top:auto">Illustrative example. Not client data.</p>`;
+}
+mOff.addEventListener('click', () => run('off')); mOn.addEventListener('click', () => run('on'));
+run('off');
+const traceObs = new IntersectionObserver((es,o) => { if (es[0].isIntersecting){ run('off'); o.disconnect(); } }, {threshold:.4});
+traceObs.observe($('.con'));
+
+/* practice areas */
+const AREAS = [
+  ['AI-ready data foundations','Platform modernisation onto Fabric, Databricks or Snowflake, with metadata-driven pipelines and data quality built in.','A Synapse decision is looming, or two reports disagree.','A governed foundation and a migration plan by workload.'],
+  ['Context layers for AI agents','Semantic models, governed metrics and entities, retrieval, and agent access to enterprise data over MCP.','A Copilot or agent rollout stalled after the demo.','One definition per metric, access rules agents respect, evaluations.'],
+  ['Data and AI cost control','DBUs, Snowflake credits and LLM tokens attributed to teams and outcomes, then the waste removed.','The bill is up sharply and nobody can say why.','Spend with owners, waste removed, guardrails in place.'],
+  ['AI governance engineering','Lineage, access control and audit evidence for agents and EU AI Act obligations.','High-risk obligations apply from 2 December 2027.','An evidence pack an auditor can actually use.'],
+  ['Fractional data leadership','Architecture reviews, hiring support and delivery oversight.','Two to ten data people, nobody owns the architecture.','Decisions written down and delivery that holds its dates.']
+];
+const al = $('#al'), ap = $('#ap');
+al.innerHTML = AREAS.map((a,i) => `<button type="button" role="tab" class="ab" id="at${i}" aria-selected="false" aria-controls="ap">${a[0]}<i aria-hidden="true"></i></button>`).join('');
+function area(i){
+  [...al.children].forEach((b,k) => { b.setAttribute('aria-selected', k===i); b.tabIndex = k===i ? 0 : -1; });
+  const a = AREAS[i]; ap.setAttribute('aria-labelledby','at'+i);
+  ap.innerHTML = `<div class="fade" style="display:flex;flex-direction:column;gap:14px"><h4>${a[0]}</h4><p>${a[1]}</p><p><span class="k">When it comes up</span>${a[2]}</p><p><span class="k">What exists afterwards</span>${a[3]}</p></div>`;
+}
+al.addEventListener('click', e => { const b = e.target.closest('button'); if (b) area([...al.children].indexOf(b)); });
+al.addEventListener('keydown', e => { const i = [...al.children].findIndex(b => b.getAttribute('aria-selected') === 'true'); const d = /Down|Right/.test(e.key) ? 1 : /Up|Left/.test(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const n = (i + d + 5) % 5; area(n); al.children[n].focus(); });
+area(1);
+
+/* explorer */
+const M = {
+  'Gross margin':{id:'gross_margin v3',own:'Finance',def:'(Net revenue − cost of goods sold) ÷ net revenue, after rebates.',ent:['Region','Product line','Customer'],acc:'Finance and leadership; agents inherit the asker’s role.',lin:['ERP','bronze','silver','gold.sales']},
+  'Active customer':{id:'active_customer v2',own:'Commercial',def:'A customer with at least one invoiced order in the last 12 months.',ent:['Customer','Account','Region'],acc:'Commercial and service roles; personal data masked for agents.',lin:['CRM','ERP','silver','gold.customers']},
+  'On-time delivery':{id:'otd_rate v1',own:'Operations',def:'Orders delivered on or before the promised date ÷ all delivered orders.',ent:['Site','Carrier','Order'],acc:'Operations roles; site managers see their own sites only.',lin:['WMS','bronze','silver','gold.orders']}
+};
+const mx = $('#mx'), mrec = $('#mrec');
+mx.innerHTML = Object.keys(M).map(k => `<button type="button">${k}</button>`).join('');
+function metric(k){
+  [...mx.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === k));
+  const m = M[k];
+  mrec.innerHTML = `<div class="rec fade"><div class="hd"><b class="mono" style="font-weight:500">${m.id}</b><span style="font-size:12px">Owner: ${m.own}</span></div><dl class="kv"><dt>Definition</dt><dd>${m.def}</dd><dt>Entities</dt><dd class="chips">${m.ent.map(e=>`<span>${e}</span>`).join('')}</dd><dt>Access</dt><dd>${m.acc}</dd><dt>Lineage</dt><dd class="chips mono">${m.lin.map((l,i,a)=>`<span>${l}</span>${i<a.length-1?'<em>→</em>':''}`).join('')}</dd></dl></div>`;
+}
+mx.addEventListener('click', e => { const b = e.target.closest('button'); if (b) metric(b.textContent); });
+metric('Gross margin');
+
+/* simulator */
+const R = [1,2,3,4,5].map(i => $('#r'+i));
+const fmt = k => k >= 1000 ? '$' + (k/1000).toFixed(1) + 'M' : '$' + Math.round(k) + 'k';
+function sim(){
+  R.forEach(r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'));
+  const [db,sf,tk,cov,w] = R.map(r => +r.value), tot = db + sf + tk, mx2 = Math.max(db,sf,tk,1);
+  $('#o1').textContent = '$'+db+'k'; $('#o2').textContent = '$'+sf+'k'; $('#o3').textContent = '$'+tk+'k'; $('#o4').textContent = cov+'%'; $('#o5').textContent = w+'%';
+  $('#k1').textContent = fmt(tot); $('#k2').textContent = fmt(tot*(1-cov/100)); $('#k3').textContent = fmt(tot*w/100*12); $('#k4').textContent = tot ? Math.round(tk/tot*100)+'%' : '0%';
+  $('#rows').innerHTML = [['Databricks',db],['Snowflake',sf],['LLM tokens',tk]].map(([n,v]) => `<div class="rw"><span>${n}</span><span class="br" style="width:${Math.max(6, v/mx2*100)}%"><i style="width:${cov}%"></i></span><span class="v mono">$${v}k</span></div>`).join('');
+}
+R.forEach(r => r.addEventListener('input', sim)); sim();
+
+/* engines */
+const E = [['Fabric',.18,.2,'Fabric reads gold.orders from OneLake directly, and serves the same Delta table to anything that speaks Iceberg.'],['Databricks',.82,.2,'Databricks reads the same Delta table through Unity Catalog. No copy, no second pipeline to keep in sync.'],['Snowflake',.5,.86,'Snowflake reads the table as Iceberg from OneLake. Two platforms, one copy, one set of definitions above it.']];
+const eng = $('#eng'), esvg = $('#esvg'); let ei = 0;
+eng.insertAdjacentHTML('beforeend', E.map((e,i) => `<button type="button" class="en" data-i="${i}" style="left:${e[1]*100}%;top:${e[2]*100}%">${e[0]}</button>`).join(''));
+function drawEng(){ const W = eng.clientWidth, H = eng.clientHeight; esvg.setAttribute('viewBox', `0 0 ${W} ${H}`); esvg.innerHTML = E.map((e,i) => `<line x1="${e[1]*W}" y1="${e[2]*H}" x2="${W/2}" y2="${H/2}" stroke="${i===ei?'#2f5bff':'#cfd3de'}" stroke-width="${i===ei?2:1.5}" class="${i===ei?'flow':''}"/>`).join(''); }
+function engine(i){ ei = i; eng.querySelectorAll('.en').forEach((b,k) => b.setAttribute('aria-pressed', k===i)); $('#edesc').textContent = E[i][3]; drawEng(); }
+eng.addEventListener('click', e => { const b = e.target.closest('.en'); if (b) engine(+b.dataset.i); });
+const engRO = new ResizeObserver(drawEng); engRO.observe(eng); engine(0);
+
+/* countdown */
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const d1 = new Date(2027,11,2), d2 = new Date(2028,7,2), st0 = new Date(2024,7,1);
+$('#days').textContent = Math.max(0, Math.round((d1 - today) / 864e5)).toLocaleString();
+
+/* builds */
+const BUILDS = [
+  ['Earlybird','In progress','A job-intelligence pipeline for data, AI and security roles, with postings parsed by an LLM. The early bird gets the job.','applied AI, pipelines',[70,52,34]],
+  ['Synapse-to-Fabric migration accelerator','Planned','An assessment script, a readiness checklist and the migration patterns that come up every time.','platform modernisation',[40,66,28]],
+  ['Context layer for agents','Planned','A semantic model, an MCP server over governed metrics, and an evaluation harness to keep it honest.','context layers, agents',[58,30,62]],
+  ['Data and AI cost attribution toolkit','Planned','Databricks system tables and Snowflake usage views turned into per-team cost dashboards.','cost control',[34,74,46]],
+  ['One copy, many engines','Planned','The same Iceberg and Delta tables served to Fabric, Databricks and Snowflake without copying.','interoperability',[62,44,70]],
+  ['State of AI-ready data','Planned','An annual report on where enterprise data stands. First edition targeted for late 2027.','authority',[48,58,36]]
+];
+const filt = $('#filt'), cards = $('#cards');
+filt.innerHTML = ['All','In progress','Planned'].map(f => `<button type="button" aria-pressed="${f==='All'}">${f}</button>`).join('');
+function builds(f){
+  [...filt.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === f));
+  cards.innerHTML = BUILDS.filter(b => f === 'All' || b[1] === f).map((b,i) => { const p = b[1] === 'In progress'; return `<article class="card fade" style="animation-delay:${i*.06}s"><div class="spark" aria-hidden="true">${b[4].map((w,k)=>`<i style="width:${w}%;${k===0?`background:${p?'#2f5bff':'#c9d3ff'}`:''}"></i>`).join('')}</div><span class="status${p?' p':''}">${b[1]}</span><h4>${b[0]}</h4><p>${b[2]}</p><p class="pv">Proves: ${b[3]}</p></article>`; }).join('');
+}
+filt.addEventListener('click', e => { const b = e.target.closest('button'); if (b) builds(b.textContent); });
+builds('All');
+
+/* theses */
+const TH = [
+  ['Your AI project didn’t stall at the model. It stalled at the data.','Models are commodities you rent. Clean, governed data with agreed meaning is the part you cannot buy.'],
+  ['Don’t roll out Copilot until your semantic model is fixed.','Copilot reads your Power BI semantic models, so weak business definitions become visible to every user at once.'],
+  ['Synapse to Fabric is a decision, not a lift-and-shift.','Microsoft has set the direction. What you move, rebuild or retire is still your call, made workload by workload.'],
+  ['Metadata-driven pipelines are the only ones a small team can scale.','One framework configured per source beats a hundred hand-built pipelines that each need a person.'],
+  ['Agents don’t fail on reasoning. They fail on context.','Give an agent three definitions of margin and it will confidently choose one. The demo above is that failure.'],
+  ['Every AI dollar needs a cost owner.','Data and AI spend without attribution is a budget waiting to be cut.'],
+  ['Governance is an engineering problem, not a policy document.','Regulators will ask for lineage, access logs and evidence, not slides.'],
+  ['One copy of the data, many engines.','Open table formats end the warehouse-versus-lakehouse argument. The real work is in the layer above.']
+];
+const tli = $('#tli'), tcnt = $('#tcnt');
+tli.innerHTML = TH.map((t,i) => `<li><h3>${t[0]}</h3><p>${t[1]}</p><span class="ess">${i < 2 ? 'Essay in draft' : 'Essay planned'}</span></li>`).join('');
+const thItems = [...tli.children]; let thOn = -1;
+function theses(){
+  if (innerWidth < 900) return;
+  const r0 = tli.getBoundingClientRect(); if (r0.bottom < 0 || r0.top > VH) return;
+  let best = 0, bd = 1e9;
+  thItems.forEach((li,i) => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height/2 - VH*.5); if (d < bd){ bd = d; best = i; } });
+  if (best !== thOn){ thOn = best; thItems.forEach((li,i) => li.classList.toggle('on', i === best)); tcnt.innerHTML = `${best+1}<span>/8</span>`; }
+}
+
+/* notes */
+const NOTES = [['AI-ready data','Your AI project didn’t stall at the model','In draft'],['Platforms','Synapse to Fabric is a decision, not a lift-and-shift','In draft'],['Context layers','What a semantic layer is, for people who sign budgets','Planned'],['Cost control','Every AI dollar needs a cost owner','Planned'],['Context layers','MCP for enterprise data: access without giving away the warehouse','Planned']];
+$('#nl').innerHTML = NOTES.map(n => `<a class="nr" href="#notes"><span class="t">${n[0]}</span><span class="h">${n[1]}</span><span class="s">${n[2]}</span></a>`).join('');
+
+/* subscribe */
+$('#form').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('#em').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ $('#err').textContent = 'That email address doesn’t look right.'; $('#em').focus(); return; }
+  $('#sbox').innerHTML = '<p class="fade" style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em">You’re on the list.</p><p style="margin:8px 0 0;font-size:13px;color:#d4dcff">Demo form: nothing was sent.</p>';
+});
+
+/* reveals + counts */
+function countUp(el){ const n = +el.dataset.count, s = el.dataset.suf || ''; if (reduce) return; const t0 = performance.now(); const f = t => { const p = Math.min(1,(t-t0)/1300); el.textContent = Math.round(n*(1-Math.pow(1-p,3))) + s; if (p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+const revObs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(countUp);
+  if (e.target.classList.contains('cd')) setTimeout(() => { $('#tk1').style.width = clamp((today-st0)/(d1-st0)*100,0,100)+'%'; $('#tk2').style.width = clamp((today-st0)/(d2-st0)*100,0,100)+'%'; }, 200);
+  revObs.unobserve(e.target);
+}), {threshold:.1, rootMargin:'0px 0px -6% 0px'});
+$$('.rv,.tile').forEach((el,i) => { if (el.classList.contains('tile')) el.style.transitionDelay = (i%3)*.07 + 's'; revObs.observe(el); });
+
+/* closing wordmark */
+const word = $('#word'), contact = $('#contact');
+
+/* single smoothed frame loop */
+function frame(){
+  const tS = progOf(stackEl), tR = progOf(evs);
+  sP += (tS - sP) * K; if (Math.abs(tS - sP) < .0005) sP = tS;
+  sR += (tR - sR) * K; if (Math.abs(tR - sR) < .0005) sR = tR;
+  stackRender(sP); reelRender(sR);
+  navUpdate(); manifesto(); theses();
+  if (!reduce){ const c = contact.getBoundingClientRect(); if (c.top < VH) word.style.setProperty('--wx', ((c.top - VH) * .3).toFixed(1) + 'px'); }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => sizeReel(false));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sizeReel(true));
+sizeReel(true);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
