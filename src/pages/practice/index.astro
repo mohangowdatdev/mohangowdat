@@ -1,0 +1,183 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import Faq from '@/components/Faq.astro';
+import { AREAS, METHOD, OFFERS, NOT, AUDIENCE, TRIGGERS } from '@/data/practice';
+import { SIGNALS } from '@/data/layer';
+import { SITE } from '@/data/site';
+import { faqNode, ids } from '@/lib/schema';
+
+const faq = [
+  { q: 'When does the advisory practice open?', a: 'In 2028. Until then the practice areas are described here so you can see how the work is done, and the work itself is published in the open: the thesis, an essay every two weeks and reference builds. Subscribe or write in if a conversation would help.' },
+  { q: 'How are engagements priced?', a: 'Fixed fees and retainers, never hourly. Every engagement starts with a two-week diagnostic at a fixed fee; later phases are scoped from it with a fixed price per phase. Cost-control work can be priced as a share of verified savings.' },
+  { q: 'Who does the work?', a: 'The person you speak to is the person who does the work. There is no hand-off from a pitch to a junior team.' },
+  { q: 'Do you work only on Microsoft platforms?', a: 'Microsoft first, because that is where most UK and European estates are: Fabric, Databricks on Azure, Data Factory, Synapse and Power BI. The designs are built on open table formats, so Snowflake and the AWS data stack fit alongside.' },
+  { q: 'What size of company is the practice for?', a: 'Mid-market to lower enterprise, with data teams of two to ten people and no dedicated platform architect. UK and EU first, then the US.' },
+  { q: 'What does the two-week diagnostic produce?', a: 'A scored review of the six signals (quality, lineage, definitions, access, cost and evidence), a risk register, and a 90-day plan with the first moves ranked by value and effort.' },
+  ...AREAS.flatMap((a) => a.faq.slice(0, 1)),
+];
+---
+<Base
+  title="Practice: five ways into the data and context layer"
+  description="AI-ready data, context layers for agents, data and AI cost control, AI governance and fractional data leadership. Fixed fees, never hourly. Advisory from 2028."
+  path="/practice"
+  pageType="CollectionPage"
+  trail={[{ name: 'Practice', path: '/practice' }]}
+  schema={[faqNode(faq, `${SITE.url}/practice`), { '@type': 'ItemList', name: 'Practice areas', itemListElement: AREAS.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/practice/${a.slug}`, name: a.name })) }, { '@type': 'Service', '@id': `${SITE.url}/practice#diagnostic`, name: 'AI-readiness diagnostic', serviceType: 'Data and AI consulting', provider: { '@id': ids.practice }, description: OFFERS[0].detail, areaServed: ['United Kingdom', 'European Union', 'United States'] }]}
+  keywords={['data and AI consulting', 'AI readiness assessment', 'Fabric migration consultant', 'context layer', 'FinOps for Databricks', 'EU AI Act data governance']}
+>
+  <PageHead eyebrow={`Practice · ${SITE.advisory}`} crumbs={[{ name: 'Practice' }]}>
+    <h1 class="h1">One layer. <span class="serif">Five ways in.</span></h1>
+    <p class="lede-lg">Every engagement works on the same thing: the layer between your data and the AI that depends on it. The five practice areas are where clients usually enter, depending on what broke first.</p>
+    <div class="hstats mono">
+      <span><b>5</b> practice areas</span><span><b>6</b> signals scored</span><span><b>2</b>-week diagnostic first</span><span><b>0</b> hourly billing</span>
+    </div>
+  </PageHead>
+
+  <section class="sec paper" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="01" title="Practice areas" meta="Described now · offered from 2028" />
+      <div class="areas">
+        {AREAS.map((a, i) => (
+          <a class={`acard rv rv-d${i % 3}`} href={`/practice/${a.slug}`}>
+            <div class="top"><span class="n mono">{a.n}</span><span class="role mono">{a.role}</span></div>
+            <h2>{a.name}</h2>
+            <p class="promise">{a.promise}</p>
+            <p class="sum">{a.summary}</p>
+            <div class="sig">{SIGNALS.map((s) => <span class={a.signals.includes(s.key) ? 'on' : ''} title={s.name}>{s.name}</span>)}</div>
+            <span class="go">Read more <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+        <a class="acard check rv" href="/readiness">
+          <div class="top"><span class="n mono">↳</span><span class="role mono">Start here</span></div>
+          <h2>Not sure where you’d enter?</h2>
+          <p class="sum">Score your estate against the six signals in about four minutes. The result points at the practice area to start with.</p>
+          <span class="go">Take the readiness check <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="02" title="Who it is for" meta="Mid-market to enterprise · UK and EU first · Microsoft-heavy estates" />
+      <h2 class="h2 rv" style="max-width:900px">Written for the people <span class="serif">who sign the budget.</span></h2>
+      <div class="who">
+        {AUDIENCE.map((w) => <article class="wc rv"><h3>{w.who}</h3><q>{w.quote}</q><p>{w.need}</p></article>)}
+      </div>
+      <div class="trig rv">
+        <h3>You’ll recognise the moment.</h3>
+        <ul>{TRIGGERS.map((t) => <li>{t}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec paper" id="method" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="03" title="Method" meta="Diagnose · design · build · hand over" />
+      <h2 class="h2 rv" style="max-width:900px">Every engagement starts with <span class="serif">two weeks of evidence.</span></h2>
+      <ol class="method">
+        {METHOD.map((m) => (
+          <li class="rv"><span class="n mono">{m.n}</span><div><h3>{m.name} <span class="mono len">{m.length}</span></h3><p>{m.detail}</p></div><span class="art">{m.artefact}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec tone-dark" id="offers" data-tone="dark">
+    <div class="wrap">
+      <SectionHead ix="04" title="Offers" meta={`${SITE.advisory} · fixed fees · no public prices yet`} />
+      <h2 class="h2 rv" style="max-width:900px">Six offers. <span class="serif" style="color:#9fb2ff">One entry point.</span></h2>
+      <p class="lede rv" style="margin-top:18px">The offer ladder that opens in 2028. Every client enters through the diagnostic; everything after it is scoped from the evidence.</p>
+      <div class="ladder">
+        {OFFERS.map((o, i) => (
+          <div class={`rung rv${i === 0 ? ' first' : ''}`}>
+            <span class="n mono">{o.n}</span>
+            <div><h3>{o.name}</h3><p>{o.detail}</p></div>
+            <div class="meta"><span class="mono">{o.length}</span><span>{o.pricing}</span></div>
+          </div>
+        ))}
+      </div>
+      <div class="not rv">
+        <h3>What the practice is not</h3>
+        <ul>{NOT.map((n) => <li><s>{n.not}</s><span>{n.is}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec paper" id="faq" data-tone="light">
+    <div class="wrap fq">
+      <div>
+        <SectionHead ix="05" title="Questions" meta="Practice FAQ" />
+        <h2 class="h2 rv">Before you <span class="serif">write in.</span></h2>
+      </div>
+      <Faq items={faq} name="practice-faq" />
+    </div>
+  </section>
+
+  <ContactBand ix="06" />
+</Base>
+
+<style>
+  .hstats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 34px; font-size: 13px; color: var(--mute); }
+  .hstats b { color: var(--ac); font-size: 15px; font-weight: 500; margin-right: 4px; }
+  .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .acard { display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 26px; border: 1px solid var(--line); background: var(--bg); min-height: 380px; transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s, background 0.3s; }
+  .acard:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--ac-3); background: var(--paper); }
+  .top { display: flex; justify-content: space-between; font-size: 12px; }
+  .top .n { color: var(--ac); } .top .role { color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .acard h2 { font-size: 26px; letter-spacing: -0.03em; line-height: 1.1; margin-top: 8px; }
+  .promise { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.3; color: var(--ink-2); }
+  .sum { font-size: 14.5px; color: var(--mute); }
+  .sig { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 10px; }
+  .sig span { font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--paper); color: var(--soft); border: 1px solid var(--line); }
+  .sig span.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+  .go { font-size: 14px; font-weight: 600; color: var(--ac); }
+  .acard.check { background: var(--ac); color: #fff; border-color: var(--ac); }
+  .acard.check .top .n, .acard.check .top .role, .acard.check .sum, .acard.check .go { color: #e3e8ff; }
+  .acard.check .go { margin-top: auto; }
+  .acard.check:hover { background: var(--ac-ink); }
+  @media (max-width: 1000px) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .areas { grid-template-columns: minmax(0, 1fr); } .acard { min-height: 0; } }
+
+  .who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
+  .wc { background: var(--paper); border: 1px solid var(--line); border-radius: 26px; padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 260px; }
+  .wc h3 { font-size: 24px; }
+  .wc q { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.3; color: var(--ink-2); quotes: '“' '”'; }
+  .wc p { margin-top: auto; font-size: 14px; color: var(--mute); padding-top: 14px; border-top: 1px solid var(--line); }
+  .trig { margin-top: 16px; background: var(--dk); color: #fff; border-radius: 26px; padding: clamp(22px, 3vw, 34px); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px; align-items: center; }
+  .trig h3 { font-size: clamp(22px, 2.2vw, 28px); }
+  .trig ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .trig li { font-size: 14px; padding: 10px 14px; border-radius: 12px; background: #1b1e2b; border: 1px solid #2a2e3f; color: #dfe2ee; }
+  @media (max-width: 900px) { .who, .trig { grid-template-columns: minmax(0, 1fr); } .wc { min-height: 0; } }
+
+  .method { list-style: none; margin: 44px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .method li { display: grid; grid-template-columns: 60px minmax(0, 1fr) minmax(0, 260px); gap: 20px; align-items: baseline; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .method .n { color: var(--ac); font-size: 14px; }
+  .method h3 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.03em; }
+  .method .len { font-size: 12px; color: var(--soft); font-weight: 400; letter-spacing: 0; margin-left: 10px; vertical-align: 0.4em; }
+  .method p { margin-top: 8px; color: var(--mute); max-width: 620px; }
+  .method .art { font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); justify-self: start; }
+  @media (max-width: 900px) { .method li { grid-template-columns: 40px minmax(0, 1fr); } .method .art { grid-column: 2; } }
+
+  .ladder { margin-top: 44px; display: grid; gap: 1px; background: var(--dk-line); border-radius: 22px; overflow: hidden; border: 1px solid var(--dk-line); }
+  .rung { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 240px); gap: 20px; align-items: center; padding: 22px 24px; background: var(--dk-2); }
+  .rung.first { background: #1b2350; }
+  .rung .n { color: #9fb2ff; font-size: 14px; }
+  .rung h3 { font-size: 20px; letter-spacing: -0.02em; }
+  .rung p { margin-top: 4px; font-size: 14.5px; color: #a9aec0; }
+  .rung .meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #c3c8d6; text-align: right; }
+  .rung .meta .mono { color: #fff; }
+  @media (max-width: 760px) { .rung { grid-template-columns: 36px minmax(0, 1fr); } .rung .meta { grid-column: 2; text-align: left; } }
+  .not { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 24px; align-items: center; }
+  .not h3 { font-size: 22px; }
+  .not ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .not li { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--dk-line); font-size: 14.5px; display: flex; flex-direction: column; gap: 2px; }
+  .not s { color: #7f859b; text-decoration-color: var(--co); }
+  @media (max-width: 900px) { .not, .not ul { grid-template-columns: minmax(0, 1fr); } }
+
+  .fq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  @media (max-width: 900px) { .fq { grid-template-columns: minmax(0, 1fr); } }
+</style>

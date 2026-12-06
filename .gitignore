@@ -29,3 +29,6 @@ dist-ssr
 # Local Worker secrets (wrangler dev)
 .dev.vars
 .dev.vars.*
+
+# Astro
+.astro

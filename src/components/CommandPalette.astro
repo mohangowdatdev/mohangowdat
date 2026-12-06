@@ -1,0 +1,153 @@
+---
+import { AREAS } from '@/data/practice';
+import { GLOSSARY } from '@/data/glossary';
+import { THESES } from '@/data/theses';
+import { getCollection } from 'astro:content';
+
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+type Cmd = { group: string; label: string; hint?: string; href?: string; action?: string; keywords?: string };
+const cmds: Cmd[] = [
+  { group: 'Pages', label: 'Home', href: '/', keywords: 'start front' },
+  { group: 'Pages', label: 'Practice', hint: 'Five areas, one layer', href: '/practice', keywords: 'services consulting advisory offers' },
+  { group: 'Pages', label: 'Thesis', hint: 'The long-form argument', href: '/thesis', keywords: 'paper argument why' },
+  { group: 'Pages', label: 'Work', hint: 'Flagship and reference builds', href: '/work', keywords: 'projects case study builds' },
+  { group: 'Pages', label: 'Field notes', hint: 'Essays', href: '/notes', keywords: 'blog essays writing' },
+  { group: 'Pages', label: 'About', href: '/about', keywords: 'bio mohan' },
+  { group: 'Pages', label: 'Résumé', hint: 'Experience and skills', href: '/resume', keywords: 'cv resume skills hire hiring experience' },
+  { group: 'Pages', label: 'Contact', href: '/contact', keywords: 'email newsletter subscribe' },
+  { group: 'Tools', label: 'AI-readiness check', hint: '18 questions, six signals', href: '/readiness', keywords: 'assessment quiz score diagnostic' },
+  { group: 'Tools', label: 'Glossary', hint: `${GLOSSARY.length} terms`, href: '/glossary', keywords: 'definitions terms' },
+  ...AREAS.map((a) => ({ group: 'Practice areas', label: a.name, hint: a.short, href: `/practice/${a.slug}`, keywords: a.platforms.join(' ') })),
+  ...notes.map((n) => ({ group: 'Notes', label: n.data.title, hint: n.data.cluster, href: `/notes/${n.id}` })),
+  ...THESES.map((t) => ({ group: 'Theses', label: `${t.n}. ${t.title}`, href: `/thesis#thesis-${t.n}` })),
+  ...GLOSSARY.map((g) => ({ group: 'Glossary', label: g.term, hint: g.group, href: `/glossary#${g.slug}`, keywords: (g.aka ?? []).join(' ') })),
+  { group: 'Actions', label: 'Copy email address', hint: 'hello@mohangowdat.com', action: 'copy-email', keywords: 'mail' },
+  { group: 'Actions', label: 'Toggle blueprint mode', hint: 'See the drawing', action: 'blueprint', keywords: 'theme mode easter' },
+  { group: 'Actions', label: 'Print this page', hint: 'As a document', action: 'print', keywords: 'pdf download' },
+];
+---
+<dialog class="cmdk" id="cmdk" aria-label="Command menu">
+  <div class="box">
+    <div class="in">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m11 11 3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+      <input id="cmdk-q" type="text" placeholder="Search pages, notes, terms, or try a command…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" />
+      <kbd class="mono">esc</kbd>
+    </div>
+    <ul id="cmdk-list" role="listbox" aria-label="Results"></ul>
+    <div class="ft mono"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span class="hint">psst: there are commands not listed here</span></div>
+  </div>
+  <script type="application/json" id="cmdk-data" set:html={JSON.stringify(cmds)} />
+</dialog>
+
+<style>
+  .cmdk { padding: 0; border: 0; background: transparent; width: min(640px, calc(100% - 24px)); max-height: min(560px, 80vh); margin: 12vh auto auto; color: var(--ink); overflow: visible; }
+  .cmdk::backdrop { background: rgba(11, 11, 15, 0.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cmdk[open] .box { animation: pop 0.28s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 40px 100px -30px rgba(10, 16, 50, 0.55); overflow: hidden; display: flex; flex-direction: column; max-height: min(560px, 80vh); }
+  .in { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--soft); }
+  .in input { flex: 1; border: 0; outline: 0; background: transparent; height: 58px; font-size: 17px; color: var(--ink); }
+  .in input::placeholder { color: var(--soft); }
+  kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); color: var(--mute); }
+  ul { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; }
+  :global(.cmdk li.g) { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); padding: 14px 10px 6px; }
+  :global(.cmdk li.it) { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 46px; padding: 0 12px; border-radius: 12px; cursor: pointer; font-size: 15px; }
+  :global(.cmdk li.it span:last-child) { font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  :global(.cmdk li.it[aria-selected='true']) { background: var(--ac-2); color: var(--ac-ink); }
+  :global(.cmdk li.empty) { padding: 26px 12px; color: var(--mute); font-size: 15px; }
+  :global(.cmdk li.egg) { padding: 18px 14px; font-size: 15px; line-height: 1.55; color: var(--ink-2); background: var(--bg); border-radius: 12px; margin: 4px; }
+  :global(.cmdk li.egg b) { color: var(--ink); }
+  .ft { display: flex; gap: 18px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--soft); }
+  .ft kbd { margin-right: 4px; }
+  .ft .hint { margin-left: auto; opacity: 0.7; }
+  @media (max-width: 560px) { .ft .hint { display: none; } }
+</style>
+
+<script>
+  import { toast } from '@/scripts/toast';
+  type Cmd = { group: string; label: string; hint?: string; href?: string; action?: string; keywords?: string };
+  const dlg = document.getElementById('cmdk') as HTMLDialogElement;
+  const q = document.getElementById('cmdk-q') as HTMLInputElement;
+  const list = document.getElementById('cmdk-list')!;
+  const cmds: Cmd[] = JSON.parse(document.getElementById('cmdk-data')!.textContent!);
+  let shown: Cmd[] = [];
+  let sel = 0;
+
+  // Hidden commands. Typed, never listed.
+  const EGGS: [RegExp, string][] = [
+    [/^(sudo )?hire( mohan)?$/i, '<b>Permission granted.</b> Start with <a class="link" href="/resume">the résumé</a>, then <a class="link" href="/contact">write to me</a>. I reply to every serious note within two working days.'],
+    [/^sudo\b/i, '<b>mohan is not in the sudoers file.</b> This incident will be reported to the semantic layer.'],
+    [/^drop table/i, '<b>Nice try.</b> Bronze is append-only. Nothing is ever lost, and every layer can be replayed.'],
+    [/^select \* from/i, '<b>Query rejected by the context layer.</b> SELECT * is how agents end up reading the salary table. Ask for a governed metric instead.'],
+    [/^(coffee|chai|tea)$/i, '<b>Filter coffee, Bangalore-style.</b> Strong decoction, hot milk, poured from a height. The best pipelines are designed over one.'],
+    [/^(hello|hi|hey)$/i, '<b>Hello.</b> You found the command menu, which already puts you in the top few percent of visitors. Press <kbd>esc</kbd> and scroll; there is more down there.'],
+    [/^(42|meaning of life)$/i, '<b>42.</b> Defined once, owned by Finance, version 3.'],
+    [/^(triathlon|hyrox|swim|run)$/i, '<b>Swim, bike, run.</b> Training for a triathlon and Hyrox. Same rule as data platforms: consistency beats heroics.'],
+    [/^(guitar|sing)$/i, '<b>Learning guitar.</b> Currently at the stage where the neighbours are very supportive.'],
+    [/^(hover|h\.o\.v\.e\.r)$/i, '<b>H.O.V.E.R.</b> A gesture-controlled virtual mouse, built in college. Wave at your screen; it will not work here.'],
+    [/^(lineage|where am i)$/i, '<b>Lineage:</b> search engine → mohangowdat.com → this menu → you. Row count: 1. Quality: excellent.'],
+    [/^(margin|gross margin)$/i, '<b>gross_margin v3</b>, owned by Finance: (net revenue − cost of goods sold) ÷ net revenue, after rebates. One definition. That is the whole point.'],
+  ];
+
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const scoreOf = (c: Cmd, t: string) => {
+    const l = norm(c.label), k = norm(`${c.hint ?? ''} ${c.keywords ?? ''} ${c.group}`);
+    if (l.startsWith(t)) return 3; if (l.includes(t)) return 2; if (k.includes(t)) return 1;
+    return t.split(/\s+/).every((w) => l.includes(w) || k.includes(w)) ? 0.5 : 0;
+  };
+
+  function render() {
+    const t = norm(q.value.trim());
+    list.innerHTML = '';
+    const egg = t && EGGS.find(([re]) => re.test(t));
+    if (egg) { list.insertAdjacentHTML('beforeend', `<li class="egg" role="status">${egg[1]}</li>`); shown = []; return; }
+    shown = !t
+      ? cmds.filter((c) => ['Pages', 'Tools', 'Actions'].includes(c.group))
+      : cmds.map((c) => [c, scoreOf(c, t)] as const).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([c]) => c);
+    if (!shown.length) { list.innerHTML = `<li class="empty">No match for “${q.value.replace(/[<>&]/g, '')}”. Try “context layer”, “Fabric” or “cost”.</li>`; return; }
+    sel = Math.min(sel, shown.length - 1);
+    let g = '';
+    shown.forEach((c, i) => {
+      if (c.group !== g) { g = c.group; list.insertAdjacentHTML('beforeend', `<li class="g" role="presentation">${g}</li>`); }
+      const li = document.createElement('li');
+      li.className = 'it'; li.role = 'option'; li.id = `cmdk-${i}`; li.dataset.i = String(i);
+      li.setAttribute('aria-selected', String(i === sel));
+      li.innerHTML = `<span></span><span></span>`;
+      li.children[0].textContent = c.label; li.children[1].textContent = c.hint ?? '';
+      list.appendChild(li);
+    });
+    q.setAttribute('aria-activedescendant', `cmdk-${sel}`);
+  }
+
+  function move(d: number) {
+    if (!shown.length) return;
+    sel = (sel + d + shown.length) % shown.length;
+    list.querySelectorAll('li.it').forEach((li) => li.setAttribute('aria-selected', String(Number((li as HTMLElement).dataset.i) === sel)));
+    list.querySelector(`#cmdk-${sel}`)?.scrollIntoView({ block: 'nearest' });
+    q.setAttribute('aria-activedescendant', `cmdk-${sel}`);
+  }
+
+  function run(c: Cmd | undefined) {
+    if (!c) return;
+    dlg.close();
+    if (c.href) { location.href = c.href; return; }
+    if (c.action === 'copy-email') { navigator.clipboard?.writeText('hello@mohangowdat.com'); toast('Email address copied.'); }
+    if (c.action === 'blueprint') document.dispatchEvent(new CustomEvent('blueprint:toggle'));
+    if (c.action === 'print') setTimeout(() => print(), 100);
+  }
+
+  const open = () => { if (dlg.open) return; q.value = ''; sel = 0; render(); dlg.showModal(); q.focus(); };
+  document.querySelectorAll('[data-cmdk-open]').forEach((b) => b.addEventListener('click', open));
+  addEventListener('keydown', (e) => {
+    const typing = (e.target as HTMLElement)?.matches?.('input, textarea, select, [contenteditable]');
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !dlg.open)) { e.preventDefault(); dlg.open ? dlg.close() : open(); }
+  });
+  q.addEventListener('input', () => { sel = 0; render(); });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); run(shown[sel]); }
+  });
+  list.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('li.it'); if (li) run(shown[Number(li.dataset.i)]); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

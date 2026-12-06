@@ -1,0 +1,340 @@
+---
+import Base from '@/layouts/Base.astro';
+import Doc from '@/layouts/Doc.astro';
+import Cite from '@/components/Cite.astro';
+import BarChart from '@/components/BarChart.astro';
+import Status from '@/components/Status.astro';
+import { SITE, fmtDate } from '@/data/site';
+import { SIGNALS } from '@/data/layer';
+import { THESES } from '@/data/theses';
+import { sourceList } from '@/data/sources';
+import { ids } from '@/lib/schema';
+
+const title = 'The value in AI has moved below the model';
+const published = '2026-12-05';
+const toc = [
+  { id: 'summary', n: '1', label: 'The argument on one page' },
+  { id: 'market', n: '2', label: 'Where the money is going' },
+  { id: 'stall', n: '3', label: 'Why AI projects stall' },
+  { id: 'layer', n: '4', label: 'The layer below the model' },
+  { id: 'forces', n: '5', label: 'Four forces that keep it funded' },
+  { id: 'theses', n: '6', label: 'Eight theses' },
+  { id: 'risks', n: '7', label: 'What would prove this wrong' },
+  { id: 'decisions', n: '8', label: 'What to decide this quarter' },
+  { id: 'sources', n: '9', label: 'Method and sources' },
+];
+const topics = [...new Set(sourceList.map((s) => s.topic))];
+const citation = `Mohan Gowda T (2026). ${title}. Version ${SITE.thesisVersion}, ${fmtDate(published)}. ${SITE.url}/thesis`;
+const RISKS = [
+  { risk: 'An AI spending correction', signal: 'Downward revisions to spending forecasts; infrastructure capital expenditure cut', hedge: 'Cost control and governance are counter-cyclical: they get easier to justify when budgets tighten.' },
+  { risk: 'The agent wave underdelivers', signal: 'Cancellation rates well above the 40% Gartner expects', hedge: 'The readiness work that prevents cancellation becomes the product.' },
+  { risk: 'Microsoft changes course', signal: 'Fabric pricing or packaging changes; a renewed Synapse roadmap', hedge: 'Skills and designs built on open table formats, across Fabric, Databricks, Snowflake and AWS.' },
+  { risk: 'AI automates data engineering', signal: 'AI tooling replacing pipeline work in job postings and products', hedge: 'Move up the stack: architecture, context, governance and judgement are the parts that do not automate.' },
+  { risk: 'Global rate pressure', signal: 'Falling day rates for data engineering', hedge: 'Fixed-fee, outcome-priced work and a narrow, recognised niche.' },
+];
+const DECISIONS = [
+  { who: 'Head of data', items: ['Write down one definition, one owner and one version for your top twenty metrics.', 'Put every new source on one metadata-driven pattern.', 'Score your estate against the six signals before the next AI request lands.'] },
+  { who: 'CTO', items: ['Make agent access go through governed interfaces, never service accounts on raw tables.', 'Decide Synapse workload by workload: move, rebuild, retire or keep.', 'Require an evaluation suite before any agent reaches production.'] },
+  { who: 'CFO', items: ['Ask for data and AI spend by team and outcome, not by platform.', 'Fund the next AI phase from verified optimisation savings.', 'Treat unowned spend as the first line to cut, and give it an owner instead.'] },
+];
+const schema = [
+  {
+    '@type': 'ScholarlyArticle',
+    '@id': `${SITE.url}/thesis#article`,
+    headline: title,
+    alternativeHeadline: 'Why AI projects stall at the data, and the layer that decides whether they ship',
+    description: 'A cited, long-form argument that the value in enterprise AI has moved from the model to the data and context layer beneath it, with eight theses and the evidence behind them.',
+    author: { '@id': ids.person },
+    publisher: { '@id': ids.person },
+    datePublished: published,
+    dateModified: SITE.reviewed,
+    version: SITE.thesisVersion,
+    inLanguage: 'en-GB',
+    mainEntityOfPage: `${SITE.url}/thesis`,
+    image: `${SITE.url}/og/thesis.png`,
+    about: ['AI-ready data', 'Context layer', 'Semantic layer', 'Data and AI cost control', 'AI governance', 'Microsoft Fabric'],
+    citation: sourceList.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url, publisher: { '@type': 'Organization', name: s.publisher } })),
+    hasPart: THESES.map((t) => ({ '@type': 'Claim', name: t.title, text: t.argument, url: `${SITE.url}/thesis#thesis-${t.n}` })),
+  },
+];
+---
+<Base
+  title={`Thesis: ${title}`}
+  description="Why enterprise AI stalls at the data, not the model: a cited, long-form argument with eight theses on AI-ready data, context layers, cost control and governance."
+  path="/thesis"
+  type="article"
+  pageType="WebPage"
+  published={published}
+  modified={SITE.reviewed}
+  trail={[{ name: 'Thesis', path: '/thesis' }]}
+  schema={schema}
+  keywords={['AI-ready data', 'why AI projects fail', 'context layer', 'semantic layer', 'AI services market 2027', 'EU AI Act data governance']}
+>
+  <header class="dochead grid-bg" data-tone="light">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span aria-current="page">Thesis</span></nav>
+      <div class="dh">
+        <div>
+          <span class="eyebrow">Thesis · version {SITE.thesisVersion}</span>
+          <h1 class="h1">The value in AI has moved <span class="serif">below the model.</span></h1>
+          <p class="lede-lg" style="margin-top:22px">Why enterprise AI stalls at the data, and the layer that decides whether it ships: a cited argument in nine parts, with eight positions defended in public.</p>
+        </div>
+        <dl class="docmeta">
+          <div><dt>Author</dt><dd><a href="/about">{SITE.name}</a></dd></div>
+          <div><dt>Published</dt><dd><time datetime={published}>{fmtDate(published)}</time></dd></div>
+          <div><dt>Reviewed</dt><dd>Every December · last <time datetime={SITE.reviewed}>{fmtDate(SITE.reviewed, 'short')}</time></dd></div>
+          <div><dt>Length</dt><dd>About 16 minutes · {sourceList.length} sources</dd></div>
+          <div class="acts no-print">
+            <button type="button" class="btn ghost sm" data-copy={citation} data-copy-msg="Citation copied.">Cite this</button>
+            <button type="button" class="btn ghost sm" data-print>Save as PDF</button>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </header>
+
+  <section class="sec-tight paper" data-tone="light">
+    <Doc toc={toc}>
+      <div class="abstract rv">
+        <span class="kicker">Abstract</span>
+        <p>Frontier models are rented by the hour and available to every competitor. What separates an AI project that ships from one that stalls is the layer underneath: whether the data is correct and traceable, whether metrics mean one thing, whether agents respect access rules, whether spend has an owner and whether an auditor can check the result. Spending on AI services is forecast to reach $746B in 2027 <Cite id="gartner-ai-spend-2026" inline local />, yet Gartner expects 60% of AI projects without AI-ready data to be abandoned <Cite id="gartner-ai-ready-data" inline local />. This paper argues that the durable value, and the durable work, now sits in that layer, and sets out eight positions on how to build it.</p>
+      </div>
+
+      <article class="prose">
+        <h2 id="summary"><span class="sn mono">1</span>The argument on one page</h2>
+        <ol class="claims">
+          <li><b>The model is not the bottleneck.</b> Every company can rent the same frontier models through the same APIs. The difference between two companies using the same model is their data and its context.</li>
+          <li><b>Projects stall at the data.</b> The leading causes of abandoned and cancelled AI projects are data readiness, unclear value and weak controls, not model capability <Cite id="gartner-ai-ready-data" inline local /> <Cite id="gartner-agentic-cancel" inline local />.</li>
+          <li><b>There is one layer to fix.</b> Between enterprise data and the AI that depends on it sits a layer of pipelines, definitions, access rules, cost attribution and evidence. AI is ready when six things about that layer are true.</li>
+          <li><b>The money is following.</b> Services spending is shifting from strategy to implementation, and buyers are funding semantic layers, platform consolidation, cost control and governance <Cite id="futurum-semantic" inline local /> <Cite id="lf-finops-2026" inline local />.</li>
+          <li><b>It holds up in a downturn.</b> Regulatory deadlines, funded platform migrations and cost pressure arrive regardless of sentiment about AI. That makes this layer the most durable place to work through 2032.</li>
+        </ol>
+
+        <h2 id="market"><span class="sn mono">2</span>Where the money is going</h2>
+        <p>Spending on AI is very large and still accelerating. Gartner puts worldwide AI spending at about $2.67 trillion in 2026 <Cite id="gartner-ai-spend-2026" inline local /> and about $4 trillion in 2027, up 47.5%, with infrastructure taking 59% of the 2027 total, about $2.4 trillion <Cite id="gartner-ai-infra-2027" inline local />.</p>
+        <BarChart
+          fig="Figure 1"
+          title="Worldwide AI spending, and the infrastructure share of 2027"
+          rows={[
+            { label: '2026', value: 2.67, display: '$2.67T', source: 'gartner-ai-spend-2026' },
+            { label: '2027', value: 4.0, display: '$4.0T', source: 'gartner-ai-infra-2027', split: 0.59, splitLabel: 'Infrastructure: 59%' },
+          ]}
+          note="The darker segment of the 2027 bar is infrastructure, 59% of the total (about $2.4T)."
+        />
+        <p>Infrastructure builds the platforms. The share that pays for making them useful inside a business is AI services, and it is the pool a specialist practice can reach: $576 billion in 2026 rising to $746 billion in 2027, with Gartner sizing the services opportunity at $1.2 trillion by 2030 <Cite id="gartner-ai-spend-2026" inline local />. Services spending grows 29.5% in 2027 <Cite id="gartner-ai-infra-2027" inline local />.</p>
+        <BarChart
+          fig="Figure 2"
+          title="AI services: the pool that pays for implementation"
+          rows={[
+            { label: '2026', value: 576, display: '$576B', source: 'gartner-ai-spend-2026' },
+            { label: '2027', value: 746, display: '$746B', source: 'gartner-ai-spend-2026' },
+            { label: '2030 (opportunity)', value: 1200, display: '$1.2T', source: 'gartner-ai-spend-2026', projected: true },
+          ]}
+          note="Hatched bar: Gartner’s estimate of the 2030 services opportunity, not a spending forecast for that year."
+        />
+        <p>Two smaller lines matter for this argument. Spending on AI models and platforms reaches about $64 billion in 2026, up 63.4% <Cite id="gartner-platforms-2026" inline local />, and spending on AI agents and assistants grows 77.3% in 2026 <Cite id="computerworld-ai-spend" inline local />. Agents are where the money is moving fastest, and agents are the consumers most sensitive to bad context.</p>
+        <p>The consulting market is reorganising around the same shift. AI consulting has split into four service lines: strategy and readiness, technical implementation, compliance and governance, and ongoing operations <Cite id="technow-consulting" inline local />. Buyers increasingly want implementation over strategy decks, which favours specialists over generalists <Cite id="webpronews-consulting" inline local />.</p>
+
+        <h2 id="stall"><span class="sn mono">3</span>Why AI projects stall</h2>
+        <p>The evidence on failure is consistent, and it points below the model. Gartner expects organisations to abandon 60% of AI projects that are not supported by AI-ready data, through 2026 <Cite id="gartner-ai-ready-data" inline local />. It also expects over 40% of agentic AI projects to be cancelled by the end of 2027, on escalating cost, unclear business value or inadequate risk controls <Cite id="gartner-agentic-cancel" inline local />.</p>
+        <BarChart
+          fig="Figure 3"
+          title="Where AI projects end"
+          rows={[
+            { label: 'Without AI-ready data, abandoned through 2026', value: 60, display: '60%', source: 'gartner-ai-ready-data', risk: true },
+            { label: 'Agentic AI, cancelled by end of 2027', value: 40, display: '40%+', source: 'gartner-agentic-cancel', risk: true },
+          ]}
+          max={100}
+        />
+        <p>Read those two numbers together. The causes Gartner names, data readiness, cost, value and risk controls, are properties of the estate, not of the model. A model cannot decide which of three “margin” tables Finance signed off, cannot know that half the rows say “Europe” instead of “EMEA”, and cannot tell whether the person asking is allowed to see the answer. It will pick something and answer with confidence.</p>
+        <p>The market is drawing the same conclusion from the other direction. Gartner expects that by 2028 more than half of enterprises will stop paying for assistive AI in favour of platforms that commit to workflow outcomes, and frames control of enterprise context as a source of economic power in that execution era <Cite id="gartner-assistive-ai" inline local />. Outcomes depend on context. Context is a data problem.</p>
+        <blockquote>It didn’t stall at the model. It stalled at the data.</blockquote>
+
+        <h2 id="layer"><span class="sn mono">4</span>The layer below the model</h2>
+        <p>Between enterprise data and the AI that depends on it sits one layer. It is not a single product. It is the set of things that must be true before an answer can be trusted: tested pipelines, recorded lineage, governed definitions, access rules agents inherit, cost attribution, and evidence an auditor can check.</p>
+        <figure class="layerfig rv" aria-labelledby="fig4">
+          <figcaption id="fig4"><span class="mono">Figure 4</span><b>The layer, drawn as a stack</b></figcaption>
+          <div class="lstack">
+            <div class="cons"><span>Copilot</span><span>Agents</span><span>Dashboards</span><span>Applications</span></div>
+            <div class="band ctx"><b>Context</b><span>Governed metrics and entities · access rules · retrieval · MCP · evaluations</span></div>
+            <div class="band fnd"><b>Foundations</b><span>Bronze, silver, gold on Delta or Iceberg · contracts · tests · lineage</span></div>
+            <div class="band src"><b>Sources</b><span>ERP · CRM · files · SaaS</span></div>
+            <div class="rails"><span class="rail co">Cost: every dollar has an owner</span><span class="rail ev">Evidence: an auditor can check it</span></div>
+          </div>
+          <p class="fine">Cost and evidence cut across every level. Leadership owns the whole drawing.</p>
+        </figure>
+        <p>AI-ready, in this framing, means six signals hold. Each is testable, and each has a characteristic failure.</p>
+        <div class="sigtable">
+          <table>
+            <thead><tr><th>Signal</th><th>True when</th><th>Typical failure (illustrative)</th></tr></thead>
+            <tbody>{SIGNALS.map((s) => <tr><td><b>{s.name}</b></td><td>{s.truth}. {s.detail}</td><td>{s.failure}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>The rest of the site is organised around these six. The <a href="/practice">practice areas</a> are the ways in, the <a href="/readiness">readiness check</a> scores them, and the <a href="/work">reference builds</a> show them in code.</p>
+
+        <h2 id="forces"><span class="sn mono">5</span>Four forces that keep it funded</h2>
+        <h3>Semantic layers become AI infrastructure</h3>
+        <p>Nearly 59% of enterprises with more than $100 million in revenue are directing new budget to semantic layers: 44.5% increasing spend and 14.4% adopting for the first time <Cite id="futurum-semantic" inline local />. Microsoft surfaces Fabric data inside Copilot, building on Power BI semantic models <Cite id="msft-fabcon-2026" inline local />, so weak definitions stop being an analyst’s problem and become every user’s problem.</p>
+        <h3>Platforms consolidate, and open formats make it safe</h3>
+        <p>Microsoft Fabric went from 21,000 organisations in May 2025 <Cite id="bloomberg-fabric" inline local /> to 31,000 customers and more than $2 billion in annual recurring revenue in early 2026 <Cite id="msdw-fabric" inline local />, and to more than 40,000 paid customers, growing over 60% a year, by mid-2026 <Cite id="futurum-msft-q4" inline local />.</p>
+        <BarChart
+          fig="Figure 5"
+          title="Microsoft Fabric adoption"
+          rows={[
+            { label: 'May 2025', value: 21000, display: '21,000', source: 'bloomberg-fabric' },
+            { label: 'Early 2026', value: 31000, display: '31,000', source: 'msdw-fabric' },
+            { label: 'Jul 2026', value: 40000, display: '40,000+', source: 'futurum-msft-q4' },
+          ]}
+          note="Measures differ by source: “organisations” (May 2025), “customers” (early 2026), “paid customers” (Jul 2026)."
+        />
+        <p>Azure Synapse has no announced retirement, but its direction is set by Microsoft’s preference for customers to move to Fabric <Cite id="dom-synapse" inline local />, so every Synapse estate faces a decision. At the same time, interoperability has become real: OneLake and Snowflake read each other’s Iceberg tables <Cite id="fabric-snowflake" inline local />, and Fabric serves Delta tables as Iceberg <Cite id="fabric-iceberg" inline local />. One copy of the data can serve many engines, which moves the hard work up into the layer above storage.</p>
+        <h3>Cost pressure on data and AI</h3>
+        <p>The State of FinOps 2026 found that 98% of FinOps teams now manage AI spend, up from 31% two years earlier, and that AI cost management is the most desired skill set <Cite id="lf-finops-2026" inline local /> <Cite id="finops-2026" inline local />. Gartner links data and analytics overspending to demand for AI-driven FinOps <Cite id="gartner-da-finops" inline local />. Many organisations will have to fund AI from optimisation savings, which makes cost control the easiest part of this layer to justify.</p>
+        <BarChart
+          fig="Figure 6"
+          title="FinOps teams that manage AI spend"
+          rows={[
+            { label: 'Two years earlier', value: 31, display: '31%', source: 'lf-finops-2026' },
+            { label: '2026', value: 98, display: '98%', source: 'lf-finops-2026' },
+          ]}
+          max={100}
+        />
+        <h3>Regulation and sovereignty</h3>
+        <p>EU AI Act high-risk obligations, including data governance, now apply from 2 December 2027 for Annex III systems and from August 2028 for Annex I, after the AI Omnibus delay <Cite id="csa-ai-act" inline local /> <Cite id="fpf-ai-act" inline local />. Gartner expects that by 2029, 70% of government agencies will require explainable AI and human oversight for consequential decisions <Cite id="gartner-gov-agents" inline local />. In Europe, sovereign cloud spending is set to more than triple between 2025 and 2027 <Cite id="register-sovereign" inline local />, within total European technology spending of more than €1.5 trillion in 2026 <Cite id="techradar-forrester" inline local />, and the EU’s InvestAI initiative targets €200 billion of AI investment through 2030 <Cite id="idc-investai" inline local />.</p>
+        <p>None of these forces depends on enthusiasm for AI. Deadlines arrive, migrations are funded over years, and cost pressure grows when budgets tighten.</p>
+
+        <h2 id="theses"><span class="sn mono">6</span>Eight theses</h2>
+        <p>Each position below becomes an essay, and each essay ends with a decision the reader can make. Each also states what would prove it wrong.</p>
+      </article>
+
+      <ol class="tcards">
+        {THESES.map((t) => (
+          <li class="tcard rv" id={`thesis-${t.n}`}>
+            <div class="th"><span class="mono">Thesis {t.n}</span><Status s={t.status} /></div>
+            <h3>{t.title}</h3>
+            <p class="arg">{t.argument}</p>
+            <p class="fals"><span class="mono">What would change my mind</span>{t.falsifier}</p>
+            <div class="tf">
+              {t.sources.length > 0 && <span class="srcs">{t.sources.map((id) => <Cite id={id} local />)}</span>}
+              {t.note ? <a class="link" href={`/notes/${t.note}`}>Read the essay →</a> : <a class="link" href={`/practice/${t.area}`}>Related practice area →</a>}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <article class="prose">
+        <h2 id="risks"><span class="sn mono">7</span>What would prove this wrong</h2>
+        <p>A thesis that cannot fail is not worth reading. These are the risks to the argument, the signals that would show them arriving, and why the position still holds if they do.</p>
+        <div class="sigtable">
+          <table>
+            <thead><tr><th>Risk</th><th>Signal to watch</th><th>Why the layer still matters</th></tr></thead>
+            <tbody>{RISKS.map((r) => <tr><td><b>{r.risk}</b></td><td>{r.signal}</td><td>{r.hedge}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>The biggest risk is not demand. It is drift: a practice in this space being seen as a generalist AI shop. That is why everything here is about one layer.</p>
+
+        <h2 id="decisions"><span class="sn mono">8</span>What to decide this quarter</h2>
+        <p>Three decisions for each of the people who sign the budget.</p>
+      </article>
+
+      <div class="dgrid">
+        {DECISIONS.map((d) => (
+          <div class="dcard rv">
+            <span class="kicker">For the</span>
+            <h3>{d.who}</h3>
+            <ol>{d.items.map((i) => <li>{i}</li>)}</ol>
+          </div>
+        ))}
+      </div>
+
+      <article class="prose">
+        <h2 id="sources"><span class="sn mono">9</span>Method and sources</h2>
+        <p>Figures come from the publisher’s own release where one exists, and from reputable reporting of it where it does not. Every figure carries its source and the date it was published. Forecasts are dated because they move: Gartner revises its AI spending forecast every quarter. Beyond 2028, treat the direction as more reliable than the numbers. The whole paper is reviewed every December, and changes are recorded below.</p>
+      </article>
+
+      <div class="refs">
+        {topics.map((topic) => (
+          <div class="rgroup">
+            <h3 class="kicker">{topic}</h3>
+            <ol>
+              {sourceList.filter((s) => s.topic === topic).map((s) => (
+                <li id={`src-${s.id}`}><b>{s.publisher}</b> ({s.date}). <a href={s.url} target="_blank" rel="noopener">{s.title}</a>.</li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+
+      <div class="rev">
+        <span class="kicker">Revision history</span>
+        <table class="dtable"><tbody><tr><td class="mono">v{SITE.thesisVersion}</td><td>{fmtDate(published)}</td><td>First edition.</td></tr></tbody></table>
+        <p class="fine" style="margin-top:12px">Cite as: {citation}</p>
+      </div>
+    </Doc>
+  </section>
+</Base>
+
+<style>
+  .dochead { padding: 140px 0 64px; border-bottom: 1px solid var(--line); background-color: var(--bg); }
+  .crumbs { font-size: 12px; color: var(--soft); display: flex; gap: 8px; margin-bottom: 36px; }
+  .crumbs a:hover { color: var(--ac); }
+  .dh { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 48px; align-items: end; }
+  .docmeta { margin: 0; border-top: 1px solid var(--line-2); }
+  .docmeta > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .docmeta dt { font: 500 11.5px/1.6 var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  .docmeta dd { margin: 0; color: var(--ink-2); }
+  .docmeta dd a { color: var(--ac-ink); }
+  .docmeta .acts { display: flex; gap: 8px; border-bottom: 0; padding-top: 16px; grid-template-columns: none; }
+  @media (max-width: 900px) { .dh { grid-template-columns: minmax(0, 1fr); } }
+  .abstract { padding: 26px 28px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); margin-bottom: 8px; }
+  .abstract p { margin-top: 10px; font-size: 17.5px; line-height: 1.65; color: var(--ink-2); }
+  .sn { display: inline-block; min-width: 1.6em; font-size: 0.55em; color: var(--ac); vertical-align: 0.35em; font-weight: 500; }
+  .claims { list-style: none; padding: 0; counter-reset: c; display: grid; gap: 14px; }
+  .claims li { counter-increment: c; position: relative; padding: 18px 20px 18px 56px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); font-size: 17px; }
+  .claims li::before { content: counter(c, decimal-leading-zero); position: absolute; left: 20px; top: 19px; font: 500 13px var(--mono); color: var(--ac); }
+  .claims li + li { margin-top: 0; }
+  .layerfig { margin: 2em 0; padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+  .layerfig figcaption { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
+  .layerfig figcaption .mono { font-size: 11.5px; color: var(--ac); text-transform: uppercase; letter-spacing: 0.06em; }
+  .layerfig figcaption b { font-size: 18px; letter-spacing: -0.02em; color: var(--ink); }
+  .lstack { position: relative; display: grid; gap: 8px; padding-right: 116px; }
+  .cons { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border: 1px dashed var(--line-2); border-radius: 14px; font-size: 13px; }
+  .cons span { padding: 5px 10px; border-radius: 8px; background: var(--bg); font-weight: 600; }
+  .band { padding: 14px 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; line-height: 1.4; }
+  .band b { font-size: 15px; }
+  .band.ctx { background: var(--ac); color: #fff; } .band.ctx span { color: #dfe6ff; }
+  .band.fnd { background: var(--ac-2); color: var(--ac-ink); }
+  .band.src { background: var(--bg); color: var(--mute); }
+  .rails { position: absolute; right: 0; top: 0; bottom: 0; width: 104px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .rail { writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 12px; font-weight: 600; padding: 8px 0; text-align: center; }
+  .rail.co { background: var(--co-2); color: var(--co-ink); }
+  .rail.ev { background: var(--dk); color: #fff; }
+  .layerfig .fine { margin-top: 12px; }
+  .sigtable { margin: 1.6em 0; overflow-x: auto; }
+  .sigtable table { display: table; font-size: 14.5px; }
+  .tcards { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; max-width: 780px; }
+  .tcard { padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); scroll-margin-top: 110px; transition: border-color 0.3s; }
+  .tcard:target { border-color: var(--ac); box-shadow: 0 0 0 4px var(--ac-2); }
+  .th { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: var(--ac); }
+  .tcard h3 { margin-top: 12px; font-size: clamp(21px, 2.1vw, 27px); line-height: 1.15; }
+  .arg { margin-top: 12px; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+  .fals { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14.5px; color: var(--ink-2); }
+  .fals .mono { display: block; font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+  .tf { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+  .tf .srcs { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; max-width: 780px; }
+  .dcard { padding: 22px; border-radius: 20px; background: var(--dk); color: #fff; }
+  .dcard .kicker { color: #8f94a8; }
+  .dcard h3 { margin-top: 4px; font-size: 22px; }
+  .dcard ol { margin: 14px 0 0; padding-left: 18px; display: grid; gap: 10px; font-size: 14.5px; color: #c9cddb; line-height: 1.5; }
+  .dcard li::marker { color: #9fb2ff; font-family: var(--mono); font-size: 12px; }
+  @media (max-width: 760px) { .dgrid { grid-template-columns: minmax(0, 1fr); } .lstack { padding-right: 0; } .rails { position: static; width: auto; grid-template-columns: 1fr 1fr; } .rail { writing-mode: horizontal-tb; transform: none; padding: 10px; } }
+  .refs { margin-top: 24px; display: grid; gap: 26px; max-width: 780px; }
+  .rgroup ol { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
+  .rgroup li { scroll-margin-top: 110px; padding: 2px 6px; margin-left: -6px; border-radius: 6px; transition: background 0.4s; }
+  .rgroup li:target { background: var(--ac-2); }
+  .rgroup li::marker { font: 500 12px var(--mono); color: var(--soft); }
+  .rgroup a { color: var(--ac-ink); text-decoration: underline; text-decoration-color: var(--ac-3); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .rev { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); max-width: 780px; }
+  .rev .dtable { margin-top: 8px; }
+</style>

@@ -1,0 +1,176 @@
+---
+// Readiness band, method, work teaser and about strip for the home page.
+import Radar from '@/components/Radar.astro';
+import Portrait from '@/components/Portrait.astro';
+import Status from '@/components/Status.astro';
+import { METHOD } from '@/data/practice';
+import { FLAGSHIP, BUILDS } from '@/data/work';
+import { SITE } from '@/data/site';
+interface Props { part: 'readiness' | 'method' | 'work' | 'about' }
+const { part } = Astro.props;
+---
+{part === 'readiness' && (
+  <section class="sec tone-dark rd" id="readiness-band" data-tone="dark" aria-labelledby="rd-h">
+    <div class="wrap rd-grid">
+      <div>
+        <div class="shead rv"><span class="ix">06</span><b>Readiness check</b><span class="meta">18 questions · about four minutes</span></div>
+        <h2 class="h2 rv" id="rd-h">Where would your AI stall? <span class="serif">Find out before it does.</span></h2>
+        <p class="lede rv" style="margin-top:18px">Score your estate against the six signals. You get a profile like this one, your three weakest signals, and the first moves for a 90-day plan. Nothing you answer leaves your browser.</p>
+        <div class="rv" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:30px">
+          <a class="btn" href="/readiness" style="background:#fff;color:var(--ink)">Start the check <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="/practice#method">How the diagnostic works</a>
+        </div>
+      </div>
+      <figure class="rd-fig rv rv-d1">
+        <Radar values={[72, 38, 25, 30, 18, 12]} labels={['Quality', 'Lineage', 'Definitions', 'Access', 'Cost', 'Evidence']} dark caption="Example readiness profile: strong quality, weak definitions, cost and evidence" />
+        <figcaption><span class="mono">example result</span> · “Fragile”: pilots impress, production stalls at definitions, cost and evidence. Illustrative.</figcaption>
+      </figure>
+    </div>
+  </section>
+)}
+
+{part === 'method' && (
+  <section class="sec paper" id="method" data-tone="light" aria-labelledby="me-h">
+    <div class="wrap">
+      <div class="shead rv"><span class="ix">07</span><b>Method</b><span class="meta">Fixed scope, fixed fee · never hourly · {SITE.advisory.toLowerCase()}</span></div>
+      <h2 class="h2 rv" id="me-h" style="max-width:900px">Diagnose, design, build, <span class="serif">hand over.</span></h2>
+      <p class="lede rv" style="margin-top:18px">Every engagement starts with a two-week diagnostic and ends when your team no longer needs me for the next change. The person you speak to is the person who does the work.</p>
+      <div class="stepwrap" id="msteps">
+      <span class="line" aria-hidden="true"><i id="mline"></i></span>
+      <ol class="steps">
+        {METHOD.map((m, i) => (
+          <li class={`step rv rv-d${Math.min(i, 3)}`}>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="n mono">{m.n} · {m.length}</span>
+            <h3>{m.name}</h3>
+            <p>{m.detail}</p>
+            <span class="art"><span class="mono">artefact</span>{m.artefact}</span>
+          </li>
+        ))}
+      </ol>
+      </div>
+    </div>
+  </section>
+)}
+
+{part === 'work' && (
+  <section class="sec mist" id="work" data-tone="light" aria-labelledby="wk-h">
+    <div class="wrap">
+      <div class="shead rv"><span class="ix">08</span><b>Work</b><span class="meta">One live engagement · builds public from the first commit</span></div>
+      <h2 class="h2 rv" id="wk-h" style="max-width:900px;margin-bottom:44px">One live engagement. <span class="serif">Everything else in the open.</span></h2>
+      <a class="case rv" href="/work#flagship">
+        <div>
+          <Status s={FLAGSHIP.status} />
+          <h3>{FLAGSHIP.title}.</h3>
+          <p>{FLAGSHIP.summary}</p>
+          <div class="chips" style="margin-top:22px">{FLAGSHIP.stack.slice(0, 6).map((s) => <span class="chip">{s}</span>)}</div>
+        </div>
+        <dl class="kps">
+          {FLAGSHIP.figures.slice(0, 3).map((f) => <div><dt class="mono"><span data-count={f.value} data-suffix={f.suffix}>{f.value}{f.suffix}</span></dt><dd>{f.label}</dd></div>)}
+        </dl>
+        <span class="more">Read the engagement <span aria-hidden="true">→</span></span>
+      </a>
+      <div class="builds">
+        {BUILDS.slice(0, 4).map((b, i) => (
+          <a class={`bcard card hover rv rv-d${i % 3}`} href={`/work#${b.slug}`}>
+            <Status s={b.status} />
+            <h4>{b.name}</h4>
+            <p>{b.summary}</p>
+            <span class="pv">Proves: {b.proves}</span>
+          </a>
+        ))}
+      </div>
+      <p class="rv" style="margin-top:22px"><a class="link" href="/work">All reference builds, with honest status labels →</a></p>
+    </div>
+  </section>
+)}
+
+{part === 'about' && (
+  <section class="sec paper" id="about" data-tone="light" aria-labelledby="ab-h">
+    <div class="wrap ab-grid">
+      <div class="rv"><Portrait /></div>
+      <div>
+        <div class="shead rv"><span class="ix">09</span><b>About</b><span class="meta">{SITE.city} · {SITE.timezone}</span></div>
+        <h2 class="quote serif rv" id="ab-h">“The person you speak to is the person who does the work.”</h2>
+        <div class="abt rv">
+          <p>I’m Mohan Gowda T, a senior data engineer in Bangalore. I lead technical delivery on an Azure medallion lakehouse for a FTSE-listed group, as team lead and Scrum Master, and I write about the layer between enterprise data and the AI that depends on it.</p>
+          <p>I went from intern to senior in eighteen months by doing the next job before it had my name on it. The aim now is simple: be the person heads of data call when the AI project stalls and nobody can say why.</p>
+        </div>
+        <div class="chips rv" style="margin-top:22px"><span class="chip">4× Microsoft Azure certified</span><span class="chip">Computer science, GPA 9.0</span><span class="chip">Team lead and Scrum Master</span></div>
+        <div class="rv" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:28px">
+          <a class="btn" href="/about">More about me <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="/resume">Résumé and skills</a>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .rd { overflow: hidden; }
+  .rd::before { content: ''; position: absolute; inset: 0; background: radial-gradient(50% 70% at 80% 50%, rgba(47, 91, 255, 0.22), transparent 70%); pointer-events: none; }
+  .rd-grid { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; }
+  .rd-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .rd-fig :global(.radar) { width: min(380px, 100%); height: auto; }
+  .rd-fig figcaption { font-size: 13px; color: #a5aabd; text-align: center; max-width: 340px; }
+  .rd-fig figcaption .mono { color: #9fb2ff; }
+  @media (max-width: 900px) { .rd-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .stepwrap { position: relative; margin-top: 56px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; position: relative; }
+  .line { position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line); border-radius: 1px; }
+  .line i { display: block; height: 100%; width: 0; background: var(--ac); border-radius: 1px; transition: width 0.2s linear; }
+  .step { position: relative; padding-top: 34px; display: flex; flex-direction: column; gap: 8px; }
+  .step .dot { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ac); }
+  .step .n { font-size: 12px; color: var(--ac); }
+  .step h3 { font-size: 26px; letter-spacing: -0.03em; }
+  .step p { font-size: 15px; color: var(--mute); }
+  .art { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+  .art .mono { display: block; font-size: 11px; font-weight: 500; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  @media (max-width: 900px) { .stepwrap { padding-left: 30px; } .steps { grid-template-columns: minmax(0, 1fr); gap: 26px; } .line { left: 7px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; } .line i { width: 100% !important; height: var(--h, 0); } .step { padding-top: 0; } .step .dot { left: -30px; } }
+
+  .case { border-radius: 32px; background: var(--dk); color: #fff; padding: clamp(28px, 4.4vw, 56px); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px; position: relative; overflow: hidden; transition: transform 0.5s var(--ease), box-shadow 0.5s; }
+  .case:hover { transform: translateY(-4px); box-shadow: 0 50px 90px -50px rgba(13, 15, 23, 0.8); }
+  .case::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px); background-size: 40px 40px; }
+  .case::after { content: ''; position: absolute; right: -10%; top: -40%; width: 65%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(47, 91, 255, 0.5), rgba(47, 91, 255, 0)); }
+  .case > * { position: relative; z-index: 1; }
+  .case h3 { font-size: clamp(28px, 3vw, 42px); line-height: 1.06; margin: 20px 0 14px; }
+  .case p { color: #b7bbcc; }
+  .case :global(.chip) { background: #1b1f2e; border-color: #2a2f44; color: #d6d9e6; }
+  .kps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: #272c40; border-radius: 20px; overflow: hidden; align-self: end; margin: 0; }
+  .kps div { background: #121522; padding: 22px 18px; }
+  .kps dt { font-size: clamp(32px, 3.4vw, 48px); letter-spacing: -0.05em; line-height: 1; font-weight: 600; }
+  .kps dd { margin: 4px 0 0; font-size: 13px; color: #a5aabd; }
+  .more { grid-column: 1 / -1; font-size: 14px; font-weight: 600; color: #9fb2ff; }
+  .builds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .bcard { display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+  .bcard :global(.status) { align-self: flex-start; }
+  .bcard h4 { font-size: 18px; letter-spacing: -0.02em; line-height: 1.2; }
+  .bcard p { font-size: 14px; color: var(--mute); }
+  .pv { margin-top: auto; font-size: 12.5px; color: var(--soft); }
+  @media (max-width: 1080px) { .builds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .case { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 620px) { .builds, .kps { grid-template-columns: minmax(0, 1fr); } }
+
+  .ab-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+  .quote { font-size: clamp(32px, 3.8vw, 54px); line-height: 1.06; font-weight: 400; }
+  .abt { margin-top: 26px; display: grid; gap: 14px; color: var(--ink-2); max-width: 640px; }
+  @media (max-width: 900px) { .ab-grid { grid-template-columns: minmax(0, 1fr); } .ab-grid > div:first-child { max-width: 380px; } }
+</style>
+
+<script>
+  const steps = document.getElementById('msteps');
+  const line = document.getElementById('mline');
+  if (steps && line) {
+    let ticking = false;
+    const u = () => {
+      ticking = false;
+      const r = steps.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (innerHeight * 0.75 - r.top) / (r.height + innerHeight * 0.25)));
+      line.style.width = p * 100 + '%';
+      line.style.setProperty('--h', p * 100 + '%');
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(u); } }, { passive: true });
+    u();
+  }
+</script>

@@ -1,0 +1,41 @@
+---
+import Base from '@/layouts/Base.astro';
+import StackHero from '@/components/home/StackHero.astro';
+import Proof from '@/components/home/Proof.astro';
+import Manifesto from '@/components/home/Manifesto.astro';
+import Trace from '@/components/home/Trace.astro';
+import EvidenceReel from '@/components/home/EvidenceReel.astro';
+import LayerMap from '@/components/home/LayerMap.astro';
+import Instruments from '@/components/home/Instruments.astro';
+import Sections from '@/components/home/Sections.astro';
+import Reading from '@/components/home/Reading.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import { SITE } from '@/data/site';
+import { HOME_FAQ } from '@/data/schedule';
+import { faqNode, ids } from '@/lib/schema';
+---
+<Base
+  title={`${SITE.name}: the data and context layer enterprise AI runs on`}
+  bareTitle
+  description={SITE.description}
+  path="/"
+  pageType="WebPage"
+  schema={[faqNode(HOME_FAQ, SITE.url), { '@type': 'ProfilePage', '@id': `${SITE.url}/#profile`, mainEntity: { '@id': ids.person }, url: SITE.url }]}
+  keywords={['AI-ready data', 'context layer', 'semantic layer', 'Microsoft Fabric', 'Databricks', 'Synapse to Fabric migration', 'data and AI cost control', 'EU AI Act data governance', 'data engineering consultant']}
+>
+  <StackHero />
+  <Proof />
+  <Manifesto />
+  <Trace />
+  <EvidenceReel />
+  <LayerMap />
+  <Instruments />
+  <Sections part="readiness" />
+  <Sections part="method" />
+  <Sections part="work" />
+  <Sections part="about" />
+  <Reading part="theses" />
+  <Reading part="notes" />
+  <Reading part="faq" />
+  <ContactBand />
+</Base>

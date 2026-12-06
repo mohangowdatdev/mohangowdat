@@ -1,0 +1,53 @@
+---
+// Long-form document shell: sticky contents with scroll-spy, a top progress bar.
+interface Props { toc: { id: string; label: string; n?: string }[]; tocTitle?: string }
+const { toc, tocTitle = 'Contents' } = Astro.props;
+---
+<div class="progress-top" aria-hidden="true"><i id="ptop"></i></div>
+<div class="wrap doc">
+  <aside class="toc no-print" aria-label={tocTitle}>
+    <div class="tin">
+      <span class="kicker">{tocTitle}</span>
+      <ol id="toc">
+        {toc.map((t) => <li><a href={`#${t.id}`} data-id={t.id}>{t.n && <span class="mono">{t.n}</span>}<span>{t.label}</span></a></li>)}
+      </ol>
+      <slot name="aside" />
+    </div>
+  </aside>
+  <div class="body" id="doc-body"><slot /></div>
+</div>
+
+<style>
+  .progress-top { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; }
+  .progress-top i { display: block; height: 100%; width: 100%; background: var(--ac); transform-origin: left; transform: scaleX(0); }
+  .doc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .toc { position: sticky; top: 104px; max-height: calc(100vh - 128px); overflow-y: auto; scrollbar-width: none; }
+  .tin { display: flex; flex-direction: column; gap: 12px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .toc a { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px; padding: 7px 0 7px 14px; margin-left: -1px; border-left: 2px solid transparent; font-size: 13.5px; line-height: 1.35; color: var(--mute); transition: color 0.2s, border-color 0.2s; }
+  .toc a .mono { font-size: 11px; color: var(--soft); padding-top: 2px; }
+  .toc a:hover { color: var(--ink); }
+  .toc a.on { color: var(--ink); border-left-color: var(--ac); font-weight: 600; }
+  .toc a.on .mono { color: var(--ac); }
+  .body { min-width: 0; max-width: 780px; }
+  @media (max-width: 1000px) { .doc { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
+</style>
+
+<script>
+  const bar = document.getElementById('ptop')!;
+  const body = document.getElementById('doc-body')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('#toc a')];
+  const heads = links.map((a) => document.getElementById(a.dataset.id!)).filter(Boolean) as HTMLElement[];
+  let ticking = false;
+  const u = () => {
+    ticking = false;
+    const r = body.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+    bar.style.transform = `scaleX(${p})`;
+    let cur = heads[0]?.id;
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.3) cur = h.id;
+    links.forEach((a) => a.classList.toggle('on', a.dataset.id === cur));
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(u); } }, { passive: true });
+  u();
+</script>

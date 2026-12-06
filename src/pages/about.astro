@@ -1,0 +1,171 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Portrait from '@/components/Portrait.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import { SITE, fmtDate } from '@/data/site';
+import { ids } from '@/lib/schema';
+
+const PRINCIPLES = [
+  { t: 'One person, end to end', d: 'No hand-off from the pitch to a junior team. The person you speak to is the person who does the work.' },
+  { t: 'Numbers over adjectives', d: 'Every claim carries a source, a date or a status label. If it cannot be checked, it does not go on the page.' },
+  { t: 'Fixed scope, fixed fee', d: 'Priced on the outcome. Never billed by the hour, because hours reward the wrong thing.' },
+  { t: 'Built in the open', d: 'Reference builds and checklists are public from the first commit. Client data never is.' },
+  { t: 'Write it down', d: 'Decisions, definitions and trade-offs written down, so they survive the people who made them.' },
+  { t: 'Leave them able', d: 'The measure of an engagement is that the team does not need me for the next change.' },
+];
+const NOW = [
+  { k: 'Writing', v: 'An essay every two weeks, on the published schedule, starting with the eight theses.' },
+  { k: 'Building', v: 'Earlybird, an LLM-parsed job-intelligence pipeline, and the first reference build: a Synapse-to-Fabric migration accelerator.' },
+  { k: 'Studying', v: 'Microsoft Fabric certifications first, then Databricks and FinOps, in the order on the résumé.' },
+  { k: 'Leading', v: 'Delivery on an enterprise lakehouse for a FTSE-listed group, as team lead and Scrum Master.' },
+];
+const TALKS = [
+  'Your AI project didn’t stall at the model: what AI-ready data actually means',
+  'Synapse to Fabric is a decision: a workload-by-workload framework',
+  'Agents fail on context: building a context layer with semantic models and MCP',
+  'Every AI dollar needs a cost owner: one cost model for DBUs, credits and tokens',
+  'Metadata-driven pipelines: how a small team runs an enterprise estate',
+];
+---
+<Base
+  title="About Mohan Gowda T"
+  description="Mohan Gowda T, a senior data engineer in Bangalore, builds the data and context layer enterprise AI runs on. Background, principles, current work and talks."
+  path="/about"
+  type="profile"
+  pageType="AboutPage"
+  trail={[{ name: 'About', path: '/about' }]}
+  schema={[{ '@type': 'ProfilePage', '@id': `${SITE.url}/about#profile`, mainEntity: { '@id': ids.person } }]}
+>
+  <PageHead eyebrow="About" crumbs={[{ name: 'About' }]}>
+    <div class="ah">
+      <div>
+        <h1 class="h1">The person you speak to <span class="serif">is the person who does the work.</span></h1>
+        <p class="lede-lg">I’m Mohan Gowda T, a senior data engineer in Bangalore. I build the data and context layer enterprise AI runs on, and I write about it in public.</p>
+      </div>
+      <div class="pw"><Portrait eager /></div>
+    </div>
+  </PageHead>
+
+  <section class="sec paper" data-tone="light">
+    <div class="wrap bio">
+      <div>
+        <SectionHead ix="01" title="Background" meta={`${SITE.city} · ${SITE.timezone}`} />
+      </div>
+      <div class="prose rv">
+        <p>I lead technical delivery on an Azure medallion lakehouse for a FTSE-listed group, as team lead and Scrum Master. The platform unifies data from multiple ERPs across operating companies in EMEA, and it runs on metadata-driven pipelines, so a small team can operate a large estate without drowning in it.</p>
+        <p>I started as the sole engineer on the pilot that became that programme, and went from intern to senior in eighteen months, mostly by doing the next job before it had my name on it. Along the way I have run more than sixty technical interviews and learned that the hard part of data platforms is rarely volume. It is agreeing what a customer, a product and a month mean.</p>
+        <p>That is why I work where I do: on the layer between enterprise data and the AI that depends on it. Models are rented by the hour. Clean, governed data with agreed meaning is not. When an AI project stalls, it almost always stalls there.</p>
+        <p>I am building toward an independent practice that opens in 2028, for heads of data, CTOs and CFOs who want that layer fixed by someone who has built one. Until then, the work is published here: the <a href="/thesis">thesis</a>, the <a href="/notes">essays</a> and the <a href="/work">reference builds</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="02" title="Principles" meta="How the work is done" />
+      <ol class="prin">
+        {PRINCIPLES.map((p, i) => <li class={`rv rv-d${i % 3}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span><h3>{p.t}</h3><p>{p.d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec paper" id="now" data-tone="light">
+    <div class="wrap two">
+      <div>
+        <SectionHead ix="03" title="Now" meta={`Updated ${fmtDate(SITE.reviewed, 'month')}`} />
+        <h2 class="h2 rv">What I’m doing <span class="serif">this quarter.</span></h2>
+      </div>
+      <dl class="now rv">{NOW.map((n) => <div><dt>{n.k}</dt><dd>{n.v}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="sec mist" id="speaking" data-tone="light">
+    <div class="wrap two">
+      <div>
+        <SectionHead ix="04" title="Speaking" meta="User groups, conferences, universities" />
+        <h2 class="h2 rv">Talks I can <span class="serif">give.</span></h2>
+        <p class="lede rv" style="margin-top:16px">Each talk is built on an essay and ends with a decision the room can take home. Organisers: <a class="link" href={`mailto:${SITE.email}?subject=Speaking`}>{SITE.email}</a>.</p>
+      </div>
+      <ol class="talks rv">{TALKS.map((t, i) => <li><span class="mono">T{i + 1}</span>{t}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="sec paper" id="outside" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="05" title="Outside work" meta="Still a person" />
+      <div class="off">
+        <details class="o rv">
+          <summary><b>Triathlon and Hyrox</b><span>Training. Boxing, running, swimming, calisthenics.</span></summary>
+          <div class="split mono" aria-label="Olympic-distance triathlon">
+            <span><i style="--w:8%"></i>Swim 1.5 km</span><span><i style="--w:72%"></i>Bike 40 km</span><span><i style="--w:20%"></i>Run 10 km</span>
+          </div>
+          <p class="fine">Same rule as data platforms: consistency beats heroics.</p>
+        </details>
+        <details class="o rv rv-d1">
+          <summary><b>Guitar and singing</b><span>Learning both, at the same time, on purpose.</span></summary>
+          <p class="fine">Currently at the stage where the neighbours are very supportive.</p>
+        </details>
+        <details class="o rv rv-d2">
+          <summary><b>Travel</b><span>A trip every six weeks or so.</span></summary>
+          <p class="fine">Somewhere new, roughly every six weeks.</p>
+        </details>
+        <details class="o rv">
+          <summary><b>H.O.V.E.R</b><span>A gesture-controlled virtual mouse, built in college.</span></summary>
+          <p class="fine">Webcam in, cursor out: hand gestures tracked and turned into pointer movement.</p>
+        </details>
+        <details class="o rv rv-d1">
+          <summary><b>A stage, one day</b><span>Writing first, then talks, then the big ones.</span></summary>
+          <p class="fine">The plan is the essays, then user groups, then conferences. A TED-style stage is on the list, well after the work earns it.</p>
+        </details>
+        <details class="o rv rv-d2">
+          <summary><b>This website</b><span>Built to be read by people and by machines.</span></summary>
+          <p class="fine">Static HTML rendered at build time with Astro, served from Cloudflare’s edge. Structured data on every page, a <a class="link" href="/llms.txt">/llms.txt</a> for language models, no tracking scripts. Press <kbd class="mono">⌘K</kbd> for the command menu; some commands are not listed.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <ContactBand ix="06" />
+</Base>
+
+<style>
+  .ah { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(32px, 5vw, 72px); align-items: end; }
+  .pw { max-width: 360px; justify-self: end; width: 100%; }
+  @media (max-width: 900px) { .ah { grid-template-columns: minmax(0, 1fr); } .pw { justify-self: start; max-width: 320px; } }
+  .bio { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); }
+  @media (max-width: 900px) { .bio { grid-template-columns: minmax(0, 1fr); } }
+  .prin { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .prin li { padding: 26px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); min-height: 210px; display: flex; flex-direction: column; gap: 8px; }
+  .prin .mono { font-size: 12px; color: var(--ac); }
+  .prin h3 { margin-top: auto; font-size: 21px; letter-spacing: -0.025em; }
+  .prin p { font-size: 14.5px; color: var(--mute); }
+  @media (max-width: 900px) { .prin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .prin { grid-template-columns: minmax(0, 1fr); } .prin li { min-height: 0; } }
+  .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .now { margin: 0; border-top: 1px solid var(--line); }
+  .now div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .now dt { font: 500 12px/1.8 var(--mono); color: var(--ac); text-transform: uppercase; letter-spacing: 0.06em; }
+  .now dd { margin: 0; font-size: 17px; color: var(--ink-2); }
+  .talks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .talks li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 18px 20px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .talks .mono { font-size: 12px; color: var(--ac); font-weight: 500; padding-top: 3px; }
+  .off { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .o { border-radius: 20px; border: 1px solid var(--line); background: var(--bg); padding: 0 20px; transition: background 0.3s, border-color 0.3s; }
+  .o[open] { background: var(--paper); border-color: var(--ac-3); }
+  .o summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 20px 0; min-height: 44px; }
+  .o summary::-webkit-details-marker { display: none; }
+  .o summary b { font-size: 18px; letter-spacing: -0.02em; display: flex; justify-content: space-between; }
+  .o summary b::after { content: '+'; font: 400 18px var(--mono); color: var(--soft); }
+  .o[open] summary b::after { content: '−'; }
+  .o summary span { font-size: 14px; color: var(--mute); }
+  .o .fine { padding-bottom: 20px; }
+  .split { display: grid; gap: 6px; margin-bottom: 12px; font-size: 12px; color: var(--mute); }
+  .split span { display: grid; gap: 4px; }
+  .split i { display: block; height: 6px; border-radius: 3px; background: var(--ac); width: var(--w); }
+  kbd { font-size: 11px; padding: 1px 5px; border-radius: 5px; background: var(--bg); border: 1px solid var(--line); }
+  @media (max-width: 900px) { .off { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .off { grid-template-columns: minmax(0, 1fr); } }
+</style>

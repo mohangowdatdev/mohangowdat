@@ -1,0 +1,6 @@
+---
+interface Props { s: string }
+const { s } = Astro.props;
+const cls = ({ 'Live': 'live', 'In progress': 'progress', 'Planned': 'planned', 'Published': 'published', 'In draft': 'draft', 'Scheduled': 'planned' } as Record<string, string>)[s] ?? 'planned';
+---
+<span class={`status ${cls}`}><i aria-hidden="true"></i>{s}</span>

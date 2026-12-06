@@ -1,0 +1,61 @@
+---
+// Newsletter sign-up. Posts to /api/subscribe (Worker + D1). Works without JS as a normal form post.
+interface Props { id?: string; dark?: boolean; source?: string }
+const { id = 'sub', dark = true, source = 'site' } = Astro.props;
+---
+<div class={`subwrap ${dark ? 'on-blue' : 'on-light'}`} data-sub={id}>
+  <form class="form" method="post" action="/api/subscribe" novalidate>
+    <label for={`${id}-em`} class="sr-only">Email address</label>
+    <input id={`${id}-em`} name="email" type="email" inputmode="email" placeholder="you@company.com" autocomplete="email" required />
+    <input type="hidden" name="source" value={source} />
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="company_url" tabindex="-1" autocomplete="off" /></label></div>
+    <button type="submit">Subscribe</button>
+  </form>
+  <p class="msg" aria-live="polite"></p>
+  <p class="small">One essay every two weeks, each ending with a decision. No tracking pixels. Unsubscribe with one reply.</p>
+</div>
+
+<style>
+  .form { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: 20px; }
+  .on-blue .form { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(10px); }
+  .on-light .form { background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .form input[type='email'] { flex: 1 1 220px; min-height: 52px; border: 0; border-radius: 14px; padding: 0 18px; font-size: 16px; background: #fff; color: #0b0b0f; outline: none; }
+  .on-light .form input[type='email'] { background: var(--bg); }
+  .form input:focus-visible { box-shadow: 0 0 0 2px var(--ac) inset; }
+  .form button { min-height: 52px; padding: 0 24px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 700; transition: background 0.25s; }
+  .form button:hover { background: #000; }
+  .on-light .form button:hover { background: var(--ac); }
+  .form button[disabled] { opacity: 0.6; cursor: progress; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .msg { margin: 10px 0 0 8px; font-size: 14px; min-height: 20px; }
+  .on-blue .msg { color: #ffe1d1; }
+  .on-light .msg { color: var(--co-ink); }
+  .msg.ok { color: inherit; font-weight: 600; }
+  .small { margin: 2px 0 0 8px; font-size: 13px; opacity: 0.75; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sub]').forEach((wrap) => {
+    const form = wrap.querySelector('form')!;
+    const msg = wrap.querySelector('.msg')!;
+    const btn = form.querySelector('button')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const email = String(fd.get('email') ?? '').trim();
+      msg.classList.remove('ok');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'That email address doesn’t look right.'; (form.elements.namedItem('email') as HTMLInputElement).focus(); return; }
+      btn.disabled = true; msg.textContent = 'Subscribing…';
+      try {
+        const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ email, source: fd.get('source'), company_url: fd.get('company_url') }) });
+        const data = (await res.json().catch(() => ({}))) as { error?: string; already?: boolean };
+        if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+        msg.classList.add('ok');
+        msg.textContent = data.already ? 'You’re already on the list. Thank you.' : 'You’re on the list. The next essay will find you.';
+        form.reset();
+      } catch (err) {
+        msg.textContent = `${(err as Error).message} You can also write to hello@mohangowdat.com.`;
+      } finally { btn.disabled = false; }
+    });
+  });
+</script>

@@ -1,135 +1,108 @@
 # CLAUDE.md
 
-Personal portfolio for Mohan Gowda T. (Senior Data Engineer). Live domain: https://mohangowdat.com
+Personal site for Mohan Gowda T (Senior Data Engineer). Live domain: https://mohangowdat.com
 
-## The one rule: no redesign until Phase 3
+## Phase and branches
 
-The project runs in phases:
+- **Phase 1 (done):** hosting moved from Lovable to Cloudflare Workers static assets.
+- **Phase 1.5 (done on `main`):** Supabase replaced by a Cloudflare Worker + D1.
+- **Phase 3 (current, on `redesign`):** a full rebuild in Astro. `main` still serves the old React SPA in production. Don't merge `redesign` into `main` or push it until the user asks. The user wants a preview URL to share with friends first; pushing the branch gives a Cloudflare preview URL and leaves production alone.
 
-- **Phase 1 (done):** move hosting from Lovable to Cloudflare Workers (static assets). The site must look and behave **exactly** as it did before.
-- **Phase 1.5 (current):** replace the Lovable-owned Supabase backend with a Cloudflare Worker + D1, so nothing depends on Lovable.
-- **Phase 3:** a full rebuild in Astro. That is when visual or structural redesign happens.
+## The position (read before writing any copy)
 
-Until Phase 3, don't change layout, styling, copy tone, animations or component structure unless the user asks for it. Infra, metadata, performance and bug fixes are fine.
+There is one stance across every page: **"I build the data and context layer enterprise AI runs on."** Six signals describe that layer: Quality, Lineage, Definitions, Access, Cost, Evidence. The five practice areas are ways into it, not separate businesses. Don't add copy that positions him as an agent builder on one page and a dashboard or report builder on another.
+
+Copy rules:
+- Every figure is cited. External figures go through `src/data/sources.ts` (publisher, title, date, URL). Never put a number on the page without a source id or a status label.
+- Status labels: Live / In progress / Planned (work), Published / In draft / Planned (theses). Don't present planned work as done.
+- The employer client is always "a FTSE-listed group". No client names, testimonials or invented results.
+- Advisory is "opening 2028". Offers are fixed-fee, never hourly.
+- British English, sentence case, no em dashes in UI copy.
+- `mohangowdat-website-context.md` (untracked) holds the strategy brief. Some of its sections are private and must never appear in public copy.
 
 ## Stack
 
-- **Vite 5 + React 18 + TypeScript**: a client-side SPA, with no SSR.
-- **React Router 6** (`BrowserRouter`). The home page (`Index`) is imported eagerly because it is the main landing page and first paint matters; every other route is lazy-loaded.
-- **Tailwind CSS 3 + shadcn/ui** (Radix primitives). Theme tokens are in `src/index.css` and `tailwind.config.ts`. The site is dark-only (`<html class="dark">`).
-- **framer-motion** for animation, **recharts** (Thesis page only), **lucide-react** icons.
-- **react-helmet-async** for per-page `<title>`/meta/JSON-LD through `SEOHead`.
-- **@tanstack/react-query** is wired up in `App.tsx`. The data hooks don't use it yet.
-- **Cloudflare Worker + D1** for the two dynamic widgets (page views, GitHub stats): see [Backend](#backend-cloudflare-worker--d1).
-- **Vitest + Testing Library** (jsdom). Only a placeholder test exists so far.
-- **npm only.** `package-lock.json` is the single lockfile. Don't add bun/yarn/pnpm lockfiles.
-- **Node 24** (`.nvmrc`, `engines`), matching Cloudflare's build (Node 24, npm 10.9.2). Change dependencies or regenerate the lockfile with `npx -y npm@10.9.2 install`, not a newer npm: npm 11 omits optional peer entries (e.g. wrangler's nested vitest/vite) that npm 10's `npm ci` requires, and the Cloudflare build fails.
+- **Astro 7**, static output (`output: 'static'`, `build.format: 'file'`, `trailingSlash: 'never'`). Every page is fully server-rendered HTML; JavaScript only enhances (the `js` class on `<html>` gates animations). There is no client framework.
+- Self-hosted fonts via `@fontsource` (Schibsted Grotesk, Newsreader italic, Geist Mono).
+- Content collection `notes` (Markdown in `src/content/notes/`, schema in `src/content.config.ts`).
+- OG images rendered at build time with Satori + resvg (`src/pages/og/[...slug].png.ts`).
+- `@astrojs/sitemap`, `@astrojs/rss`. JSON-LD graph in `src/layouts/Base.astro` + `src/lib/schema.ts`.
+- **Cloudflare Worker + D1** for one endpoint: `POST /api/subscribe`.
+- Tests: Node's built-in runner (`node --test`) on pure TS modules.
+- **npm only**, **Node 24**. Change dependencies with `npx -y npm@10.9.2 install` (Cloudflare builds with npm 10.9.2; npm 11 writes a lockfile its `npm ci` rejects).
 
 ## Folder structure
 
 ```
-index.html                 Static <head>: title, description, OG/Twitter, JSON-LD Person
-public/                    Copied as-is to dist/ (robots.txt, sitemap.xml, favicon, images)
+astro.config.mjs           site URL, static build, sitemap priorities, prefetch
 src/
-  main.tsx                 Entry point; mounts <App/>, reloads once on vite:preloadError (stale chunks after a deploy)
-  App.tsx                  Providers + routes (Index eager, the rest React.lazy, one <Suspense> fallback)
-  index.css                Tailwind layers + CSS variables (theme)
-  pages/                   One file per route (see routes below)
-  components/              Site-specific components (Layout, Navbar, Footer, SEOHead, Section, ...)
-    about/                 Pieces used only by the About page (mini games, story sections)
-    ui/                    shadcn/ui generated primitives (don't hand-restyle)
-  hooks/                   Data hooks: usePageViews, useGitHubStats, useHackerNews, use-mobile, use-toast
-  lib/utils.ts             cn() helper
-  test/                    Vitest setup + tests
-worker/
-  index.ts                 API Worker: /api/views, /api/github-stats (only /api/* runs it)
-  migrations/              D1 SQL migrations (0001 schema, 0002 seed from the Supabase export)
-migration/                 page_views_export.json: one-off export of the old Supabase counts (keep)
-wrangler.jsonc             Worker config: assets, run_worker_first, D1 binding, required secrets, logs
-worker-configuration.d.ts  Generated by `npx wrangler types` (Env + runtime types). Rerun after editing wrangler.jsonc
-tsconfig.worker.json       Typecheck config for worker/ (separate from the browser app)
-.claude/commands/deploy.md Project /deploy command: pre-flight checks, commit, push, verify deploy
+  data/                    ALL site content as typed data. Edit copy here, not in components
+    site.ts                name, position, email, nav, dates (SITE.reviewed: last source review)
+    sources.ts             registry of every cited external source (id -> publisher/title/date/url)
+    layer.ts               the six signals, hero layers, platforms
+    practice.ts            five practice areas, method, offers, audience
+    theses.ts              eight theses with falsifiers
+    evidence.ts            cited evidence reel and chart data
+    work.ts                flagship case and reference builds (with status)
+    resume.ts              experience, skills by layer, certifications, education (EMPLOYER is configurable)
+    glossary.ts            defined terms
+    schedule.ts            essay schedule, home FAQ
+  content/notes/*.md       essays (frontmatter: summary, decision, keyTakeaways, sources)
+  lib/                     readiness.ts (scoring, tested), schema.ts (JSON-LD), llms.ts, portrait.ts, text.ts
+  layouts/                 Base.astro (head, SEO, JSON-LD, nav, footer, ⌘K), Doc.astro (TOC + progress)
+  components/              shared pieces; components/home/ holds the home-page sections
+  scripts/                 site.ts (reveals, easter eggs, copy/print), toast.ts
+  styles/global.css        tokens, base, utilities, print styles
+  pages/                   routes (below), plus rss.xml, robots.txt, llms.txt, llms-full.txt, og/*.png
+  assets/portrait.jpg      optional photo; when absent a drawn placeholder is shown
+public/                    favicons, manifest, humans.txt, _redirects (old URLs -> new), _headers
+worker/index.ts            /api/subscribe; worker/migrations/ holds D1 migrations (never edit applied ones)
+tests/                     node --test suites
 ```
 
-## Pages and components
+Routes: `/`, `/practice`, `/practice/<slug>` (5), `/thesis`, `/work`, `/notes`, `/notes/<slug>`, `/readiness`, `/glossary`, `/resume`, `/about`, `/contact`, `404`. Old SPA paths (`/expertise`, `/works`, `/systems`, `/how-i-think`, `/leadership`, `/exploring`, `/blog/*`) 301 via `public/_redirects`.
 
-- `App.tsx` wraps every route in `Layout`, which renders `CustomCursor`, `Navbar`, an animated `<main>` keyed by path (framer-motion `AnimatePresence`), and `Footer`. It also scrolls to the top on each route change.
-- Routes:
+New page: add it under `src/pages/`, give it `<Base title description path trail>`, add an OG card in `og/[...slug].png.ts`, and add it to `src/lib/llms.ts` and the ⌘K list in `CommandPalette.astro` if it matters. The sitemap is automatic.
 
-  | Path | Page |
-  |---|---|
-  | `/` | `Index` |
-  | `/thesis`, `/how-i-think`, `/leadership` | `Thesis` |
-  | `/works`, `/systems` | `Works` |
-  | `/expertise`, `/exploring`, `/about`, `/resume`, `/contact` | matching page |
-  | `/blog`, `/blog/:slug` | `Blog` (posts are inline data in the file) |
-  | `*` | `NotFound` |
+### Gotchas
 
-- `HowIThink.tsx`, `Leadership.tsx` and `Systems.tsx` exist in `src/pages/` but aren't routed: their paths point at `Thesis`/`Works`. Treat them as legacy.
-- Page content (projects, skills, blog posts, timelines) is hard-coded arrays at the top of each page file. There is no CMS.
-- Each page renders `<SEOHead title description path />`. Its `SITE_URL` is `https://mohangowdat.com`. Keep `index.html`, `public/sitemap.xml` and `public/robots.txt` consistent with it.
-- Shared building blocks: `Section` / `SectionHeader` / `GlassSection`, `CyberBackground` / `PageHero`, `ButtonLink` (from `CustomButton`), `SignalCard` / `FeaturedCard`, and `ProjectModal`.
-- The home page is the heaviest: `HeroTerminal` (an interactive fake terminal), `HeroBackground`, `FloatingHex`, a Hacker News feed, GitHub stats and a page-view counter.
-- New routes: add a lazy import and a `<Route>` in `App.tsx` above the `*` catch-all, and add the URL to `public/sitemap.xml`.
+- Scoped `<style>` in `.astro` files adds a scope attribute to every compound selector. Selectors that depend on `<html>` classes (`.js`, `html:not(.js)`, `html.blueprint`) must wrap that part in `:global(...)`, and so must styles for markup created with `innerHTML`.
+- Satori (OG images) uses content-box sizing: keep `boxSizing: 'border-box'` on the root.
+- `public/_headers` sets `X-Frame-Options: SAMEORIGIN`, so the built site can't be iframed from another origin.
 
 ## Backend (Cloudflare Worker + D1)
 
-The site is a static SPA served from `./dist`. `assets.run_worker_first: ["/api/*"]` means only `/api/*` requests run `worker/index.ts`; every other path is served straight from the assets (with SPA fallback). The API is same-origin, so there are no CORS headers. Supabase was removed in Phase 1.5; there is no `.env` and no `VITE_*` variables any more.
+`assets.run_worker_first: ["/api/*"]`: only `/api/*` runs `worker/index.ts`; everything else is a static file from `./dist`. `not_found_handling: "404-page"` serves `dist/404.html` with a 404 status.
 
 | Route | What it does |
 |---|---|
-| `POST /api/views` `{"page": "/"}` | Atomic `INSERT … ON CONFLICT DO UPDATE … RETURNING view_count` in D1. `page` must start with `/` and be at most 200 characters. Requests with no user-agent or a bot-like one (crawlers, previewers, curl, headless browsers) get the current count without incrementing (`"counted": false`). |
-| `GET /api/views?page=/` | Read-only count (0 if the page has no row). |
-| `GET /api/github-stats` | GitHub GraphQL query for `mohangowdatdev` (contributions, pinned repos, repo count) using `env.GITHUB_PAT`. Cached with the Cache API for 1 hour (`X-Cache: HIT`/`MISS`); a second copy is kept for 7 days and returned (`X-Cache: STALE`) if GitHub fails. The Cache API is per data centre and best-effort; rely on it only on the custom domain (it may not cache on `*.workers.dev`). |
+| `POST /api/subscribe` | JSON `{email, source?, company_url?}` or a form post. Validates, ignores honeypot (`company_url`), upserts into D1 `subscribers`. JSON replies `{ok, already}`; form posts 303 back to the referring page with `?subscribed=1`. |
 
-Errors are JSON (`{"error": "..."}`) with 400 / 404 (unknown `/api/*`) / 405 / 500 / 502 status codes.
-
-Frontend hooks:
-- `usePageViews(page)` POSTs once per browser session per page (`sessionStorage` key `page_view_counted:<page>`), then only GETs, so refreshes don't inflate the count. Only the home page uses it.
-- `useGitHubStats` fetches `/api/github-stats` and also caches the result in `localStorage` for 1 hour.
-- `useHackerNews` calls the public HN Firebase API directly; it isn't part of the backend.
-
-### D1 database
-
-- Database `mohangowdat-db` (binding `DB`, id in `wrangler.jsonc`). Table: `page_views(page TEXT PRIMARY KEY, view_count INTEGER NOT NULL, updated_at TEXT)`.
-- Migrations live in `worker/migrations/` (`migrations_dir` in `wrangler.jsonc`). Never edit an applied migration; add a new numbered file instead.
+D1 database `mohangowdat-db` (binding `DB`). Tables: `subscribers` (0003) and the legacy `page_views` (0001/0002, no longer read).
 
 ```bash
-npx wrangler d1 migrations create mohangowdat-db <name>    # new migration file
-npx wrangler d1 migrations apply mohangowdat-db --local    # local dev database (.wrangler/state)
-npx wrangler d1 migrations apply mohangowdat-db --remote   # production. Only when the user asks
-npx wrangler d1 execute mohangowdat-db --remote --command "SELECT * FROM page_views"
+npx wrangler d1 migrations apply mohangowdat-db --local    # local dev database
+npx wrangler d1 migrations apply mohangowdat-db --remote   # production/preview D1. Only when the user asks
 ```
 
-### Secrets
-
-- `GITHUB_PAT` is the only secret (declared in `secrets.required` in `wrangler.jsonc`). A read-only GitHub token is enough.
-- Production: the user sets it with `npx wrangler secret put GITHUB_PAT`. Local: `.dev.vars` containing `GITHUB_PAT=...`, which is git-ignored.
-- Never ask the user to paste a token into chat, never print `.dev.vars`, and never commit secrets.
+Preview deployments share the production D1 database, so `/api/subscribe` on a preview needs migration 0003 applied remotely (ask first). No secrets are needed any more; `GITHUB_PAT` is unused.
 
 ## Commands
 
 ```bash
-npm install            # install deps (npm only)
-npm run dev            # Vite dev server on http://localhost:8080 (proxies /api to wrangler dev on :8787)
-npm run build          # production build -> dist/
-npm run preview        # serve dist/ with Vite
-npm run lint           # ESLint (has 6 known errors in MiniGames, Thesis, shadcn ui, tailwind config)
-npm test               # Vitest
-npx wrangler dev       # Worker + dist/ + local D1 on http://127.0.0.1:8787 (run npm run build first)
-npx wrangler types     # regenerate worker-configuration.d.ts after changing wrangler.jsonc
-npx tsc -p tsconfig.worker.json   # typecheck the Worker
-npx wrangler deploy    # manual deploy. Normally not needed: pushing to main deploys
+npm run dev            # Astro dev server, http://localhost:4321 (no /api)
+npm run build          # static build -> dist/
+npm run preview        # build + wrangler dev: real site + API + local D1 on http://127.0.0.1:8787
+npm run check          # astro check + Worker typecheck
+npm test               # node --test (readiness scoring)
+npx wrangler types --env-file /dev/null   # regenerate worker-configuration.d.ts without reading .dev.vars
 ```
 
-Local full-stack dev: `npm run build && npx wrangler dev` serves the real site and API together on :8787. For hot reload, run `npx wrangler dev` and `npm run dev` side by side; Vite proxies `/api` to the Worker. The local D1 database needs `npx wrangler d1 migrations apply mohangowdat-db --local` once (or after deleting `.wrangler/`).
+## Deploying
 
-## Deploying (Cloudflare Workers)
-
-- `wrangler.jsonc` deploys the Worker `mohangowdat`: `worker/index.ts` for `/api/*`, plus `./dist` as static assets. `assets.not_found_handling: "single-page-application"` serves `index.html` for unknown paths, so deep links like `/about` work and React Router handles them.
-- Cloudflare Workers Builds is connected to the GitHub repo. **Pushing to `main` builds (`npm ci` with npm 10.9.2, `npm run build`) and deploys to production** at https://mohangowdat.com. Other branches get preview URLs.
-- Work happens directly on `main`. Commit and push only when the user asks; the user usually runs the `/deploy` project command (named so it doesn't clash with the built-in `/ship`).
-- D1 schema changes need `npx wrangler d1 migrations apply mohangowdat-db --remote` **before** pushing code that depends on them.
+- Cloudflare Workers Builds is connected to the GitHub repo: pushing to `main` deploys production; other branches get preview URLs (`https://<branch>-mohangowdat.<account>.workers.dev`).
+- The build command is `npm run build`, output `dist`. Same Worker name and config as before.
+- Commit and push only when the user asks. The `/deploy` project command runs the checks.
 - Don't change DNS or Cloudflare dashboard settings unless the user explicitly asks.
 
 ## Git / GitHub push setup

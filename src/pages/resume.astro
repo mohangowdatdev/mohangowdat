@@ -1,0 +1,209 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import { HEADLINE, EXPERIENCE, SKILLS, CERTIFICATIONS, EDUCATION, EMPLOYER } from '@/data/resume';
+import { SITE } from '@/data/site';
+import { ids } from '@/lib/schema';
+
+const schema = [{
+  '@type': 'ProfilePage',
+  '@id': `${SITE.url}/resume#profile`,
+  mainEntity: {
+    '@id': ids.person,
+    hasOccupation: {
+      '@type': 'Occupation',
+      name: 'Senior Data Engineer',
+      occupationLocation: { '@type': 'City', name: 'Bangalore' },
+      skills: SKILLS.flatMap((s) => s.items).join(', '),
+    },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: EDUCATION.school },
+    hasCredential: [{ '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: EDUCATION.degree, recognizedBy: { '@type': 'CollegeOrUniversity', name: EDUCATION.school } }],
+    worksFor: { '@type': 'Organization', name: EMPLOYER },
+  },
+}];
+const totalSkills = SKILLS.reduce((n, s) => n + s.items.length, 0);
+---
+<Base
+  title="Résumé: senior data engineer, data and context layer for AI"
+  description="Mohan Gowda T: senior data engineer and team lead on an Azure lakehouse for a FTSE-listed group. Experience, skills by layer, certifications and education."
+  path="/resume"
+  type="profile"
+  pageType="WebPage"
+  trail={[{ name: 'Résumé', path: '/resume' }]}
+  schema={schema}
+  keywords={['senior data engineer', 'Azure data engineer', 'Microsoft Fabric engineer', 'Databricks engineer', 'data engineering team lead', 'Bangalore']}
+>
+  <PageHead eyebrow="Résumé" crumbs={[{ name: 'Résumé' }]} tone="paper">
+    <div class="rh">
+      <div>
+        <h1 class="h1">{SITE.name}</h1>
+        <p class="title">Senior Data Engineer · <span class="serif">the data and context layer enterprise AI runs on</span></p>
+        <p class="lede-lg">{HEADLINE.summary}</p>
+      </div>
+      <dl class="contact">
+        <div><dt>Based</dt><dd>{SITE.city}, {SITE.country}</dd></div>
+        <div><dt>Hours</dt><dd>{SITE.timezone}</dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href={SITE.linkedin} target="_blank" rel="noopener me">/in/mohangowdat</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href={SITE.github} target="_blank" rel="noopener me">mohangowdatdev</a></dd></div>
+        <div class="acts no-print"><button type="button" class="btn sm" data-print>Save as PDF</button><a class="btn ghost sm" href="/contact">Get in touch</a></div>
+      </dl>
+    </div>
+    <dl class="figs">{HEADLINE.figures.map((f) => <div><dt class="mono">{f.value}</dt><dd>{f.label}</dd></div>)}</dl>
+  </PageHead>
+
+  <section class="sec mist" id="experience" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="01" title="Experience" meta="Intern to senior in eighteen months" />
+      <ol class="xp">
+        {EXPERIENCE.map((x, i) => (
+          <li class="job rv">
+            <div class="when"><span class="mono">{x.period}</span>{i === 0 && <span class="now">Current</span>}</div>
+            <div class="what">
+              <h2>{x.role}</h2>
+              <p class="org">{x.org}</p>
+              <p class="note serif">{x.note}</p>
+              <ul>{x.points.map((p) => <li>{p}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec paper" id="skills" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="02" title="Skills" meta={`${totalSkills} skills across ${SKILLS.length} layers of the stack`} />
+      <div class="sk-h">
+        <h2 class="h2 rv">Skills, <span class="serif">by layer of the stack.</span></h2>
+        <label class="find rv">
+          <span class="sr-only">Filter skills</span>
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m11 11 3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+          <input type="search" id="skq" placeholder="Filter: Fabric, MCP, Spark…" autocomplete="off" />
+          <span class="mono cnt" id="skc" aria-live="polite">{totalSkills}</span>
+        </label>
+      </div>
+      <div class="skills">
+        {SKILLS.map((s, i) => (
+          <section class={`sk rv rv-d${i % 3}`} aria-labelledby={`sk-${i}`}>
+            <div class="skt"><span class="mono">{String(i + 1).padStart(2, '0')}</span><h3 id={`sk-${i}`}>{s.layer}</h3></div>
+            <p>{s.summary}</p>
+            <ul>{s.items.map((it) => <li>{it}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" id="credentials" data-tone="light">
+    <div class="wrap cg">
+      <div class="rv">
+        <SectionHead ix="03" title="Certifications" meta="Earned, then scheduled" />
+        <div class="earned"><span class="mono">Earned</span><b>{CERTIFICATIONS.earned}</b></div>
+        <span class="kicker" style="display:block;margin-top:24px">Next · in order, each one a public commitment</span>
+        <ol class="plan">{CERTIFICATIONS.plan.map((c) => <li><span class="mono">{c.target}</span><span>{c.name}{c.code && <span class="code mono"> {c.code}</span>}</span></li>)}</ol>
+      </div>
+      <div class="rv rv-d1">
+        <SectionHead ix="04" title="Education" meta={EDUCATION.period} />
+        <div class="edu">
+          <h3>{EDUCATION.degree}</h3>
+          <p>{EDUCATION.school} · <span class="mono">{EDUCATION.grade}</span></p>
+          <ul>{EDUCATION.notes.map((n) => <li>{n}</li>)}</ul>
+        </div>
+        <div class="edu alt">
+          <span class="kicker">Outside work</span>
+          <p>Training for a triathlon and Hyrox. Learning guitar and singing. A trip every six weeks or so.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rh { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 48px; align-items: end; }
+  .title { margin-top: 14px; font-size: clamp(18px, 1.8vw, 22px); font-weight: 600; letter-spacing: -0.02em; }
+  .title .serif { color: var(--ac); font-weight: 400; }
+  .contact { margin: 0; border-top: 1px solid var(--line-2); }
+  .contact > div { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .contact dt { font: 500 11.5px/1.7 var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  .contact dd { margin: 0; } .contact dd a { color: var(--ac-ink); }
+  .contact .acts { display: flex; gap: 8px; border: 0; padding-top: 16px; grid-template-columns: none; }
+  .figs { margin: 44px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .figs div { padding: 20px 18px 0; border-left: 1px solid var(--line); }
+  .figs div:first-child { border-left: 0; padding-left: 0; }
+  .figs dt { font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; letter-spacing: -0.05em; }
+  .figs dd { margin: 2px 0 0; font-size: 13px; color: var(--mute); }
+  @media (max-width: 900px) { .rh { grid-template-columns: minmax(0, 1fr); } .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs div { border-left: 0; padding: 14px 0; } }
+  .xp { list-style: none; margin: 0; padding: 0; position: relative; }
+  .xp::before { content: ''; position: absolute; left: 190px; top: 8px; bottom: 8px; width: 1px; background: var(--line-2); }
+  .job { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 40px; padding: 0 0 48px; position: relative; }
+  .job::before { content: ''; position: absolute; left: 185px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ac); }
+  .job:first-child::before { background: var(--ac); box-shadow: 0 0 0 5px var(--ac-2); }
+  .when { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--mute); padding-top: 2px; }
+  .now { font-size: 12px; font-weight: 600; color: var(--ac-ink); background: var(--ac-2); padding: 3px 9px; border-radius: 999px; }
+  .what { padding-left: 20px; }
+  .what h2 { font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -0.03em; }
+  .org { font-size: 15px; color: var(--mute); margin-top: 4px; }
+  .note { margin-top: 10px; font-size: 19px; color: var(--ink-2); }
+  .what ul { margin: 16px 0 0; padding-left: 18px; display: grid; gap: 8px; color: var(--ink-2); font-size: 16px; max-width: 760px; }
+  .what li::marker { color: var(--ac); }
+  @media (max-width: 760px) { .xp::before { left: 5px; } .job { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-left: 26px; } .job::before { left: 0; } .what { padding-left: 0; } }
+  .sk-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 32px; }
+  .find { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); min-height: 48px; width: min(340px, 100%); color: var(--soft); }
+  .find input { border: 0; outline: 0; background: transparent; flex: 1; font-size: 15px; color: var(--ink); min-height: 46px; }
+  .find:focus-within { border-color: var(--ac); }
+  .cnt { font-size: 12px; }
+  .skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .sk { padding: 22px; border-radius: 22px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 6px; }
+  .sk[hidden] { display: none; }
+  .skt { display: flex; align-items: baseline; gap: 10px; }
+  .skt .mono { font-size: 12px; color: var(--ac); }
+  .sk h3 { font-size: 20px; letter-spacing: -0.025em; }
+  .sk > p { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--mute); }
+  .sk ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .sk li { font-size: 14px; padding: 8px 11px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); line-height: 1.35; }
+  .sk li[hidden] { display: none; }
+  .sk li :global(mark) { background: var(--ac-2); color: var(--ac-ink); border-radius: 3px; padding: 0 1px; }
+  @media (max-width: 1100px) { .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .skills { grid-template-columns: minmax(0, 1fr); } }
+  .cg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .earned { padding: 22px; border-radius: 18px; background: var(--dk); color: #fff; display: flex; flex-direction: column; gap: 4px; }
+  .earned .mono { font-size: 11px; color: #9fb2ff; text-transform: uppercase; letter-spacing: 0.06em; }
+  .earned b { font-size: 22px; letter-spacing: -0.02em; }
+  .plan { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .plan li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .plan li > .mono { font-size: 12px; color: var(--ac); padding-top: 2px; }
+  .code { font-size: 12px; color: var(--soft); }
+  .edu { padding: 24px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
+  .edu h3 { font-size: 22px; }
+  .edu p { margin-top: 6px; color: var(--mute); font-size: 15px; }
+  .edu ul { margin: 14px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; color: var(--ink-2); }
+  .edu.alt { margin-top: 12px; background: transparent; border-style: dashed; }
+  .edu.alt p { margin-top: 8px; color: var(--ink-2); }
+  @media (max-width: 900px) { .cg { grid-template-columns: minmax(0, 1fr); } }
+  @media print { .find { display: none; } .skills { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<script>
+  const q = document.getElementById('skq') as HTMLInputElement;
+  const cnt = document.getElementById('skc')!;
+  const groups = [...document.querySelectorAll<HTMLElement>('.sk')];
+  const items = groups.flatMap((g) => [...g.querySelectorAll<HTMLElement>('li')]);
+  items.forEach((li) => (li.dataset.t = li.textContent ?? ''));
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  q.addEventListener('input', () => {
+    const t = q.value.trim();
+    const re = t ? new RegExp(esc(t), 'ig') : null;
+    let n = 0;
+    items.forEach((li) => {
+      const txt = li.dataset.t!;
+      const hit = !re || txt.toLowerCase().includes(t.toLowerCase());
+      li.hidden = !hit;
+      if (hit) n++;
+      li.innerHTML = re && hit ? txt.replace(/[<>&]/g, '').replace(re, (m) => `<mark>${m}</mark>`) : txt.replace(/[<>&]/g, '');
+    });
+    groups.forEach((g) => { const vis = [...g.querySelectorAll('li')].some((li) => !li.hidden); g.hidden = !vis; if (vis) g.classList.add('in'); });
+    cnt.textContent = String(n);
+  });
+</script>

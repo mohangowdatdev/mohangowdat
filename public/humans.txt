@@ -1,0 +1,17 @@
+/* TEAM */
+Design, words and code: Mohan Gowda T
+Site: https://mohangowdat.com
+Location: Bangalore, India
+
+/* SITE */
+Built with: Astro, static HTML, no client framework
+Hosted on: Cloudflare Workers (static assets)
+Type: Schibsted Grotesk, Newsreader, Geist Mono
+Tracking: none
+For language models: /llms.txt
+
+/* THANKS */
+Everyone who publishes their numbers with a date on them.
+
+/* PS */
+Try ⌘K. Some commands are not listed.

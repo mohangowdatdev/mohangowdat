@@ -1,0 +1,143 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Doc from '@/layouts/Doc.astro';
+import Subscribe from '@/components/Subscribe.astro';
+import { SITE, fmtDate, isoDate } from '@/data/site';
+import { THESES } from '@/data/theses';
+import { AREAS } from '@/data/practice';
+import { ids } from '@/lib/schema';
+import { readingTime } from '@/lib/text';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+  return notes.map((n, i) => ({ params: { slug: n.id }, props: { n, newer: notes[i - 1], older: notes[i + 1] } }));
+}
+type P = { n: CollectionEntry<'notes'>; newer?: CollectionEntry<'notes'>; older?: CollectionEntry<'notes'> };
+const { n, newer, older } = Astro.props as P;
+const { Content, headings } = await render(n);
+const d = n.data;
+const url = `${SITE.url}/notes/${n.id}`;
+const mins = readingTime(n.body ?? '');
+const thesis = d.thesis ? THESES.find((t) => t.n === d.thesis) : undefined;
+const AREA_FOR: Record<string, string> = { 'AI-ready data': 'ai-ready-data', Platforms: 'ai-ready-data', 'Context layers': 'context-layer', 'Cost control': 'data-ai-cost-control', Governance: 'ai-governance' };
+const area = AREAS.find((a) => a.slug === AREA_FOR[d.cluster]);
+const toc = [{ id: 'summary', label: 'Summary' }, ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })), ...(d.sources.length ? [{ id: 'sources', label: 'Sources' }] : [])];
+const citation = `Mohan Gowda T (${d.published.getUTCFullYear()}). ${d.title}. ${SITE.name}, ${fmtDate(d.published)}. ${url}`;
+const schema = [{
+  '@type': 'BlogPosting',
+  '@id': `${url}#article`,
+  headline: d.title,
+  description: d.description,
+  abstract: d.summary,
+  datePublished: isoDate(d.published),
+  dateModified: isoDate(d.reviewed),
+  author: { '@id': ids.person },
+  publisher: { '@id': ids.person },
+  mainEntityOfPage: url,
+  image: `${SITE.url}/og/notes/${n.id}.png`,
+  articleSection: d.cluster,
+  wordCount: (n.body ?? '').split(/\s+/).length,
+  timeRequired: `PT${mins}M`,
+  inLanguage: 'en-GB',
+  isPartOf: { '@id': `${SITE.url}/notes#blog` },
+  keywords: [d.cluster, ...(thesis ? [thesis.title] : [])].join(', '),
+  citation: d.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.url, publisher: { '@type': 'Organization', name: s.publisher } })),
+  speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.summary p', '.takeaways li'] },
+}];
+---
+<Base
+  title={d.title}
+  description={d.description}
+  path={`/notes/${n.id}`}
+  og={`notes/${n.id}`}
+  type="article"
+  pageType="WebPage"
+  published={isoDate(d.published)}
+  modified={isoDate(d.reviewed)}
+  trail={[{ name: 'Notes', path: '/notes' }, { name: d.title, path: `/notes/${n.id}` }]}
+  schema={schema}
+>
+  <header class="ah grid-bg" data-tone="light">
+    <div class="wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/notes">Notes</a><span>/</span><span aria-current="page">{d.cluster}</span></nav>
+      <span class="eyebrow">{d.cluster}{d.thesis ? ` · Thesis ${d.thesis}` : ''}</span>
+      <h1 class="h1">{d.title}</h1>
+      <div class="by">
+        <span class="av" aria-hidden="true">MG</span>
+        <span><a href="/about">{SITE.name}</a> · <time datetime={isoDate(d.published)}>{fmtDate(d.published)}</time> · {mins} min read</span>
+        <span class="rv-l mono">Last reviewed <time datetime={isoDate(d.reviewed)}>{fmtDate(d.reviewed, 'short')}</time></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="sec-tight paper" data-tone="light">
+    <Doc toc={toc} tocTitle="In this essay">
+      <div slot="aside" class="aside-acts">
+        <button type="button" class="btn ghost sm" data-copy={citation} data-copy-msg="Citation copied.">Cite</button>
+        <button type="button" class="btn ghost sm" data-copy={url} data-copy-msg="Link copied.">Copy link</button>
+      </div>
+      <div class="summary" id="summary">
+        <span class="kicker">Summary</span>
+        <p>{d.summary}</p>
+        <ul class="takeaways">{d.keyTakeaways.map((k) => <li>{k}</li>)}</ul>
+        <p class="dec"><span class="mono">The decision</span>{d.decision}</p>
+      </div>
+      <article class="prose" id="essay"><Content /></article>
+      {d.sources.length > 0 && (
+        <section class="srcs" id="sources" aria-labelledby="src-h">
+          <h2 id="src-h" class="kicker">Sources</h2>
+          <ol>{d.sources.map((s) => <li><b>{s.publisher}</b> ({s.date}). <a href={s.url} target="_blank" rel="noopener">{s.label}</a>.</li>)}</ol>
+          <p class="fine">Every figure in this essay is cited inline and dated. Reviewed against these sources on {fmtDate(d.reviewed)}.</p>
+        </section>
+      )}
+      <div class="after">
+        {thesis && <a class="ac card hover" href={`/thesis#thesis-${thesis.n}`}><span class="kicker">Part of the thesis</span><b>{thesis.n}. {thesis.title}</b></a>}
+        {area && <a class="ac card hover" href={`/practice/${area.slug}`}><span class="kicker">Practice area</span><b>{area.name}</b></a>}
+      </div>
+      <div class="sub">
+        <h2>The next essay, <span class="serif">in two weeks.</span></h2>
+        <Subscribe id="essay-sub" dark={false} source={`note:${n.id}`} />
+      </div>
+      <nav class="pn" aria-label="More notes">
+        {older ? <a href={`/notes/${older.id}`} rel="prev"><span class="kicker">← Previous</span><b>{older.data.title}</b></a> : <span></span>}
+        {newer ? <a href={`/notes/${newer.id}`} rel="next" class="r"><span class="kicker">Next →</span><b>{newer.data.title}</b></a> : <a href="/notes#schedule" class="r"><span class="kicker">Coming next →</span><b>See the schedule</b></a>}
+      </nav>
+    </Doc>
+  </section>
+</Base>
+
+<style>
+  .ah { padding: 140px 0 56px; border-bottom: 1px solid var(--line); background-color: var(--bg); }
+  .crumbs { font-size: 12px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
+  .crumbs a:hover { color: var(--ac); }
+  .ah h1 { margin-top: 18px; max-width: 1000px; font-size: clamp(36px, 4.8vw, 66px); }
+  .by { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 28px; font-size: 14.5px; color: var(--mute); }
+  .by a { color: var(--ink); font-weight: 600; }
+  .av { width: 36px; height: 36px; border-radius: 50%; background: var(--ac); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .rv-l { font-size: 12px; color: var(--soft); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+  .aside-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .summary { padding: 26px 28px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); margin-bottom: 36px; }
+  .summary p { margin-top: 10px; font-size: 18px; line-height: 1.6; color: var(--ink); font-weight: 500; }
+  .takeaways { margin: 16px 0 0; padding: 16px 0 0 18px; border-top: 1px solid var(--line); display: grid; gap: 8px; font-size: 15.5px; color: var(--ink-2); }
+  .takeaways li::marker { color: var(--ac); }
+  .dec { margin-top: 16px !important; padding: 14px 16px; border-radius: 14px; background: var(--ac); color: #fff !important; font-size: 16px !important; line-height: 1.45 !important; }
+  .dec .mono { display: block; font-size: 11px; color: #dfe6ff; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; font-weight: 500; }
+  .prose :global(h2#the-decision) { color: var(--ac-ink); }
+  .srcs { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .srcs ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 8px; font-size: 14.5px; color: var(--ink-2); }
+  .srcs a { color: var(--ac-ink); text-decoration: underline; text-decoration-color: var(--ac-3); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .srcs .fine { margin-top: 12px; }
+  .after { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 36px; }
+  .ac { display: flex; flex-direction: column; gap: 6px; padding: 22px; }
+  .ac b { font-size: 17px; line-height: 1.3; letter-spacing: -0.015em; }
+  .sub { margin-top: 44px; padding: 30px; border-radius: 24px; background: var(--bg); border: 1px solid var(--line); }
+  .sub h2 { font-size: clamp(24px, 2.4vw, 32px); margin-bottom: 18px; }
+  .sub .serif { color: var(--ac); }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 36px; }
+  .pn a { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 18px; border: 1px solid var(--line); transition: border-color 0.3s; }
+  .pn a:hover { border-color: var(--ac-3); }
+  .pn a.r { text-align: right; }
+  .pn b { font-size: 16px; line-height: 1.3; }
+  @media (max-width: 640px) { .pn { grid-template-columns: minmax(0, 1fr); } .pn a.r { text-align: left; } }
+</style>

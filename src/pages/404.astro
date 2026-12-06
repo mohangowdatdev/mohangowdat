@@ -1,0 +1,54 @@
+---
+import Base from '@/layouts/Base.astro';
+---
+<Base title="Page not found" description="This page did not make it to gold." path="/404" noindex>
+  <section class="nf grid-bg" data-tone="light">
+    <div class="wrap">
+      <span class="eyebrow">Error 404 · Quarantined</span>
+      <h1 class="h1">This row didn’t make it <span class="serif">to gold.</span></h1>
+      <p class="lede-lg">The page you asked for failed validation somewhere between bronze and silver. It has been quarantined, with a reason, so nothing downstream breaks.</p>
+
+      <figure class="rec" aria-label="Quarantine record">
+        <figcaption class="mono"><span>quarantine.rejected_requests</span><span>1 row</span></figcaption>
+        <table class="mono">
+          <tbody>
+            <tr><th scope="row">request_path</th><td id="qp">/unknown</td></tr>
+            <tr><th scope="row">layer</th><td>silver</td></tr>
+            <tr><th scope="row">check_failed</th><td>route_exists</td></tr>
+            <tr><th scope="row">severity</th><td><span class="sev">blocking</span></td></tr>
+            <tr><th scope="row">quarantined_at</th><td id="qt">—</td></tr>
+            <tr><th scope="row">owner</th><td>mohan</td></tr>
+            <tr><th scope="row">suggested_fix</th><td>replay from a known-good source ↓</td></tr>
+          </tbody>
+        </table>
+      </figure>
+
+      <div class="go">
+        <a class="btn" href="/">Back to the home page <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="/thesis">Read the thesis</a>
+        <a class="btn ghost" href="/notes">Browse the notes</a>
+        <button type="button" class="btn ghost" id="k">Search (⌘K)</button>
+      </div>
+      <p class="fine">Followed a link from the old site? Most old pages now redirect. If this one should have, <a class="link" href="mailto:hello@mohangowdat.com?subject=Broken%20link">tell me where you came from</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 100vh; padding: 160px 0 96px; background-color: var(--bg); }
+  .nf .h1 { margin-top: 18px; }
+  .nf .lede-lg { margin-top: 22px; }
+  .rec { margin: 40px 0 0; max-width: 640px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow); }
+  figcaption { display: flex; justify-content: space-between; padding: 12px 18px; font-size: 12px; background: var(--dk); color: #c3c8d6; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-weight: 500; color: var(--soft); width: 38%; }
+  th, td { padding: 10px 18px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .sev { color: var(--co-ink); background: var(--co-2); padding: 2px 8px; border-radius: 6px; }
+  .go { display: flex; flex-wrap: wrap; gap: 10px; margin: 36px 0 18px; }
+</style>
+
+<script>
+  document.getElementById('qp')!.textContent = location.pathname;
+  document.getElementById('qt')!.textContent = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  document.getElementById('k')!.addEventListener('click', () => dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, ctrlKey: true })));
+</script>

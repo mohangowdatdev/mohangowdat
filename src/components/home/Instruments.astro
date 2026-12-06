@@ -1,0 +1,248 @@
+---
+import Cite from '@/components/Cite.astro';
+import { NOT } from '@/data/practice';
+
+const METRICS = {
+  'Gross margin': { id: 'gross_margin v3', own: 'Finance', def: '(Net revenue − cost of goods sold) ÷ net revenue, after rebates.', ent: ['Region', 'Product line', 'Customer'], acc: 'Finance and leadership; agents inherit the asker’s role.', lin: ['ERP', 'bronze', 'silver', 'gold.sales'] },
+  'Active customer': { id: 'active_customer v2', own: 'Commercial', def: 'A customer with at least one invoiced order in the last 12 months.', ent: ['Customer', 'Account', 'Region'], acc: 'Commercial and service roles; personal data masked for agents.', lin: ['CRM', 'ERP', 'silver', 'gold.customers'] },
+  'On-time delivery': { id: 'otd_rate v1', own: 'Operations', def: 'Orders delivered on or before the promised date ÷ all delivered orders.', ent: ['Site', 'Carrier', 'Order'], acc: 'Operations roles; site managers see their own sites only.', lin: ['WMS', 'bronze', 'silver', 'gold.orders'] },
+};
+const ENGINES = [
+  { name: 'Fabric', x: 0.18, y: 0.2, d: 'Fabric reads gold.orders from OneLake directly, and serves the same Delta table to anything that speaks Iceberg.' },
+  { name: 'Databricks', x: 0.82, y: 0.2, d: 'Databricks reads the same Delta table through Unity Catalog. No copy, no second pipeline to keep in sync.' },
+  { name: 'Snowflake', x: 0.5, y: 0.86, d: 'Snowflake reads the table as Iceberg from OneLake. Two platforms, one copy, one set of definitions above it.' },
+];
+const SLIDERS = [
+  { id: 'dbu', label: 'Databricks DBUs', min: 0, max: 400, step: 5, v: 120, unit: 'k' },
+  { id: 'sf', label: 'Snowflake credits', min: 0, max: 400, step: 5, v: 80, unit: 'k' },
+  { id: 'tok', label: 'LLM tokens', min: 0, max: 200, step: 5, v: 45, unit: 'k' },
+  { id: 'cov', label: 'Attributed to a team', min: 0, max: 100, step: 5, v: 35, unit: '%' },
+  { id: 'waste', label: 'Waste you expect to find', min: 0, max: 40, step: 1, v: 15, unit: '%' },
+];
+---
+<section class="sec mist" id="instruments" data-tone="light" aria-labelledby="ins-h">
+  <div class="wrap">
+    <div class="shead rv"><span class="ix">05</span><b>Instruments</b><span class="meta">Every tile works · move the sliders, pick a metric, switch the engine</span></div>
+    <h2 class="h2 rv" id="ins-h" style="max-width:920px">The instruments <span class="serif">I think with.</span></h2>
+    <p class="lede rv" style="margin:18px 0 44px">Small working models of the layer. Illustrative, not client data, and nothing you enter leaves your browser.</p>
+
+    <div class="bento">
+      <article class="tile c5 rv" aria-labelledby="t-ctx">
+        <span class="tl"><i></i>Context layer · explorer</span>
+        <h3 id="t-ctx">What an agent reads before it writes a query</h3>
+        <div class="mx" role="group" aria-label="Business terms">
+          {Object.keys(METRICS).map((k, i) => <button type="button" data-k={k} aria-pressed={i === 0 ? 'true' : 'false'}>{k}</button>)}
+        </div>
+        {Object.entries(METRICS).map(([k, m], i) => (
+          <div class="rec" data-k={k} hidden={i !== 0}>
+            <div class="hd"><b class="mono">{m.id}</b><span>Owner: {m.own}</span></div>
+            <dl class="kv">
+              <dt>Definition</dt><dd>{m.def}</dd>
+              <dt>Entities</dt><dd class="chiprow">{m.ent.map((e) => <span>{e}</span>)}</dd>
+              <dt>Access</dt><dd>{m.acc}</dd>
+              <dt>Lineage</dt><dd class="chiprow mono">{m.lin.map((l, j) => <><span>{l}</span>{j < m.lin.length - 1 && <em aria-hidden="true">→</em>}</>)}</dd>
+            </dl>
+          </div>
+        ))}
+        <p class="fine" style="margin-top:10px">Illustrative records, not client data.</p>
+      </article>
+
+      <article class="tile c7 rv rv-d1" id="cost" aria-labelledby="t-cost">
+        <span class="tl"><i class="co"></i>Cost control · simulator</span>
+        <h3 id="t-cost">Every AI dollar needs a cost owner</h3>
+        <p class="d">Your monthly spend and how much of it is attributed to a team. Coral is money nobody owns: the budget that gets cut first.</p>
+        <div class="sim">
+          <div class="ctl">
+            {SLIDERS.map((s) => (
+              <div><label for={`r-${s.id}`}>{s.label} <output class="mono" id={`o-${s.id}`} for={`r-${s.id}`}>{s.unit === '%' ? `${s.v}%` : `$${s.v}k`}</output></label>
+                <input type="range" id={`r-${s.id}`} data-unit={s.unit} min={s.min} max={s.max} step={s.step} value={s.v} /></div>
+            ))}
+          </div>
+          <div class="out" aria-live="polite">
+            <div class="kp">
+              <div><b class="mono" id="k-tot">$245k</b><span>monthly spend</span></div>
+              <div><b class="mono co" id="k-own">$159k</b><span>with no owner</span></div>
+              <div><b class="mono ac" id="k-save">$441k</b><span>a year back, at your waste rate</span></div>
+              <div><b class="mono" id="k-llm">18%</b><span>LLM share of spend</span></div>
+            </div>
+            <div class="rows" id="rows"></div>
+            <p class="verdict" id="verdict"></p>
+          </div>
+        </div>
+        <p class="fine" style="margin-top:12px">Your inputs and assumptions, in thousands of dollars a month. A model to think with, not a quote. Context: 98% of FinOps teams now manage AI spend <Cite id="lf-finops-2026" inline />.</p>
+      </article>
+
+      <article class="tile c5 rv" aria-labelledby="t-eng">
+        <span class="tl"><i></i>Platforms · interoperability</span>
+        <h3 id="t-eng">One copy of the data, many engines</h3>
+        <p class="d">OneLake and Snowflake read each other’s Iceberg tables <Cite id="fabric-snowflake" inline />, and Fabric serves Delta as Iceberg <Cite id="fabric-iceberg" inline />. The table never moves.</p>
+        <div class="eng" id="eng">
+          <svg id="esvg" aria-hidden="true"></svg>
+          <div class="core"><div class="cyl" aria-hidden="true"><i></i><i></i><i></i></div><b class="mono">gold.orders</b><span>Delta · Iceberg</span></div>
+          {ENGINES.map((e, i) => <button type="button" class="en" data-i={i} data-x={e.x} data-y={e.y} data-d={e.d} aria-pressed={i === 0 ? 'true' : 'false'} style={`left:${e.x * 100}%;top:${e.y * 100}%`}>{e.name}</button>)}
+        </div>
+        <p class="edesc" id="edesc" aria-live="polite">{ENGINES[0].d}</p>
+      </article>
+
+      <article class="tile c3 cd rv rv-d1" id="countdown" aria-labelledby="t-days">
+        <span class="tl"><i class="co"></i>EU AI Act</span>
+        <div class="days mono" id="days" data-target="2027-12-02">—</div>
+        <p id="t-days">days until Annex III high-risk obligations apply, on 2 December 2027. Data governance is on the list.</p>
+        <div class="tracks">
+          <div><b>2 Dec 2027</b> · Annex III<div class="trk"><i data-to="2027-12-02"></i></div></div>
+          <div><b>Aug 2028</b> · Annex I<div class="trk"><i data-to="2028-08-02"></i></div></div>
+        </div>
+        <span class="srcs"><Cite id="csa-ai-act" /> <Cite id="fpf-ai-act" /></span>
+      </article>
+
+      <article class="tile c4 rv rv-d2" aria-labelledby="t-not">
+        <span class="tl"><i></i>What the practice is not</span>
+        <h3 id="t-not">Specialist by design. <span class="serif mute">On purpose.</span></h3>
+        <ul class="not">
+          {NOT.map((n) => <li><s>{n.not}</s><b>{n.is}</b></li>)}
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .tile { background: var(--paper); border-radius: 28px; padding: clamp(22px, 2.6vw, 32px); position: relative; overflow: hidden; border: 1px solid var(--line); transition: box-shadow 0.4s var(--ease-2), opacity 0.9s var(--ease), transform 0.9s var(--ease); display: flex; flex-direction: column; }
+  .tile:hover { box-shadow: var(--shadow); }
+  .tl { font-size: 13px; font-weight: 600; color: var(--mute); display: flex; align-items: center; gap: 8px; }
+  .tl i { width: 7px; height: 7px; border-radius: 50%; background: var(--ac); } .tl i.co { background: var(--co); }
+  .tile h3 { font-size: clamp(22px, 2vw, 27px); line-height: 1.15; margin-top: 10px; }
+  .d { margin-top: 8px; font-size: 15px; color: var(--mute); }
+  .c7 { grid-column: span 7; } .c5 { grid-column: span 5; } .c4 { grid-column: span 4; } .c3 { grid-column: span 3; }
+  @media (max-width: 1080px) { .c3 { grid-column: span 5; } .c4 { grid-column: span 7; } }
+  @media (max-width: 900px) { .c7, .c5, .c4, .c3 { grid-column: span 12; } }
+
+  .mx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .mx button { border: 1px solid var(--line); background: var(--paper); min-height: 42px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .mx button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  :global(html.blueprint) .mx button[aria-pressed='true'] { background: #fff; color: #1b3bd6; }
+  .rec { margin-top: 14px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--paper); animation: fd 0.4s ease both; }
+  @keyframes fd { from { opacity: 0; transform: translateY(6px); } }
+  .rec .hd { padding: 13px 16px; background: var(--ac-2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; color: var(--ac-ink); font-size: 13px; }
+  .rec .hd b { font-weight: 500; font-size: 14px; }
+  .kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); margin: 0; }
+  .kv > * { padding: 10px 16px; font-size: 14px; border-top: 1px solid var(--line); margin: 0; }
+  .kv dt { color: var(--mute); font-size: 13px; }
+  .chiprow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .chiprow span { font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--bg); }
+  .chiprow em { font-style: normal; color: #a0a6b0; font-size: 11px; }
+
+  .sim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 18px; }
+  .ctl { display: flex; flex-direction: column; gap: 12px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  .ctl output { font-weight: 500; color: var(--mute); }
+  input[type='range'] { width: 100%; height: 30px; -webkit-appearance: none; appearance: none; background: transparent; margin: 2px 0 0; }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ac) var(--p, 50%), #dde1ec var(--p, 50%)); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: #dde1ec; }
+  input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ac); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); margin-top: -8px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+  input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+  .out { background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .kp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kp div { background: var(--paper); border-radius: 14px; padding: 12px 14px; }
+  .kp b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.04em; }
+  .kp b.co { color: var(--co-ink); } .kp b.ac { color: var(--ac); }
+  .kp span { font-size: 12px; color: var(--mute); }
+  .rows { display: flex; flex-direction: column; gap: 10px; }
+  :global(#rows .rw) { display: grid; grid-template-columns: 84px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: 13px; }
+  :global(#rows .br) { height: 12px; border-radius: 6px; background: var(--co-2); overflow: hidden; display: block; transition: width 0.4s var(--ease); }
+  :global(#rows .br i) { display: block; height: 100%; background: var(--ac); transition: width 0.4s var(--ease); }
+  :global(#rows .v) { text-align: right; font-size: 12px; font-family: var(--mono); }
+  .verdict { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; min-height: 40px; }
+  @media (max-width: 620px) { .sim { grid-template-columns: minmax(0, 1fr); } }
+
+  .eng { position: relative; margin-top: 16px; height: 270px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); }
+  .eng svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(#esvg .flow) { stroke-dasharray: 4 8; animation: fl 1s linear infinite; }
+  @keyframes fl { to { stroke-dashoffset: -12; } }
+  .core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 150px; }
+  .cyl { width: 92px; height: 74px; margin: 0 auto; position: relative; }
+  .cyl i { position: absolute; left: 0; right: 0; height: 20px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); }
+  .cyl i:nth-child(1) { top: 0; z-index: 3; background: var(--ac-2); } .cyl i:nth-child(2) { top: 27px; z-index: 2; } .cyl i:nth-child(3) { top: 54px; z-index: 1; }
+  .cyl::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; bottom: 10px; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); background: var(--paper); }
+  .core b { display: block; margin-top: 8px; font-size: 13px; font-weight: 500; } .core span { font-size: 12px; color: var(--mute); }
+  .en { position: absolute; transform: translate(-50%, -50%); border: 1px solid var(--line); background: var(--paper); min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 700; font-size: 14px; transition: all 0.25s; white-space: nowrap; }
+  .en[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  :global(html.blueprint) .en[aria-pressed='true'] { background: #fff; color: #1b3bd6; }
+  .edesc { margin-top: 12px; font-size: 14px; color: var(--ink-2); min-height: 44px; }
+
+  .cd { background: var(--dk); color: #fff; border-color: var(--dk); gap: 12px; }
+  .cd .tl { color: #9aa1b5; }
+  .days { font-size: clamp(64px, 6.4vw, 96px); font-weight: 600; line-height: 0.95; letter-spacing: -0.06em; margin-top: 8px; }
+  .cd p { color: #c3c8d6; font-size: 14.5px; }
+  .tracks { margin-top: auto; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: #c3c8d6; }
+  .tracks b { color: #fff; }
+  .trk { height: 6px; border-radius: 3px; background: #272c3e; overflow: hidden; margin-top: 6px; }
+  .trk i { display: block; height: 100%; background: var(--co); width: 0; transition: width 1.6s var(--ease-2); }
+  .srcs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .srcs :global(.cite) { color: #8a90a5; }
+
+  .not { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+  .not li { border-radius: 14px; background: var(--bg); border: 1px solid var(--line); padding: 13px 15px; font-size: 14.5px; }
+  .not s { color: var(--soft); text-decoration-thickness: 1.5px; text-decoration-color: var(--co); }
+  .not b { display: block; font-weight: 600; margin-top: 2px; }
+</style>
+
+<script>
+  // Context explorer
+  const mx = document.querySelectorAll<HTMLButtonElement>('.mx button');
+  const recs = document.querySelectorAll<HTMLElement>('.rec');
+  mx.forEach((b) => b.addEventListener('click', () => {
+    mx.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    recs.forEach((r) => (r.hidden = r.dataset.k !== b.dataset.k));
+  }));
+
+  // Cost simulator
+  const $ = (id: string) => document.getElementById(id)!;
+  const R = ['dbu', 'sf', 'tok', 'cov', 'waste'].map((id) => $(`r-${id}`) as HTMLInputElement);
+  const fmt = (k: number) => (k >= 1000 ? '$' + (k / 1000).toFixed(2).replace(/0$/, '') + 'M' : '$' + Math.round(k) + 'k');
+  function sim() {
+    R.forEach((r) => {
+      r.style.setProperty('--p', ((+r.value - +r.min) / (+r.max - +r.min)) * 100 + '%');
+      $(r.id.replace('r-', 'o-')).textContent = r.dataset.unit === '%' ? r.value + '%' : '$' + r.value + 'k';
+    });
+    const [db, sf, tk, cov, w] = R.map((r) => +r.value);
+    const tot = db + sf + tk, top = Math.max(db, sf, tk, 1), unowned = tot * (1 - cov / 100);
+    $('k-tot').textContent = fmt(tot); $('k-own').textContent = fmt(unowned);
+    $('k-save').textContent = fmt((tot * w) / 100 * 12); $('k-llm').textContent = tot ? Math.round((tk / tot) * 100) + '%' : '0%';
+    $('rows').innerHTML = ([['Databricks', db], ['Snowflake', sf], ['LLM tokens', tk]] as [string, number][])
+      .map(([n, v]) => `<div class="rw"><span>${n}</span><span class="br" style="width:${Math.max(6, (v / top) * 100)}%"><i style="width:${cov}%"></i></span><span class="v">$${v}k</span></div>`).join('');
+    $('verdict').textContent =
+      tot === 0 ? 'No spend, no problem. Also, no AI.'
+      : cov <= 10 && w >= 30 ? 'This is the budget that gets cut first. Attribution before optimisation: you cannot cut what you cannot see.'
+      : cov >= 90 ? 'Nearly everything has an owner. Now the conversation can be about value per dollar, not the size of the bill.'
+      : unowned > tot / 2 ? `More than half of this spend (${fmt(unowned)} a month) has no owner. That is the first fix.`
+      : `${fmt(unowned)} a month still has no owner. Close that gap before tuning workloads.`;
+  }
+  R.forEach((r) => r.addEventListener('input', sim)); sim();
+
+  // Engines
+  const eng = $('eng'), esvg = $('esvg') as unknown as SVGSVGElement, edesc = $('edesc');
+  const ens = [...eng.querySelectorAll<HTMLButtonElement>('.en')];
+  let ei = 0;
+  const draw = () => {
+    const W = eng.clientWidth, H = eng.clientHeight;
+    esvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    esvg.innerHTML = ens.map((b, i) => `<line x1="${+b.dataset.x! * W}" y1="${+b.dataset.y! * H}" x2="${W / 2}" y2="${H / 2}" stroke="${i === ei ? 'var(--ac)' : 'var(--line-2)'}" stroke-width="${i === ei ? 2 : 1.5}" class="${i === ei ? 'flow' : ''}"/>`).join('');
+  };
+  ens.forEach((b, i) => b.addEventListener('click', () => { ei = i; ens.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); edesc.textContent = b.dataset.d!; draw(); }));
+  new ResizeObserver(draw).observe(eng);
+
+  // Countdown (computed in the visitor's browser, so it is always current)
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = $('days');
+  const target = new Date(days.dataset.target! + 'T00:00:00');
+  days.textContent = Math.max(0, Math.round((+target - +today) / 864e5)).toLocaleString('en-GB');
+  const start = new Date('2024-08-01T00:00:00');
+  new IntersectionObserver((es, o) => {
+    if (!es[0].isIntersecting) return;
+    document.querySelectorAll<HTMLElement>('.trk i').forEach((i) => { const to = new Date(i.dataset.to! + 'T00:00:00'); i.style.width = Math.max(0, Math.min(100, ((+today - +start) / (+to - +start)) * 100)) + '%'; });
+    o.disconnect();
+  }, { threshold: 0.3 }).observe($('countdown'));
+</script>

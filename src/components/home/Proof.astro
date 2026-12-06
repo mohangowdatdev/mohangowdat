@@ -1,0 +1,45 @@
+---
+import { PLATFORMS } from '@/data/layer';
+const figures = [
+  { n: 30, s: '+', label: 'production pipelines led' },
+  { n: 9, s: '', label: 'environments, one framework' },
+  { n: 80, s: 'M+', label: 'rows per ETL cycle' },
+  { n: 4, s: '×', label: 'Microsoft Azure certified' },
+];
+---
+<section class="proof" data-tone="light" aria-label="At a glance">
+  <div class="wrap">
+    <dl class="gl rv">
+      {figures.map((f) => (
+        <div><dt class="mono"><span data-count={f.n} data-suffix={f.s}>{f.n}{f.s}</span></dt><dd>{f.label}</dd></div>
+      ))}
+      <div><dt>FTSE</dt><dd>listed flagship client, unnamed by design</dd></div>
+    </dl>
+  </div>
+  <div class="mq" aria-label="Platforms">
+    <div class="row">
+      {[...PLATFORMS, ...PLATFORMS].map((p, i) => <span aria-hidden={i >= PLATFORMS.length ? 'true' : undefined}>{p}</span>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .proof { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .gl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; }
+  .gl div { padding: 30px 22px; border-left: 1px solid var(--line); }
+  .gl div:first-child { border-left: 0; padding-left: 0; }
+  .gl dt { font-size: clamp(28px, 2.7vw, 38px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.05; }
+  .gl dd { margin: 2px 0 0; font-size: 13px; color: var(--mute); }
+  .mq { overflow: hidden; border-top: 1px solid var(--line); padding: 18px 0; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .row { display: flex; gap: 44px; width: max-content; animation: mq 44s linear infinite; }
+  .mq:hover .row { animation-play-state: paused; }
+  .row span { font-size: 15px; font-weight: 600; color: #8e93a5; display: inline-flex; align-items: center; gap: 44px; white-space: nowrap; }
+  .row span::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--ac-3); }
+  @keyframes mq { to { transform: translateX(-50%); } }
+  @media (max-width: 900px) {
+    .gl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gl div { border-left: 0; padding: 18px 0; border-top: 1px solid var(--line); }
+    .gl div:nth-child(-n + 2) { border-top: 0; }
+    .gl div:last-child { grid-column: span 2; }
+  }
+</style>

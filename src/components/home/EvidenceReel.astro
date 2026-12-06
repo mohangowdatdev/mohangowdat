@@ -1,0 +1,98 @@
+---
+import { EVIDENCE } from '@/data/evidence';
+import { SOURCES } from '@/data/sources';
+const total = EVIDENCE.length + 2;
+---
+<section id="evidence" class="ev tone-dark" data-tone="dark" aria-labelledby="ev-h">
+  <div class="stick">
+    <div class="reel">
+      <div class="wrap" style="width:100%"><div class="shead" style="margin:0"><span class="ix">03</span><b>Evidence</b><span class="meta">Every figure cited and dated · reviewed every December</span></div></div>
+      <div class="track" id="track">
+        <div class="ec ttl">
+          <h2 id="ev-h">The money moved to implementation. <span class="serif">The work stalls at one layer.</span></h2>
+          <p>Six figures, each with its source. Scroll sideways through them.</p>
+        </div>
+        {EVIDENCE.map((e) => {
+          const s = SOURCES[e.source];
+          return (
+            <figure class={`ec ${e.kind}`}>
+              <b class="mono">{e.figure}</b>
+              <figcaption>{e.claim}</figcaption>
+              <div class="bar" aria-hidden="true"><i style={`--w:${e.bar}%`}></i></div>
+              <a class="src" href={s.url} target="_blank" rel="noopener" title={s.title}><span>{s.publisher}</span><span class="mono">{s.date} ↗</span></a>
+            </figure>
+          );
+        })}
+        <div class="ec end">
+          <span class="so">So</span>
+          <h3>The value in AI has moved below the model.</h3>
+          <p>Definitions, pipelines, cost and evidence decide what ships.</p>
+          <a class="btn ghost sm" href="/thesis#market">See all the evidence <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="rmeta"><span class="mono" id="rcount">1 / {total}</span><div class="rbar" aria-hidden="true"><i id="rb"></i></div><span>Scroll</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ev { position: relative; }
+  .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .reel { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+  .track { display: flex; gap: 18px; padding: 0 var(--gut); will-change: transform; }
+  .ec { flex: none; margin: 0; width: min(360px, 78vw); height: min(440px, 58vh); border-radius: 28px; background: linear-gradient(180deg, #161a28, #121522); border: 1px solid #242940; padding: 28px; display: flex; flex-direction: column; }
+  :global(html.blueprint) .ec { background: transparent; border-style: dashed; }
+  .ec.ttl { width: min(520px, 86vw); background: none; border: 0; padding: 0 32px 0 0; justify-content: center; }
+  .ec.ttl h2 { font-size: clamp(32px, 3.8vw, 54px); line-height: 1.03; }
+  .ec.ttl .serif { color: #9fb2ff; }
+  .ec.ttl p { color: #a5aabd; margin-top: 16px; font-size: 17px; }
+  .ec b { font-size: clamp(54px, 5.6vw, 84px); font-weight: 600; letter-spacing: -0.06em; line-height: 1; }
+  .ec.risk b { color: #ff9a62; }
+  .ec figcaption { margin-top: 16px; color: #d6d9e6; font-size: 16px; line-height: 1.5; }
+  .bar { height: 6px; border-radius: 3px; background: #262b40; margin-top: auto; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, #2f5bff, #8aa0ff); transform-origin: left; }
+  .risk .bar i { background: linear-gradient(90deg, #e8590c, #ff9a62); }
+  .src { font-size: 13px; color: #8a8fa3; display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; min-height: 28px; align-items: center; transition: color 0.2s; }
+  .src:hover { color: #fff; }
+  .ec.end { background: var(--ac); border-color: var(--ac); }
+  .so { font-size: 13px; font-weight: 600; color: #e3e8ff; }
+  .ec.end h3 { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.08; margin-top: auto; }
+  .ec.end p { color: #e3e8ff; margin: 12px 0 18px; }
+  .ec.end .btn { align-self: flex-start; }
+  .rmeta { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 var(--gut); font-size: 13px; color: #8a8fa3; }
+  .rbar { flex: 1; height: 2px; background: #262b40; border-radius: 1px; } .rbar i { display: block; height: 100%; background: #fff; width: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .ev { height: auto !important; } .stick { position: static; height: auto; padding: 100px 0; }
+    .track { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; } .ec { scroll-snap-align: start; } .rmeta { display: none; }
+  }
+</style>
+
+<script>
+  const sec = document.getElementById('evidence')!;
+  const track = document.getElementById('track')!;
+  const rb = document.getElementById('rb')!;
+  const rcount = document.getElementById('rcount')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const n = track.children.length;
+  let extra = 0, p = 0, running = false, lastW = 0;
+  const size = (force = false) => {
+    if (reduce || (!force && innerWidth === lastW)) return;
+    lastW = innerWidth;
+    extra = Math.max(0, track.scrollWidth - innerWidth);
+    sec.style.height = innerHeight + extra + 'px';
+  };
+  const target = () => { const r = sec.getBoundingClientRect(), t = r.height - innerHeight; return t > 0 ? Math.max(0, Math.min(1, -r.top / t)) : 0; };
+  const render = () => {
+    track.style.transform = `translate3d(${(-p * extra).toFixed(1)}px,0,0)`;
+    rb.style.width = (p * 100).toFixed(1) + '%';
+    rcount.textContent = Math.min(n, 1 + Math.round(p * (n - 1))) + ' / ' + n;
+  };
+  const loop = () => { const t = target(); p += (t - p) * 0.12; if (Math.abs(t - p) < 0.0005) p = t; render(); if (p !== t) requestAnimationFrame(loop); else running = false; };
+  if (!reduce) {
+    size(true);
+    addEventListener('resize', () => size());
+    document.fonts?.ready.then(() => size(true));
+    addEventListener('scroll', () => { if (!running) { running = true; requestAnimationFrame(loop); } }, { passive: true });
+    p = target(); render();
+  }
+</script>

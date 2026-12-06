@@ -1,0 +1,59 @@
+---
+// Horizontal bar chart in HTML/CSS: crisp at any size, readable by crawlers and screen
+// readers, with the data and sources one click away.
+import { SOURCES, type SourceId } from '@/data/sources';
+interface Row { label: string; value: number; display: string; source: SourceId; projected?: boolean; risk?: boolean; split?: number; splitLabel?: string }
+interface Props { title: string; fig: string; rows: Row[]; note?: string; max?: number }
+const { title, fig, rows, note, max = Math.max(...rows.map((r) => r.value)) } = Astro.props;
+const srcIds = [...new Set(rows.map((r) => r.source))];
+---
+<figure class="chart rv">
+  <figcaption><span class="mono fig">{fig}</span><b>{title}</b></figcaption>
+  <div class="bars" role="list">
+    {rows.map((r) => (
+      <div class="row" role="listitem">
+        <span class="lbl">{r.label}</span>
+        <span class="track">
+          <span class={`fill${r.projected ? ' proj' : ''}${r.risk ? ' risk' : ''}`} style={`--w:${(r.value / max) * 100}%`}>
+            {r.split && <span class="split" style={`--s:${r.split * 100}%`} title={r.splitLabel}></span>}
+          </span>
+        </span>
+        <span class="val mono">{r.display}</span>
+      </div>
+    ))}
+  </div>
+  {note && <p class="note">{note}</p>}
+  <details class="more">
+    <summary>Data and sources</summary>
+    <table class="dtable">
+      <thead><tr><th>Item</th><th class="num">Value</th><th>Source</th></tr></thead>
+      <tbody>{rows.map((r) => <tr><td>{r.label}{r.projected ? ' (forecast)' : ''}</td><td class="num">{r.display}</td><td><a class="link" href={SOURCES[r.source].url} target="_blank" rel="noopener">{SOURCES[r.source].publisher}, {SOURCES[r.source].date}</a></td></tr>)}</tbody>
+    </table>
+  </details>
+  <p class="srcs">Source{srcIds.length > 1 ? 's' : ''}: {srcIds.map((id, i) => <><a href={`#src-${id}`}>{SOURCES[id].publisher}, {SOURCES[id].date}</a>{i < srcIds.length - 1 ? '; ' : ''}</>)}</p>
+</figure>
+
+<style>
+  .chart { margin: 2.2em 0; padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+  figcaption { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
+  .fig { font-size: 11.5px; color: var(--ac); text-transform: uppercase; letter-spacing: 0.06em; }
+  figcaption b { font-size: 18px; letter-spacing: -0.02em; color: var(--ink); }
+  .bars { display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: minmax(80px, 140px) minmax(0, 1fr) 96px; gap: 14px; align-items: center; font-size: 14px; }
+  .lbl { color: var(--mute); }
+  .track { height: 22px; border-radius: 7px; background: var(--bg); overflow: hidden; }
+  .fill { position: relative; display: block; height: 100%; width: var(--w); border-radius: 7px; background: var(--ac); transform-origin: left; }
+  :global(.js) .chart:not(.in) .fill { transform: scaleX(0.02); }
+  .fill { transition: transform 1.2s var(--ease); }
+  .fill.proj { background: repeating-linear-gradient(135deg, var(--ac-3) 0 6px, var(--ac-2) 6px 12px); border: 1px dashed var(--ac); }
+  .fill.risk { background: var(--co); }
+  .split { position: absolute; left: 0; top: 0; bottom: 0; width: var(--s); background: var(--ac-ink); border-right: 2px solid var(--paper); }
+  .val { text-align: right; font-weight: 500; color: var(--ink); }
+  .note { margin-top: 16px; font-size: 14px; color: var(--mute); }
+  details { margin-top: 10px; }
+  .dtable { margin-top: 8px; }
+  .srcs { margin-top: 8px; font-size: 12.5px; color: var(--soft); }
+  .srcs a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
+  .srcs a:hover { color: var(--ac); }
+  @media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr) 84px; } .lbl { grid-column: 1 / -1; } .chart { padding: 18px; } }
+</style>

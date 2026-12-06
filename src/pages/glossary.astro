@@ -1,0 +1,129 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import { GLOSSARY, GROUPS } from '@/data/glossary';
+import { AREAS } from '@/data/practice';
+import { SITE } from '@/data/site';
+import { ids } from '@/lib/schema';
+
+const url = `${SITE.url}/glossary`;
+const areaName = (slug?: string) => AREAS.find((a) => a.slug === slug)?.name;
+const schema = [{
+  '@type': 'DefinedTermSet',
+  '@id': `${url}#terms`,
+  name: 'Glossary of AI-ready data and the context layer',
+  description: 'Plain-English definitions of the terms used across the thesis, the practice areas and the essays.',
+  url,
+  inLanguage: 'en-GB',
+  author: { '@id': ids.person },
+  hasDefinedTerm: GLOSSARY.map((t) => ({
+    '@type': 'DefinedTerm',
+    '@id': `${url}#${t.slug}`,
+    name: t.term,
+    ...(t.aka?.length ? { alternateName: t.aka } : {}),
+    description: t.definition,
+    url: `${url}#${t.slug}`,
+    inDefinedTermSet: `${url}#terms`,
+  })),
+}];
+---
+<Base
+  title="Glossary of AI-ready data and context layers"
+  description={`Plain-English definitions of ${GLOSSARY.length} terms, from semantic layer and medallion architecture to MCP, RAG, FinOps and the EU AI Act, and why each matters.`}
+  path="/glossary"
+  pageType="CollectionPage"
+  trail={[{ name: 'Glossary', path: '/glossary' }]}
+  schema={schema}
+>
+  <PageHead eyebrow={`Reference · ${GLOSSARY.length} terms`} crumbs={[{ name: 'Glossary' }]}>
+    <h1 class="h1">The words, <span class="serif">defined once.</span></h1>
+    <p class="lede-lg">The same rule as a semantic layer: one definition per term, used everywhere on this site. Each entry says what it is and why it matters.</p>
+    <div class="search no-print">
+      <label for="gq" class="sr-only">Filter terms</label>
+      <input id="gq" type="search" placeholder="Filter: semantic, cost, MCP…" autocomplete="off" />
+      <span class="mono" id="gcount" aria-live="polite">{GLOSSARY.length} terms</span>
+    </div>
+  </PageHead>
+
+  <section class="sec-tight paper" data-tone="light">
+    <div class="wrap gl">
+      <nav class="gnav no-print" aria-label="Glossary sections">
+        <span class="kicker">Sections</span>
+        {GROUPS.map((g) => <a href={`#g-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`}>{g}<span class="mono">{GLOSSARY.filter((t) => t.group === g).length}</span></a>)}
+      </nav>
+      <div class="groups">
+        {GROUPS.map((g) => (
+          <section class="grp" id={`g-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`} aria-labelledby={`h-${g}`}>
+            <h2 class="gh" id={`h-${g}`}>{g}</h2>
+            <dl>
+              {GLOSSARY.filter((t) => t.group === g).map((t) => (
+                <div class="term" id={t.slug} data-text={`${t.term} ${(t.aka ?? []).join(' ')} ${t.definition}`.toLowerCase()}>
+                  <dt>
+                    <dfn>{t.term}</dfn>
+                    {t.aka?.length ? <span class="aka">also {t.aka.join(', ')}</span> : null}
+                    <a class="perma mono" href={`#${t.slug}`} aria-label={`Link to ${t.term}`}>#</a>
+                  </dt>
+                  <dd>
+                    <p class="def">{t.definition}</p>
+                    <p class="why"><span class="mono">Why it matters</span>{t.why}</p>
+                    {t.area && <a class="link" href={`/practice/${t.area}`}>{areaName(t.area)} →</a>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+        <p class="empty" id="gempty" hidden>No term matches. Try a shorter word, or <a class="link" href={`mailto:${SITE.email}?subject=Glossary%20suggestion`}>suggest one</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .search { display: flex; align-items: center; gap: 14px; margin-top: 32px; max-width: 560px; }
+  .search input { flex: 1; min-height: 52px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--paper); font: inherit; font-size: 16px; color: var(--ink); }
+  .search input:focus { outline: 2px solid var(--ac); outline-offset: 2px; border-color: var(--ac); }
+  .search .mono { font-size: 12px; color: var(--soft); white-space: nowrap; }
+  :global(html:not(.js)) .search { display: none; }
+  .gl { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .gnav { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 2px; }
+  .gnav .kicker { margin-bottom: 10px; }
+  .gnav a { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; font-size: 15px; font-weight: 500; color: var(--ink-2); min-height: 44px; align-items: center; }
+  .gnav a:hover { background: var(--bg); color: var(--ac); }
+  .gnav .mono { font-size: 12px; color: var(--soft); }
+  @media (max-width: 900px) { .gl { grid-template-columns: minmax(0, 1fr); } .gnav { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; } .gnav .kicker { width: 100%; } .gnav a { border: 1px solid var(--line); gap: 8px; } }
+  .grp + .grp { margin-top: 56px; }
+  .gh { font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -0.035em; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+  dl { margin: 0; }
+  .term { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 110px; transition: background 0.6s; }
+  .term:target { background: linear-gradient(90deg, var(--ac-2), transparent 80%); }
+  dt { display: flex; flex-direction: column; gap: 4px; position: relative; }
+  dfn { font-style: normal; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .aka { font-size: 13px; color: var(--soft); }
+  .perma { position: absolute; left: -22px; top: 2px; color: var(--ac); opacity: 0; transition: opacity 0.2s; }
+  .term:hover .perma, .perma:focus { opacity: 1; }
+  dd { margin: 0; }
+  .def { font-size: 17px; color: var(--ink); line-height: 1.55; }
+  .why { margin-top: 10px; font-size: 15px; color: var(--mute); }
+  .why .mono { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ac); margin-bottom: 2px; }
+  dd .link { margin-top: 10px; font-size: 14px; }
+  @media (max-width: 700px) { .term { grid-template-columns: minmax(0, 1fr); gap: 8px; } .perma { display: none; } }
+  .empty { padding: 24px 0; color: var(--mute); }
+</style>
+
+<script>
+  const q = document.getElementById('gq') as HTMLInputElement;
+  const terms = [...document.querySelectorAll<HTMLElement>('.term')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.grp')];
+  const count = document.getElementById('gcount')!;
+  const empty = document.getElementById('gempty')!;
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    let n = 0;
+    terms.forEach((t) => { const hit = !v || t.dataset.text!.includes(v); t.hidden = !hit; if (hit) n++; });
+    groups.forEach((g) => (g.hidden = !g.querySelector('.term:not([hidden])')));
+    count.textContent = `${n} term${n === 1 ? '' : 's'}`;
+    empty.hidden = n > 0;
+  });
+</script>
