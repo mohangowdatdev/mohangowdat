@@ -4,10 +4,11 @@ import { portrait } from '@/lib/portrait';
 interface Props { class?: string; caption?: boolean; eager?: boolean }
 const { class: cls = '', caption = true, eager = false } = Astro.props;
 ---
-<figure class={`portrait ${cls}`}>
+<figure class={`portrait ${cls}`} data-portrait>
   <div class="frame">
     {portrait ? (
-      <Image src={portrait} alt="Mohan Gowda T" widths={[480, 720, 960]} sizes="(max-width: 900px) 90vw, 480px" loading={eager ? 'eager' : 'lazy'} class="img" />
+      <Image src={portrait} alt="Mohan Gowda T at his desk, smiling, chin resting on his hand" widths={[400, 640, 880, 1200]} sizes="(max-width: 900px) 86vw, 440px" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} quality={82} class="img" />
+      <span class="tone" aria-hidden="true"></span>
     ) : (
       <div class="ph" role="img" aria-label="Portrait of Mohan Gowda T (photo coming soon)">
         <svg viewBox="0 0 400 500" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
@@ -34,10 +35,27 @@ const { class: cls = '', caption = true, eager = false } = Astro.props;
   {caption && <figcaption class="mono">Mohan Gowda T · Bangalore · IST (UTC+05:30)</figcaption>}
 </figure>
 
+<script>
+  // Touch screens have no hover: warm the photo up once it is mostly in view.
+  if (matchMedia('(hover: none)').matches) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('warm'); io.unobserve(e.target); } }), { threshold: 0.6 });
+    document.querySelectorAll('[data-portrait]').forEach((el) => io.observe(el));
+  }
+</script>
+
 <style>
   .portrait { margin: 0; }
   .frame { position: relative; aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: #eef1fb; border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
   .frame :global(.img), .ph, .ph svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Cool monochrome by default, matching the site; full warm colour on hover, focus, or (touch) in view. */
+  .frame :global(.img) { object-position: 50% 30%; filter: grayscale(1) contrast(1.08) brightness(1.04); transform: scale(1.015); transition: filter 0.9s var(--ease), transform 1.2s var(--ease); }
+  .tone { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(47, 91, 255, 0.16), rgba(13, 15, 23, 0.1)); mix-blend-mode: color; pointer-events: none; transition: opacity 0.9s var(--ease); }
+  .portrait:hover .frame :global(.img), .portrait.warm .frame :global(.img) { filter: none; transform: scale(1); }
+  .portrait:hover .tone, .portrait.warm .tone { opacity: 0; }
+  .portrait:hover .tick, .portrait.warm .tick { border-color: #fff; opacity: 0.9; }
+  .tick { transition: border-color 0.6s, opacity 0.6s; }
+  @media (prefers-reduced-motion: reduce) { .frame :global(.img), .tone { transition: none; } }
+  :global(html.blueprint) .frame :global(.img) { filter: grayscale(1) contrast(1.2); }
   .tick { position: absolute; width: 16px; height: 16px; border-color: var(--ac); border-style: solid; border-width: 0; opacity: 0.8; }
   .tl { left: 12px; top: 12px; border-left-width: 1.5px; border-top-width: 1.5px; }
   .tr { right: 12px; top: 12px; border-right-width: 1.5px; border-top-width: 1.5px; }

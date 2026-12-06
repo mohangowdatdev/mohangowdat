@@ -52,7 +52,7 @@ The look is premium, modern and minimal: light mode, editorial and engineered, l
 - **Structure:** ruled, report-style section heads (`SectionHead`: index number, title, meta), generous whitespace, bento-style cards with 1px borders and large radii, thin dividers. Headlines follow a statement + serif-accent pattern.
 - **Motion:** quiet and purposeful. Scroll reveals (`.rv`), scroll-driven scenes, count-ups. Always respect `prefers-reduced-motion`, and keep content readable without JavaScript.
 - **Interaction:** 44px minimum tap targets, visible focus states, a frosted-glass nav that changes tint per section (`data-tone`), the ⌘K palette.
-- **Images:** no stock photography, no AI-generated pictures, no decorative images on the home page. The only images are the editorial isometric illustrations from `src/lib/art.ts` (`Cover.astro`), and they appear **only on documents and essays**: the thesis, the notes list and individual essays. They sit in greys and take the cobalt accent (coral for the failing element) when hovered. Each essay gets its cluster's scene, varied by its slug, or a `art:` override in frontmatter. New scenes must reuse the same isometric `Canvas` helpers so they all align. The one photo is the portrait (`src/assets/portrait.jpg`) on the home and about pages.
+- **Images:** no stock photography, no AI-generated pictures, no decorative images on the home page. The only images are the editorial isometric illustrations from `src/lib/art.ts` (`Cover.astro`), and they appear **only on documents and essays**: the thesis, the notes list and individual essays. They sit in greys and take the cobalt accent (coral for the failing element) when hovered. Each essay gets its cluster's scene, varied by its slug, or a `art:` override in frontmatter. New scenes must reuse the same isometric `Canvas` helpers so they all align. The one photo is Mohan's, in two crops of the same picture: `src/assets/portrait.jpg` (4:5, `Portrait.astro`: home about section, about page, JSON-LD) and `src/assets/avatar.jpg` (square, `Avatar.astro`: essay bylines, the home manifesto signature, the about OG card). The original has a warm amber grade; on the site it sits in a cool blue-grey monochrome and warms to full colour on hover (on touch screens, once in view), matching the grey-to-colour rule for illustrations. Text on the monitor behind him ("AI Automates Everything") was painted out on purpose because it contradicts the site's voice; keep it out of any re-crop.
 - **Easter eggs** belong in the ⌘K palette (hidden commands), `src/scripts/site.ts` (Konami blueprint theme, logo clicks, copy toast, console greeting) and the 404 page. Keep them witty, data-flavoured and invisible to people who aren't looking.
 
 ## Stack
@@ -89,7 +89,7 @@ src/
   scripts/                 site.ts (reveals, easter eggs, copy/print), toast.ts
   styles/global.css        tokens, base, utilities, print styles
   pages/                   routes (below), plus rss.xml, robots.txt, llms.txt, llms-full.txt, og/*.png
-  assets/portrait.jpg      optional photo; when absent a drawn placeholder is shown
+  assets/                  portrait.jpg (4:5) and avatar.jpg (square): two crops of Mohan's photo
 public/                    favicons, manifest, humans.txt, _redirects (old URLs -> new), _headers
 worker/index.ts            /api/subscribe; worker/migrations/ holds D1 migrations (never edit applied ones)
 tests/                     node --test suites

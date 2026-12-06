@@ -1,5 +1,6 @@
 ---
 import { SITE } from '@/data/site';
+import Avatar from '@/components/Avatar.astro';
 const text = 'Models are rented by the hour. Clean, governed data with agreed meaning is ~not.~ The value in AI has moved ~below~ ~the~ ~model,~ and that is where I work: the definitions, pipelines, costs and evidence that decide whether an AI project ships or stalls.';
 const words = text.split(' ').map((w) => ({ w: w.replace(/~/g, ''), em: /^~.*~$/.test(w) }));
 ---
@@ -8,7 +9,7 @@ const words = text.split(' ').map((w) => ({ w: w.replace(/~/g, ''), em: /^~.*~$/
     <div class="wrap mf">
       <div class="shead" style="margin:0"><span class="ix">01</span><b id="mf-h">Position</b><span class="meta">Why this work, why now</span></div>
       <p class="mfp" id="mfp">{words.map((x) => <><span class={`w${x.em ? ' em' : ''}`}>{x.w}</span>{' '}</>)}</p>
-      <div class="by"><span class="av" aria-hidden="true">MG</span><span>{SITE.name} · Senior data engineer, {SITE.city}</span><a class="link" href="/thesis">The full argument →</a></div>
+      <div class="by"><Avatar size={36} /><span>{SITE.name} · Senior data engineer, {SITE.city}</span><a class="link" href="/thesis">The full argument →</a></div>
     </div>
   </div>
 </section>
@@ -22,7 +23,6 @@ const words = text.split(' ').map((w) => ({ w: w.replace(/~/g, ''), em: /^~.*~$/
   :global(.js) .mfp .w.on { opacity: 1; }
   .w.em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--ac); }
   .by { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 14px; color: var(--mute); }
-  .av { width: 36px; height: 36px; border-radius: 50%; background: var(--ac); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
   @media (prefers-reduced-motion: reduce) { .mf-sec { height: auto; } .stick { position: static; height: auto; padding: 120px 0; } :global(.js) .mfp .w { opacity: 1; } }
 </style>
 
