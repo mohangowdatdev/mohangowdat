@@ -15,9 +15,8 @@ explain what's wrong, offer a fix, and don't push.
 ## 2. Safety (BLOCKS)
 - Scan the staged and unstaged diff for secrets: `sk-`, `sk_live`, `ghp_`, `github_pat_`,
   `AKIA`, `service_role`, `-----BEGIN`, `xox`, and API keys or tokens assigned in code.
-  The existing public `VITE_SUPABASE_*` values in .env are allowed; anything new is not.
-- Block if any new `.env*` file appears, or if node_modules, dist or .wrangler would be
-  committed.
+- Block if any `.env*` file is added or modified (the project has no .env at all now;
+  deleting one is fine), or if node_modules, dist or .wrangler would be committed.
 - If package.json changed: confirm the lock file was regenerated with
   `npx -y npm@10.9.2 install` and that `npx -y npm@10.9.2 ci --dry-run` passes
   (Cloudflare uses npm 10.9.2).
