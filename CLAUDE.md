@@ -142,7 +142,7 @@ npx wrangler types --env-file /dev/null   # regenerate worker-configuration.d.ts
 
 ## Deploying
 
-- Cloudflare Workers Builds is connected to the GitHub repo: pushing to `main` deploys production; other branches get preview URLs (`https://<branch>-mohangowdat.<account>.workers.dev`).
+- Cloudflare Workers Builds is connected to the GitHub repo: pushing to `main` deploys production; other branches run `npx wrangler preview` and get a preview URL, `https://<branch>-mohangowdat.mohangowda-mgt.workers.dev` (the redesign preview is `https://redesign-mohangowdat.mohangowda-mgt.workers.dev`). `wrangler preview` needs the `previews` block in `wrangler.jsonc`: bindings there are not inherited from the top level, so any new binding must be added in both places.
 - The build command is `npm run build`, output `dist`. Same Worker name and config as before.
 - Commit and push only when the user asks. The `/deploy` project command runs the checks.
 - Don't change DNS or Cloudflare dashboard settings unless the user explicitly asks.
