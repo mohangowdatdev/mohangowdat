@@ -10,10 +10,10 @@ const { ix = '13' } = Astro.props;
     <h2 class="rv" id="cb-h">Let’s talk about the layer <span class="serif">under your AI.</span></h2>
     <div class="cgrid">
       <div class="rv">
-        <p>Until advisory opens, the best way in is the newsletter: one essay every two weeks, each ending with a decision you can make. Hiring, speaking or a specific problem? Write to me directly.</p>
+        <p>Until advisory opens, the best way in is the newsletter: one essay every two weeks, each ending with a decision you can make. Hiring, speaking or a specific problem? Send a message; it comes straight to me.</p>
         <div class="links">
-          <a class="btn" href={`mailto:${SITE.email}`} style="background:#fff;color:var(--ink)">{SITE.email}</a>
-          <a class="btn ghost" href="/contact">Other ways to reach me</a>
+          <a class="btn" href="/contact#form" style="background:#fff;color:var(--ink)">Send a message <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn ghost" href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </div>
       </div>
       <div class="rv rv-d1"><Subscribe id="cb" source="home" /></div>

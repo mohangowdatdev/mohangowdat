@@ -75,7 +75,7 @@ const cmds: Cmd[] = [
 
   // Hidden commands. Typed, never listed.
   const EGGS: [RegExp, string][] = [
-    [/^(sudo )?hire( mohan)?$/i, '<b>Permission granted.</b> Start with <a class="link" href="/resume">the résumé</a>, then <a class="link" href="/contact">write to me</a>. I reply to every serious note within two working days.'],
+    [/^(sudo )?hire( mohan)?$/i, '<b>Permission granted.</b> Start with <a class="link" href="/resume">the résumé</a>, then <a class="link" href="/contact?topic=hiring#form">send a message</a>. I reply to every serious note within two working days.'],
     [/^sudo\b/i, '<b>mohan is not in the sudoers file.</b> This incident will be reported to the semantic layer.'],
     [/^drop table/i, '<b>Nice try.</b> Bronze is append-only. Nothing is ever lost, and every layer can be replayed.'],
     [/^select \* from/i, '<b>Query rejected by the context layer.</b> SELECT * is how agents end up reading the salary table. Ask for a governed metric instead.'],

@@ -9,6 +9,8 @@ import { SCHEDULE } from '@/data/schedule';
 import { SITE, fmtDate, isoDate } from '@/data/site';
 import { ids } from '@/lib/schema';
 import { readingTime } from '@/lib/text';
+import Cover from '@/components/Cover.astro';
+import { SCENE_FOR_CLUSTER } from '@/lib/art';
 
 const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
 const schema = [{
@@ -44,9 +46,9 @@ const schema = [{
       <div class="list">
         {notes.map((n, i) => (
           <a class={`row rv rv-d${i % 3}`} href={`/notes/${n.id}`} data-c={n.data.cluster}>
-            <div class="m mono"><time datetime={isoDate(n.data.published)}>{fmtDate(n.data.published, 'short')}</time><span>{readingTime(n.body ?? '')} min</span></div>
+            <Cover scene={n.data.art ?? SCENE_FOR_CLUSTER[n.data.cluster]} seed={n.id} class="thumb" />
             <div class="c">
-              <span class="cl">{n.data.cluster}{n.data.thesis ? ` · Thesis ${n.data.thesis}` : ''}</span>
+              <div class="m mono"><span class="cl">{n.data.cluster}{n.data.thesis ? ` · Thesis ${n.data.thesis}` : ''}</span><time datetime={isoDate(n.data.published)}>{fmtDate(n.data.published, 'short')}</time><span>{readingTime(n.body ?? '')} min</span></div>
               <h2>{n.data.title}</h2>
               <p>{n.data.summary}</p>
             </div>
@@ -79,18 +81,20 @@ const schema = [{
   .clusters button { border: 1px solid var(--line); background: var(--paper); min-height: 42px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--mute); transition: all 0.2s; }
   .clusters button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .list { border-top: 1px solid var(--line); }
-  .row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 30px; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--line); position: relative; isolation: isolate; }
+  .row { display: grid; grid-template-columns: 264px minmax(0, 1fr) 30px; gap: 32px; align-items: start; padding: 32px 0; border-bottom: 1px solid var(--line); position: relative; isolation: isolate; }
   .row[hidden] { display: none; }
   .row::before { content: ''; position: absolute; left: -20px; right: -20px; top: 0; bottom: 0; border-radius: 18px; background: var(--bg); z-index: -1; opacity: 0; transition: opacity 0.35s; }
   .row:hover::before { opacity: 1; }
-  .m { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--soft); padding-top: 6px; }
-  .cl { font-size: 13px; font-weight: 600; color: var(--ac); }
+  .m { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: 12.5px; color: var(--soft); padding-top: 2px; }
+  .cl { font-family: var(--sans, inherit); font-size: 13px; font-weight: 600; color: var(--ac); }
+  .row :global(.thumb) { border-radius: 14px; }
   .row h2 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.03em; line-height: 1.12; margin-top: 6px; transition: color 0.2s; }
   .row:hover h2 { color: var(--ac-ink); }
   .row p { margin-top: 10px; color: var(--mute); max-width: 720px; }
-  .go { font-size: 20px; color: var(--soft); padding-top: 32px; transition: transform 0.35s var(--ease), color 0.3s; }
+  .go { font-size: 20px; color: var(--soft); padding-top: 4px; transition: transform 0.35s var(--ease), color 0.3s; }
   .row:hover .go { transform: translateX(4px); color: var(--ac); }
-  @media (max-width: 760px) { .row { grid-template-columns: minmax(0, 1fr); gap: 8px; } .m { flex-direction: row; gap: 12px; } .go { display: none; } }
+  @media (max-width: 900px) { .row { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; } .go { display: none; } }
+  @media (max-width: 640px) { .row { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
   .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
   .sched { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .sched li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }

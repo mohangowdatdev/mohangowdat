@@ -1,0 +1,16 @@
+---
+// Editorial illustration for documents and essays (never the home page). Grey by default;
+// takes the site's blue when hovered, or when the link wrapping it is hovered.
+import { art, SCENE_LABEL, type Scene } from '@/lib/art';
+interface Props { scene: Scene; seed?: string; ratio?: string; live?: boolean; caption?: string; class?: string; eager?: boolean }
+const { scene, seed, ratio = '16 / 10', live = false, caption, class: cls = '' } = Astro.props;
+const svg = art(scene, seed);
+---
+{caption ? (
+  <figure class={`cover-fig ${cls}`}>
+    <div class:list={['ill', { live }]} style={`aspect-ratio:${ratio}`} set:html={svg} />
+    <figcaption class="ill-cap"><span>{caption}</span><span>{SCENE_LABEL[scene]}</span></figcaption>
+  </figure>
+) : (
+  <div class:list={['ill', cls, { live }]} style={`aspect-ratio:${ratio}`} set:html={svg} />
+)}

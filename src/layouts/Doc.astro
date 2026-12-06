@@ -9,7 +9,7 @@ const { toc, tocTitle = 'Contents' } = Astro.props;
     <div class="tin">
       <span class="kicker">{tocTitle}</span>
       <ol id="toc">
-        {toc.map((t) => <li><a href={`#${t.id}`} data-id={t.id}>{t.n && <span class="mono">{t.n}</span>}<span>{t.label}</span></a></li>)}
+        {toc.map((t) => <li><a href={`#${t.id}`} data-id={t.id} class:list={[{ nonum: !t.n }]}>{t.n && <span class="mono">{t.n}</span>}<span>{t.label}</span></a></li>)}
       </ol>
       <slot name="aside" />
     </div>
@@ -25,6 +25,7 @@ const { toc, tocTitle = 'Contents' } = Astro.props;
   .tin { display: flex; flex-direction: column; gap: 12px; }
   .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
   .toc a { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px; padding: 7px 0 7px 14px; margin-left: -1px; border-left: 2px solid transparent; font-size: 13.5px; line-height: 1.35; color: var(--mute); transition: color 0.2s, border-color 0.2s; }
+  .toc a.nonum { grid-template-columns: minmax(0, 1fr); }
   .toc a .mono { font-size: 11px; color: var(--soft); padding-top: 2px; }
   .toc a:hover { color: var(--ink); }
   .toc a.on { color: var(--ink); border-left-color: var(--ac); font-weight: 600; }

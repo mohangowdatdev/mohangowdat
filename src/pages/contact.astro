@@ -5,44 +5,84 @@ import SectionHead from '@/components/SectionHead.astro';
 import Subscribe from '@/components/Subscribe.astro';
 import { SITE } from '@/data/site';
 
-const REASONS = [
-  { k: 'Hiring', d: 'Senior data engineering, data platform or applied AI roles. The résumé has the detail.', subject: 'Hiring', link: { href: '/resume', label: 'Résumé' } },
-  { k: 'A specific problem', d: 'A stalled Copilot rollout, a looming Synapse decision, a bill nobody can explain. Describe it in three sentences.', subject: 'A problem with our data layer', link: { href: '/readiness', label: 'Readiness check first' } },
-  { k: 'Advisory from 2028', d: 'Register interest in the diagnostic, context-layer or cost-control work when the practice opens.', subject: 'Advisory interest', link: { href: '/practice', label: 'Practice areas' } },
-  { k: 'Speaking and writing', d: 'User groups, conferences, podcasts and guest essays on the topics in the thesis.', subject: 'Speaking', link: { href: '/about#speaking', label: 'Talk topics' } },
+/** Same Formspree form the previous site used; messages arrive in the same inbox. */
+const FORMSPREE = 'https://formspree.io/f/xlgpydqj';
+
+const TOPICS = [
+  { key: 'hiring', k: 'Hiring', d: 'Senior data engineering, data platform or applied AI roles.', ph: 'The role, the team, and what the first six months look like.', link: { href: '/resume', label: 'Résumé' } },
+  { key: 'problem', k: 'A specific problem', d: 'A stalled Copilot rollout, a looming Synapse decision, a bill nobody can explain.', ph: 'What broke, what you have tried, and what a good outcome looks like. Three sentences is enough.', link: { href: '/readiness', label: 'Readiness check first' } },
+  { key: 'advisory', k: 'Advisory from 2028', d: 'Register interest in diagnostic, context-layer or cost-control work.', ph: 'Your estate (platforms, team size) and which practice area you are interested in.', link: { href: '/practice', label: 'Practice areas' } },
+  { key: 'speaking', k: 'Speaking and writing', d: 'User groups, conferences, podcasts and guest essays.', ph: 'The event or publication, the audience, the date and the topic you have in mind.', link: { href: '/about#speaking', label: 'Talk topics' } },
+  { key: 'other', k: 'Something else', d: 'A question about an essay, a correction, or just hello.', ph: 'What’s on your mind?', link: { href: '/notes', label: 'Notes' } },
 ];
 ---
 <Base
   title="Contact Mohan Gowda T"
-  description="Write to Mohan Gowda T about hiring, a stalled AI or data project, advisory from 2028, or speaking. Or subscribe to an essay every two weeks."
+  description="Write to Mohan Gowda T about hiring, a stalled AI or data project, advisory from 2028, or speaking. A short form, a reply from a person, usually within two working days."
   path="/contact"
   pageType="ContactPage"
   trail={[{ name: 'Contact', path: '/contact' }]}
 >
   <PageHead eyebrow={`Contact · ${SITE.advisory}`} crumbs={[{ name: 'Contact' }]}>
-    <h1 class="h1">Write to me. <span class="serif">I read everything.</span></h1>
-    <p class="lede-lg">The fastest way in is a short email that says what you need. I reply to every serious note.</p>
-    <div class="big rv">
-      <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-      <button type="button" class="btn ghost sm" data-copy={SITE.email} data-copy-msg="Email address copied.">Copy</button>
-    </div>
+    <h1 class="h1">Start a conversation. <span class="serif">I read everything.</span></h1>
+    <p class="lede-lg">Pick what it’s about, say what you need, and it lands in my inbox. Every serious note gets a reply from me, usually within two working days.</p>
+    <p class="alt">Prefer email? <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a> <button type="button" class="cp" data-copy={SITE.email} data-copy-msg="Email address copied.">Copy</button></p>
   </PageHead>
 
-  <section class="sec paper" data-tone="light">
+  <section class="sec paper" id="form" data-tone="light">
     <div class="wrap">
-      <SectionHead ix="01" title="What to write about" meta="Pick one; the subject line is filled in for you" />
-      <div class="reasons">
-        {REASONS.map((r, i) => (
-          <div class={`r rv rv-d${i % 3}`}>
-            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
-            <h2>{r.k}</h2>
-            <p>{r.d}</p>
-            <div class="ra">
-              <a class="btn sm" href={`mailto:${SITE.email}?subject=${encodeURIComponent(r.subject)}`}>Email <span class="arr" aria-hidden="true">→</span></a>
-              <a class="link" href={r.link.href}>{r.link.label}</a>
-            </div>
+      <SectionHead ix="01" title="Message" meta="Goes straight to my inbox · no mailing list" />
+      <form class="cf" id="cf" method="post" action={FORMSPREE} accept-charset="UTF-8">
+        <div class="bar" aria-hidden="true"><i id="cbar"></i></div>
+
+        <fieldset class="topics">
+          <legend><span class="mono">1</span>What’s it about?</legend>
+          <div class="tgrid">
+            {TOPICS.map((t, i) => (
+              <label class="topic">
+                <input type="radio" name="topic" value={t.k} data-key={t.key} data-ph={t.ph} checked={i === 0} required />
+                <span class="tk">{t.k}</span>
+                <span class="td">{t.d}</span>
+                <a class="tl" href={t.link.href} tabindex="-1">{t.link.label} →</a>
+              </label>
+            ))}
           </div>
-        ))}
+        </fieldset>
+
+        <fieldset class="fields">
+          <legend><span class="mono">2</span>Who you are</legend>
+          <div class="g2">
+            <label class="fl"><span>Name <i>required</i></span><input name="name" type="text" autocomplete="name" maxlength="100" required /></label>
+            <label class="fl"><span>Work email <i>required</i></span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="255" required /></label>
+            <label class="fl"><span>Company <i>optional</i></span><input name="company" type="text" autocomplete="organization" maxlength="150" /></label>
+            <label class="fl"><span>LinkedIn <i>optional</i></span><input name="linkedin" type="url" inputmode="url" placeholder="https://linkedin.com/in/…" maxlength="300" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="fields">
+          <legend><span class="mono">3</span>What you need</legend>
+          <label class="fl"><span>Message <i>required</i></span><textarea name="message" id="cmsg" rows="6" maxlength="3000" required placeholder={TOPICS[0].ph}></textarea></label>
+          <div class="cnt mono" aria-live="polite"><span id="ccount">0</span> / 3000</div>
+          <label class="attach" id="attach" hidden><input type="checkbox" id="attach-cb" checked /> Attach my readiness check result <span class="mono" id="attach-s"></span></label>
+        </fieldset>
+
+        <input type="hidden" name="_subject" id="csubj" value="New message from mohangowdat.com" />
+        <input type="hidden" name="readiness_result" id="cres" value="" disabled />
+        <input type="hidden" name="page" value="/contact" />
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
+
+        <div class="send">
+          <button type="submit" class="btn" id="csend">Send message <span class="arr" aria-hidden="true">→</span></button>
+          <p class="fine">Sent through Formspree to my inbox. Used only to reply to you; never added to a list.</p>
+        </div>
+        <p class="msg" id="cmsg-out" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="done" id="cdone" hidden tabindex="-1">
+        <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7.5" /></svg></span>
+        <h2>Message sent. <span class="serif">Thank you.</span></h2>
+        <p>It’s in my inbox. I reply to every serious note, usually within two working days. In the meantime, the <a class="link" href="/thesis">thesis</a> is the fastest way to see how I think.</p>
+        <button type="button" class="btn ghost sm" id="cagain">Send another</button>
       </div>
     </div>
   </section>
@@ -71,17 +111,56 @@ const REASONS = [
 </Base>
 
 <style>
-  .big { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 36px; }
-  .mail { font-size: clamp(28px, 4.4vw, 60px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; background: linear-gradient(var(--ac), var(--ac)) 0 100% / 0 3px no-repeat; transition: background-size 0.5s var(--ease), color 0.3s; padding-bottom: 6px; overflow-wrap: anywhere; }
-  .mail:hover { background-size: 100% 3px; color: var(--ac-ink); }
-  .reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .r { padding: 26px; border-radius: 24px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 10px; min-height: 280px; }
-  .r .mono { font-size: 12px; color: var(--ac); }
-  .r h2 { font-size: 22px; letter-spacing: -0.025em; }
-  .r p { font-size: 14.5px; color: var(--mute); }
-  .ra { margin-top: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; }
-  @media (max-width: 1080px) { .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .reasons { grid-template-columns: minmax(0, 1fr); } .r { min-height: 0; } }
+  .alt { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 15.5px; color: var(--mute); }
+  .cp { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; font: 500 12px var(--mono); color: var(--mute); padding: 4px 9px; min-height: 30px; cursor: pointer; }
+  .cp:hover { border-color: var(--ac-3); color: var(--ac); }
+  .cf { position: relative; max-width: 1040px; }
+  .bar { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; margin-bottom: 36px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ac); transition: width 0.5s var(--ease); }
+  fieldset { border: 0; margin: 0 0 40px; padding: 0; }
+  legend { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 18px; padding: 0; }
+  legend .mono { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+  .tgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .topic { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; min-height: 168px; transition: border-color 0.25s, background 0.25s, transform 0.25s var(--ease-2), box-shadow 0.25s; }
+  .topic:hover { border-color: var(--ac-3); background: var(--paper); transform: translateY(-2px); }
+  .topic input { position: absolute; opacity: 0; pointer-events: none; }
+  .tk { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; padding-right: 22px; }
+  .tk::after { content: ''; position: absolute; top: 18px; right: 16px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-2); background: var(--paper); transition: all 0.25s; }
+  .td { font-size: 13.5px; color: var(--mute); line-height: 1.45; }
+  .tl { margin-top: auto; font-size: 12.5px; font-weight: 600; color: var(--soft); }
+  .tl:hover { color: var(--ac); }
+  .topic:has(input:checked) { border-color: var(--ac); background: var(--ac-2); box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.08); }
+  .topic:has(input:checked) .tk::after { border: 5px solid var(--ac); background: #fff; }
+  .topic:has(input:focus-visible) { outline: 2px solid var(--ac); outline-offset: 2px; }
+  @media (max-width: 1080px) { .tgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .tgrid { grid-template-columns: minmax(0, 1fr); } .topic { min-height: 0; } .tl { display: none; } }
+  .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  @media (max-width: 640px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+  .fl { display: flex; flex-direction: column; gap: 8px; }
+  .fl > span { font: 500 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); display: flex; gap: 8px; }
+  .fl i { font-style: normal; color: var(--soft); text-transform: none; letter-spacing: 0; }
+  .fl input, .fl textarea { width: 100%; min-height: 52px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--paper); font: inherit; font-size: 16px; color: var(--ink); transition: border-color 0.2s, box-shadow 0.2s; }
+  .fl textarea { resize: vertical; min-height: 160px; line-height: 1.55; }
+  .fl input::placeholder, .fl textarea::placeholder { color: #a3a8b8; }
+  .fl input:focus, .fl textarea:focus { outline: none; border-color: var(--ac); box-shadow: 0 0 0 4px rgba(47, 91, 255, 0.12); }
+  .fl input:user-invalid, .fl textarea:user-invalid { border-color: var(--co); box-shadow: 0 0 0 4px rgba(232, 89, 12, 0.1); }
+  .cnt { text-align: right; font-size: 11.5px; color: var(--soft); margin-top: 6px; }
+  .attach { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14.5px; color: var(--ink-2); cursor: pointer; }
+  .attach input { width: 18px; height: 18px; accent-color: var(--ac); }
+  .attach .mono { font-size: 12px; color: var(--ac); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .send .fine { max-width: 420px; }
+  .btn[disabled] { opacity: 0.6; pointer-events: none; }
+  .msg { margin-top: 14px; font-size: 14.5px; color: var(--co-ink); min-height: 1.5em; }
+  .done { max-width: 720px; padding: 40px; border-radius: 28px; background: var(--ac-2); border: 1px solid var(--ac-3); outline: none; animation: dIn 0.6s var(--ease); }
+  @keyframes dIn { from { opacity: 0; transform: translateY(12px); } }
+  .tick { width: 52px; height: 52px; border-radius: 50%; background: var(--ac); display: grid; place-items: center; margin-bottom: 20px; }
+  .tick svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: tk 0.6s 0.2s var(--ease) forwards; }
+  @keyframes tk { to { stroke-dashoffset: 0; } }
+  .done h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.035em; }
+  .done h2 .serif { color: var(--ac); }
+  .done p { margin: 12px 0 22px; color: var(--ink-2); }
   .two { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
   @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
   .facts dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
@@ -89,3 +168,69 @@ const REASONS = [
   .facts dd { margin: 6px 0 0; font-size: 15px; color: var(--ink-2); }
   @media (max-width: 900px) { .facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
+
+<script>
+  const form = document.getElementById('cf') as HTMLFormElement;
+  const msg = document.getElementById('cmsg') as HTMLTextAreaElement;
+  const count = document.getElementById('ccount')!;
+  const bar = document.getElementById('cbar')!;
+  const out = document.getElementById('cmsg-out')!;
+  const send = document.getElementById('csend') as HTMLButtonElement;
+  const done = document.getElementById('cdone')!;
+  const subj = document.getElementById('csubj') as HTMLInputElement;
+  const topics = [...form.querySelectorAll<HTMLInputElement>('input[name="topic"]')];
+  const required = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]:not([type="radio"])')];
+
+  const progress = () => {
+    const filled = required.filter((el) => el.value.trim() && el.checkValidity()).length + 1;
+    bar.style.width = `${(filled / (required.length + 1)) * 100}%`;
+    count.textContent = String(msg.value.length);
+  };
+  const pick = (t: HTMLInputElement) => { msg.placeholder = t.dataset.ph ?? ''; };
+  topics.forEach((t) => t.addEventListener('change', () => pick(t)));
+  form.addEventListener('input', progress);
+
+  // ?topic=problem preselects a topic (used by links elsewhere on the site).
+  const want = new URLSearchParams(location.search).get('topic');
+  const pre = topics.find((t) => t.dataset.key === want);
+  if (pre) { pre.checked = true; pick(pre); }
+
+  // Offer to attach a readiness-check result, if this browser has one. Off unless present.
+  const res = document.getElementById('cres') as HTMLInputElement;
+  try {
+    const code = localStorage.getItem('readiness:v1');
+    if (code && /[0-3]/.test(code)) {
+      const url = `${location.origin}/readiness#r=${code}`;
+      const box = document.getElementById('attach')!; const cb = document.getElementById('attach-cb') as HTMLInputElement;
+      box.hidden = false; res.value = url; res.disabled = !cb.checked;
+      document.getElementById('attach-s')!.textContent = `${code.replace(/-/g, '').length} of 18 answered`;
+      cb.addEventListener('change', () => (res.disabled = !cb.checked));
+    }
+  } catch {}
+
+  progress();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    out.textContent = '';
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const fd = new FormData(form);
+    if (String(fd.get('_gotcha') ?? '').trim()) return;
+    subj.value = `[mohangowdat.com] ${fd.get('topic')}: ${fd.get('name')}`;
+    fd.set('_subject', subj.value);
+    send.disabled = true; send.firstChild!.textContent = 'Sending… ';
+    try {
+      const r = await fetch(form.action, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      if (!r.ok) {
+        const data = (await r.json().catch(() => ({}))) as { errors?: { message: string }[] };
+        throw new Error(data.errors?.map((x) => x.message).join(' ') || 'The message could not be sent.');
+      }
+      form.hidden = true; done.hidden = false; done.focus();
+      form.reset(); progress();
+    } catch (err) {
+      out.textContent = `${(err as Error).message} Please try again, or email hello@mohangowdat.com directly.`;
+    } finally { send.disabled = false; send.firstChild!.textContent = 'Send message '; }
+  });
+
+  document.getElementById('cagain')!.addEventListener('click', () => { done.hidden = true; form.hidden = false; topics[0].checked = true; pick(topics[0]); (form.elements.namedItem('name') as HTMLInputElement).focus(); });
+</script>

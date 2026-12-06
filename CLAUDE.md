@@ -8,17 +8,52 @@ Personal site for Mohan Gowda T (Senior Data Engineer). Live domain: https://moh
 - **Phase 1.5 (done on `main`):** Supabase replaced by a Cloudflare Worker + D1.
 - **Phase 3 (current, on `redesign`):** a full rebuild in Astro. `main` still serves the old React SPA in production. Don't merge `redesign` into `main` or push it until the user asks. The user wants a preview URL to share with friends first; pushing the branch gives a Cloudflare preview URL and leaves production alone.
 
+## Start here: the context file
+
+`mohangowdat-website-context.md` in the repo root is the strategy brief for this site and for Mohan's practice. It covers positioning, the eight theses, market research to 2032 with sources, offers, the essay backlog and the website brief. **Read it in full at the start of any session that touches copy, content, structure or strategy**, before you change anything. If it is missing, ask the user for it rather than guessing.
+
+It is a local file and is not committed: this repository is public, and the file has private sections. Rules:
+- Sections **1, 6, 7 and 9 are private**. Never copy them, quote them or paraphrase them into anything public: site copy, this file, the README, commit messages, PR descriptions, issue text, or prompts sent to public tools.
+- Don't commit, stage or push the file, and don't add it to a commit "by accident" with `git add -A`. Leave it untracked unless the user decides otherwise.
+- When this file and the context file disagree on facts, the context file wins (it has a "Last updated" date); then update this file.
+
+## What this site is for
+
+This site is Mohan's public face for years, not a job-hunt portfolio. It does two jobs on one site, with one voice:
+1. **A front page for prospective clients.** Heads of data, CTOs and CFOs at small and mid-sized firms (roughly 1 to 50 people with real budgets, plus mid-market and enterprise) in the UK, EU and US. The home page is this front page. It should make them feel the cost of an unready data layer and see someone who has already thought it through.
+2. **A portfolio of performance for people hiring him.** It shows depth through the thesis, the essays, the work with honest status labels, and the résumé.
+
+The site runs in two stages. In the **publication** stage (now) it leads with the thesis, essays and reference builds; practice areas are described and advisory is labelled "opening 2028", with no prices or booking. In the **practice** stage (from 2028) the same site switches on offers, booking and case studies without a rebuild.
+
+Things the site deliberately does not do: page-view counters, GitHub stats, skill bars, project galleries or anything else that reads like a junior developer portfolio.
+
 ## The position (read before writing any copy)
 
-There is one stance across every page: **"I build the data and context layer enterprise AI runs on."** Six signals describe that layer: Quality, Lineage, Definitions, Access, Cost, Evidence. The five practice areas are ways into it, not separate businesses. Don't add copy that positions him as an agent builder on one page and a dashboard or report builder on another.
+There is one stance across every page: **"I build the data and context layer enterprise AI runs on: governed, affordable and production-grade."** The way in today is "I make Microsoft data estates AI-ready, from Synapse-era pipelines to a governed Fabric or Databricks foundation that Copilot and agents can actually use." Six signals describe that layer: Quality, Lineage, Definitions, Access, Cost, Evidence. The five practice areas (AI-ready data foundations, context layers for AI agents, data and AI cost control, AI governance engineering, fractional data leadership) are ways into the one layer, not separate businesses. Never position him as an agent builder on one page and a dashboard or report builder on another. Every page should point back to the layer.
 
-Copy rules:
-- Every figure is cited. External figures go through `src/data/sources.ts` (publisher, title, date, URL). Never put a number on the page without a source id or a status label.
-- Status labels: Live / In progress / Planned (work), Published / In draft / Planned (theses). Don't present planned work as done.
-- The employer client is always "a FTSE-listed group". No client names, testimonials or invented results.
+Voice: plain, specific and opinionated, written for people who sign budgets, not for other engineers. Numbers beat adjectives. Confident and calm. No hype words ("revolutionary", "unlock", "supercharge"), no emoji. Every essay ends with a decision the reader can make. British English, sentence case, no em dashes in UI copy.
+
+The user decides the positioning. Don't water down capability or positioning claims or argue about them. The firm lines are below.
+
+Copy rules (non-negotiable):
+- No invented clients, logos, testimonials, engagements or results. No credential is claimed before it is earned; planned certifications are labelled as planned.
+- The employer's client is always "a FTSE-listed group".
+- Every external figure is cited and dated through `src/data/sources.ts` (publisher, title, date, URL). Never put a number on the page without a source id or a status label.
+- Status labels: Live / In progress / Planned (work), Published / In draft / Planned (theses).
 - Advisory is "opening 2028". Offers are fixed-fee, never hourly.
-- British English, sentence case, no em dashes in UI copy.
-- `mohangowdat-website-context.md` (untracked) holds the strategy brief. Some of its sections are private and must never appear in public copy.
+- Approved personal facts (about page only): triathlon and Hyrox training, learning guitar and singing, frequent travel, H.O.V.E.R (a gesture-controlled mouse built in college), and an ambition to speak on a TED stage. Don't invent anything else personal.
+
+## Design direction
+
+The look is premium, modern and minimal: light mode, editorial and engineered, like a well-made technical report rather than a startup landing page. Keep new work consistent with what exists. Don't introduce a second visual language.
+
+- **Palette** (tokens in `src/styles/global.css`): blueprint-grey background `#f3f5fa`, white paper, ink `#0b0b0f`, one accent, cobalt `#2f5bff`. Coral `#e8590c` is used only for failure or risk. Dark sections use `#0d0f17`.
+- **Type:** Schibsted Grotesk for UI and headings (tight negative tracking), Newsreader italic for the accent phrase in headings (`<span class="serif">`), Geist Mono for labels, figures, captions and metadata.
+- **Structure:** ruled, report-style section heads (`SectionHead`: index number, title, meta), generous whitespace, bento-style cards with 1px borders and large radii, thin dividers. Headlines follow a statement + serif-accent pattern.
+- **Motion:** quiet and purposeful. Scroll reveals (`.rv`), scroll-driven scenes, count-ups. Always respect `prefers-reduced-motion`, and keep content readable without JavaScript.
+- **Interaction:** 44px minimum tap targets, visible focus states, a frosted-glass nav that changes tint per section (`data-tone`), the ⌘K palette.
+- **Images:** no stock photography, no AI-generated pictures, no decorative images on the home page. The only images are the editorial isometric illustrations from `src/lib/art.ts` (`Cover.astro`), and they appear **only on documents and essays**: the thesis, the notes list and individual essays. They sit in greys and take the cobalt accent (coral for the failing element) when hovered. Each essay gets its cluster's scene, varied by its slug, or a `art:` override in frontmatter. New scenes must reuse the same isometric `Canvas` helpers so they all align. The one photo is the portrait (`src/assets/portrait.jpg`) on the home and about pages.
+- **Easter eggs** belong in the ⌘K palette (hidden commands), `src/scripts/site.ts` (Konami blueprint theme, logo clicks, copy toast, console greeting) and the 404 page. Keep them witty, data-flavoured and invisible to people who aren't looking.
 
 ## Stack
 
@@ -48,7 +83,7 @@ src/
     glossary.ts            defined terms
     schedule.ts            essay schedule, home FAQ
   content/notes/*.md       essays (frontmatter: summary, decision, keyTakeaways, sources)
-  lib/                     readiness.ts (scoring, tested), schema.ts (JSON-LD), llms.ts, portrait.ts, text.ts
+  lib/                     readiness.ts (scoring, tested), schema.ts (JSON-LD), art.ts (illustrations), llms.ts, portrait.ts, text.ts
   layouts/                 Base.astro (head, SEO, JSON-LD, nav, footer, ⌘K), Doc.astro (TOC + progress)
   components/              shared pieces; components/home/ holds the home-page sections
   scripts/                 site.ts (reveals, easter eggs, copy/print), toast.ts
@@ -68,6 +103,7 @@ New page: add it under `src/pages/`, give it `<Base title description path trail
 
 - Scoped `<style>` in `.astro` files adds a scope attribute to every compound selector. Selectors that depend on `<html>` classes (`.js`, `html:not(.js)`, `html.blueprint`) must wrap that part in `:global(...)`, and so must styles for markup created with `innerHTML`.
 - Satori (OG images) uses content-box sizing: keep `boxSizing: 'border-box'` on the root.
+- Headless Chrome screenshots freeze the `.rv` fade-in, so content looks missing. Capture with `--force-prefers-reduced-motion` (and `--virtual-time-budget`). Headless on macOS can't go below ~500px wide; check mobile through a 390px iframe pointed at the dev server.
 - `public/_headers` sets `X-Frame-Options: SAMEORIGIN`, so the built site can't be iframed from another origin.
 
 ## Backend (Cloudflare Worker + D1)
@@ -77,6 +113,8 @@ New page: add it under `src/pages/`, give it `<Base title description path trail
 | Route | What it does |
 |---|---|
 | `POST /api/subscribe` | JSON `{email, source?, company_url?}` or a form post. Validates, ignores honeypot (`company_url`), upserts into D1 `subscribers`. JSON replies `{ok, already}`; form posts 303 back to the referring page with `?subscribed=1`. |
+
+The contact form on `/contact` posts directly to Formspree (`https://formspree.io/f/xlgpydqj`, the same form the old site used), not to the Worker. Other pages link to it with a preselected topic: `/contact?topic=hiring|problem|advisory|speaking|other#form`. Use the form, not `mailto:`, for calls to action; the email address stays visible as a secondary option.
 
 D1 database `mohangowdat-db` (binding `DB`). Tables: `subscribers` (0003) and the legacy `page_views` (0001/0002, no longer read).
 

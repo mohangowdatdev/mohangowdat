@@ -47,7 +47,7 @@ const totalSkills = SKILLS.reduce((n, s) => n + s.items.length, 0);
         <div><dt>Email</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
         <div><dt>LinkedIn</dt><dd><a href={SITE.linkedin} target="_blank" rel="noopener me">/in/mohangowdat</a></dd></div>
         <div><dt>GitHub</dt><dd><a href={SITE.github} target="_blank" rel="noopener me">mohangowdatdev</a></dd></div>
-        <div class="acts no-print"><button type="button" class="btn sm" data-print>Save as PDF</button><a class="btn ghost sm" href="/contact">Get in touch</a></div>
+        <div class="acts no-print"><button type="button" class="btn sm" data-print>Save as PDF</button><a class="btn ghost sm" href="/contact?topic=hiring#form">Get in touch</a></div>
       </dl>
     </div>
     <dl class="figs">{HEADLINE.figures.map((f) => <div><dt class="mono">{f.value}</dt><dd>{f.label}</dd></div>)}</dl>
