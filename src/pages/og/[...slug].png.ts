@@ -9,6 +9,8 @@ import { AREAS } from '@/data/practice';
 
 /** Open Graph cards, rendered at build time: one 1200×630 PNG per page, in the site's type system. */
 const require = createRequire(import.meta.url);
+// Read from the project root: endpoints run from a bundled location at build time.
+const AVATAR = (() => { try { return `data:image/jpeg;base64,${readFileSync(`${process.cwd()}/src/assets/avatar.jpg`).toString('base64')}`; } catch { return undefined; } })();
 const font = (pkg: string, file: string) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
 const FONTS = [
   { name: 'Schibsted Grotesk', data: font('schibsted-grotesk', 'schibsted-grotesk-latin-500-normal.woff'), weight: 500 as const, style: 'normal' as const },
@@ -17,7 +19,7 @@ const FONTS = [
   { name: 'Geist Mono', data: font('geist-mono', 'geist-mono-latin-500-normal.woff'), weight: 500 as const, style: 'normal' as const },
 ];
 
-type Card = { eyebrow: string; title: string; serif?: string; foot?: string };
+type Card = { eyebrow: string; title: string; serif?: string; foot?: string; photo?: boolean };
 
 export const getStaticPaths = (async () => {
   const notes = await getCollection('notes', (n) => !n.data.draft);
@@ -28,7 +30,7 @@ export const getStaticPaths = (async () => {
     ['work', { eyebrow: 'Work', title: 'Built, running,', serif: 'and labelled honestly.', foot: 'Live · In progress · Planned' }],
     ['notes', { eyebrow: 'Notes', title: 'An essay every two weeks.', serif: 'Each ends with a decision.' }],
     ['resume', { eyebrow: 'Résumé', title: SITE.name, serif: SITE.role, foot: 'Experience · Skills by layer · Certifications' }],
-    ['about', { eyebrow: 'About', title: 'The person you speak to', serif: 'is the person who does the work.' }],
+    ['about', { eyebrow: 'About', title: 'The person you speak to', serif: 'is the person who does the work.', photo: true }],
     ['contact', { eyebrow: 'Contact', title: 'Write to me.', serif: 'I read everything.', foot: SITE.email }],
     ['readiness', { eyebrow: 'Free tool · 4 minutes', title: 'Where would your AI stall?', serif: 'Score six signals.', foot: 'Quality · Lineage · Definitions · Access · Cost · Evidence' }],
     ['glossary', { eyebrow: 'Glossary', title: 'The words,', serif: 'defined once.' }],
@@ -49,18 +51,22 @@ const plate = (top: number, fill: string, stroke: string) =>
 export const GET: APIRoute = async ({ props }) => {
   const { card } = props as { card: Card };
   const long = card.title.length + (card.serif?.length ?? 0) > 60;
-  const size = long ? 56 : 74;
+  const size = card.photo ? 60 : long ? 56 : 74;
   const tree = h('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 72px', background: '#f3f5fa', fontFamily: 'Schibsted Grotesk', color: '#0b0b0f', position: 'relative' }, [
-    h('div', { position: 'absolute', right: 76, top: 150, width: 220, height: 280, display: 'flex' }, [
-      plate(150, 'rgba(255,255,255,0)', 'rgba(11,11,15,0.22)'),
-      plate(75, '#ffffff', 'rgba(11,11,15,0.45)'),
-      plate(0, '#2f5bff', '#2f5bff'),
-    ]),
+    card.photo && AVATAR
+      ? h('div', { position: 'absolute', right: 72, top: 118, width: 300, height: 300, display: 'flex', borderRadius: 150, overflow: 'hidden', border: '6px solid #ffffff', boxShadow: '0 30px 60px -30px rgba(20,30,80,0.45)' }, [
+          { type: 'img', props: { src: AVATAR, width: 300, height: 300, style: { width: 300, height: 300, objectFit: 'cover' } } },
+        ])
+      : h('div', { position: 'absolute', right: 76, top: 150, width: 220, height: 280, display: 'flex' }, [
+          plate(150, 'rgba(255,255,255,0)', 'rgba(11,11,15,0.22)'),
+          plate(75, '#ffffff', 'rgba(11,11,15,0.45)'),
+          plate(0, '#2f5bff', '#2f5bff'),
+        ]),
     h('div', { display: 'flex', alignItems: 'center', gap: 14, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }, [
       h('div', { width: 14, height: 14, borderRadius: 7, background: '#2f5bff' }),
       SITE.name,
     ]),
-    h('div', { display: 'flex', flexDirection: 'column', maxWidth: 820 }, [
+    h('div', { display: 'flex', flexDirection: 'column', maxWidth: card.photo ? 680 : 820 }, [
       h('div', { display: 'flex', fontFamily: 'Geist Mono', fontSize: 20, color: '#2f5bff', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 22 }, card.eyebrow),
       h('div', { display: 'flex', fontSize: size, fontWeight: 700, lineHeight: 1.04, letterSpacing: '-0.045em' }, card.title),
       ...(card.serif ? [h('div', { display: 'flex', fontFamily: 'Newsreader', fontStyle: 'italic', fontWeight: 400, fontSize: size, lineHeight: 1.1, color: '#2f5bff', letterSpacing: '-0.02em' }, card.serif)] : []),
