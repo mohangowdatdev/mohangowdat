@@ -26,6 +26,8 @@ const notes = defineCollection({
         }),
       )
       .default([]),
+    /** Illustration override; defaults to the cluster's scene (src/lib/art.ts). */
+    art: z.enum(['foundations', 'context', 'engines', 'cost', 'governance', 'stack']).optional(),
     draft: z.boolean().default(false),
   }),
 });

@@ -8,6 +8,8 @@ import { THESES } from '@/data/theses';
 import { AREAS } from '@/data/practice';
 import { ids } from '@/lib/schema';
 import { readingTime } from '@/lib/text';
+import Cover from '@/components/Cover.astro';
+import { SCENE_FOR_CLUSTER } from '@/lib/art';
 
 export async function getStaticPaths() {
   const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
@@ -68,6 +70,7 @@ const schema = [{
         <span><a href="/about">{SITE.name}</a> · <time datetime={isoDate(d.published)}>{fmtDate(d.published)}</time> · {mins} min read</span>
         <span class="rv-l mono">Last reviewed <time datetime={isoDate(d.reviewed)}>{fmtDate(d.reviewed, 'short')}</time></span>
       </div>
+      <Cover scene={d.art ?? SCENE_FOR_CLUSTER[d.cluster]} seed={n.id} ratio="21 / 8" live caption={`Fig. 0 · ${d.cluster}`} class="ncover" />
     </div>
   </header>
 
@@ -115,6 +118,8 @@ const schema = [{
   .by { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 28px; font-size: 14.5px; color: var(--mute); }
   .by a { color: var(--ink); font-weight: 600; }
   .av { width: 36px; height: 36px; border-radius: 50%; background: var(--ac); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .ah :global(.ncover) { margin-top: 44px; }
+  @media (max-width: 640px) { .ah :global(.ncover .ill) { aspect-ratio: 4 / 3 !important; } }
   .rv-l { font-size: 12px; color: var(--soft); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
   .aside-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
   .summary { padding: 26px 28px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); margin-bottom: 36px; }

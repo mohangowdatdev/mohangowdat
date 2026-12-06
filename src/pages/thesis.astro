@@ -57,6 +57,7 @@ const schema = [
     hasPart: THESES.map((t) => ({ '@type': 'Claim', name: t.title, text: t.argument, url: `${SITE.url}/thesis#thesis-${t.n}` })),
   },
 ];
+import Cover from '@/components/Cover.astro';
 ---
 <Base
   title={`Thesis: ${title}`}
@@ -95,6 +96,7 @@ const schema = [
 
   <section class="sec-tight paper" data-tone="light">
     <Doc toc={toc}>
+      <Cover scene="stack" seed="thesis" ratio="21 / 9" live caption="Plate 1 · Six layers between enterprise data and AI" class="tplate" />
       <div class="abstract rv">
         <span class="kicker">Abstract</span>
         <p>Frontier models are rented by the hour and available to every competitor. What separates an AI project that ships from one that stalls is the layer underneath: whether the data is correct and traceable, whether metrics mean one thing, whether agents respect access rules, whether spend has an owner and whether an auditor can check the result. Spending on AI services is forecast to reach $746B in 2027 <Cite id="gartner-ai-spend-2026" inline local />, yet Gartner expects 60% of AI projects without AI-ready data to be abandoned <Cite id="gartner-ai-ready-data" inline local />. This paper argues that the durable value, and the durable work, now sits in that layer, and sets out eight positions on how to build it.</p>
@@ -275,6 +277,7 @@ const schema = [
 </Base>
 
 <style>
+  :global(.tplate) { margin-bottom: 32px; }
   .dochead { padding: 140px 0 64px; border-bottom: 1px solid var(--line); background-color: var(--bg); }
   .crumbs { font-size: 12px; color: var(--soft); display: flex; gap: 8px; margin-bottom: 36px; }
   .crumbs a:hover { color: var(--ac); }
