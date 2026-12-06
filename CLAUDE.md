@@ -12,9 +12,9 @@ Personal site for Mohan Gowda T (Senior Data Engineer). Live domain: https://moh
 
 `mohangowdat-website-context.md` in the repo root is the strategy brief for this site and for Mohan's practice. It covers positioning, the eight theses, market research to 2032 with sources, offers, the essay backlog and the website brief. **Read it in full at the start of any session that touches copy, content, structure or strategy**, before you change anything. If it is missing, ask the user for it rather than guessing.
 
-It is a local file and is not committed: this repository is public, and the file has private sections. Rules:
-- Sections **1, 6, 7 and 9 are private**. Never copy them, quote them or paraphrase them into anything public: site copy, this file, the README, commit messages, PR descriptions, issue text, or prompts sent to public tools.
-- Don't commit, stage or push the file, and don't add it to a commit "by accident" with `git add -A`. Leave it untracked unless the user decides otherwise.
+On 2026-12-06 the user chose to commit it to this public repository, private sections included. Rules:
+- Sections **1, 6, 7 and 9 are marked private**. Don't copy, quote or paraphrase them into site copy, this file, the README, commit messages, PR descriptions or issue text. The site never surfaces them, even though the file itself is in the repo.
+- Keep the file up to date in git when the user changes it.
 - When this file and the context file disagree on facts, the context file wins (it has a "Last updated" date); then update this file.
 
 ## What this site is for
