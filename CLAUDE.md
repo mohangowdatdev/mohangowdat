@@ -4,7 +4,7 @@ Personal site for Mohan Gowda T (Senior Data Engineer). Live domain: https://moh
 
 ## Phase and branches
 
-- **Phase 1 (done):** hosting moved from Lovable to Cloudflare Workers static assets.
+- **Phase 1 (done):** hosting moved to Cloudflare Workers static assets.
 - **Phase 1.5 (done on `main`):** Supabase replaced by a Cloudflare Worker + D1.
 - **Phase 3 (current, on `redesign`):** a full rebuild in Astro. `main` still serves the old React SPA in production. Don't merge `redesign` into `main` or push it until the user asks. The user wants a preview URL to share with friends first; pushing the branch gives a Cloudflare preview URL and leaves production alone.
 
