@@ -4,226 +4,90 @@
  * Static assets are served directly from ./dist; only /api/* reaches this Worker
  * (see assets.run_worker_first in wrangler.jsonc). Same origin as the site, so no CORS.
  *
- *   POST /api/views        {page}  -> increment and return the count
- *   GET  /api/views?page=/         -> read the count
- *   GET  /api/github-stats         -> GitHub contributions + pinned repos (cached 1h)
+ *   POST /api/subscribe  {email, source?, company_url?}  -> add to the newsletter list (D1)
+ *
+ * Accepts JSON (fetch from the page) or a normal form post (no JavaScript), in which case
+ * it redirects back to the page with ?subscribed=1 or ?subscribe_error=1.
  */
 
-const GITHUB_USERNAME = "mohangowdatdev";
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,24}$/;
 
-const GITHUB_QUERY = `
-query($username: String!) {
-  user(login: $username) {
-    contributionsCollection {
-      totalCommitContributions
-      totalPullRequestContributions
-      totalIssueContributions
-      totalRepositoryContributions
-      contributionCalendar {
-        totalContributions
-        weeks {
-          contributionDays {
-            contributionCount
-            date
-            weekday
-          }
-        }
-      }
-    }
-    pinnedItems(first: 6, types: [REPOSITORY]) {
-      nodes {
-        ... on Repository {
-          name
-          description
-          url
-          stargazerCount
-          forkCount
-          primaryLanguage {
-            name
-            color
-          }
-          updatedAt
-        }
-      }
-    }
-    repositories(first: 10, orderBy: {field: UPDATED_AT, direction: DESC}, ownerAffiliations: OWNER, isFork: false) {
-      totalCount
-    }
-  }
-}
-`;
-
-const GITHUB_FRESH_TTL = 60 * 60; // serve from cache for 1 hour
-const GITHUB_STALE_TTL = 7 * 24 * 60 * 60; // keep a fallback copy for 7 days
-
-// Requests from crawlers, link previewers, monitors and scripts don't count as views.
-const BOT_UA =
-  /bot|crawl|spider|slurp|scrape|preview|headless|lighthouse|pagespeed|pingdom|uptime|monitor|curl|wget|python|httpclient|okhttp|axios|node-fetch|undici|go-http|java\/|libwww|facebookexternalhit|embedly|whatsapp|telegram|discord|slack/i;
-
-class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-    readonly headers: Record<string, string> = {},
-  ) {
-    super(message);
-  }
-}
-
-function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
-  });
-}
-
-function validatePage(page: unknown): string {
-  if (typeof page !== "string" || !page.startsWith("/") || page.length > 200) {
-    throw new HttpError(400, 'page must be a string starting with "/" and at most 200 characters');
-  }
-  return page;
-}
-
-function isBot(request: Request): boolean {
-  const ua = request.headers.get("User-Agent");
-  return !ua || BOT_UA.test(ua);
-}
-
-async function readViews(env: Env, page: string): Promise<number> {
-  const row = await env.DB.prepare("SELECT view_count FROM page_views WHERE page = ?1")
-    .bind(page)
-    .first<{ view_count: number }>();
-  return row?.view_count ?? 0;
-}
-
-async function handleViews(request: Request, env: Env, url: URL): Promise<Response> {
-  if (request.method === "GET") {
-    const page = validatePage(url.searchParams.get("page") ?? undefined);
-    return json({ page, views: await readViews(env, page) });
-  }
-
-  if (request.method === "POST") {
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      throw new HttpError(400, "Request body must be JSON: {\"page\": \"/\"}");
-    }
-    const page = validatePage((body as { page?: unknown } | null)?.page);
-
-    if (isBot(request)) {
-      return json({ page, views: await readViews(env, page), counted: false });
-    }
-
-    const row = await env.DB.prepare(
-      `INSERT INTO page_views (page, view_count, updated_at)
-       VALUES (?1, 1, datetime('now'))
-       ON CONFLICT (page) DO UPDATE SET
-         view_count = page_views.view_count + 1,
-         updated_at = excluded.updated_at
-       RETURNING view_count`,
-    )
-      .bind(page)
-      .first<{ view_count: number }>();
-
-    return json({ page, views: row?.view_count ?? 0, counted: true });
-  }
-
-  throw new HttpError(405, "Method not allowed", { Allow: "GET, POST" });
-}
-
-type GitHubGraphQLResponse = {
-  data?: {
-    user: {
-      contributionsCollection: {
-        totalCommitContributions: number;
-        totalPullRequestContributions: number;
-        contributionCalendar: { totalContributions: number; weeks: unknown[] };
-      };
-      pinnedItems: { nodes: unknown[] };
-      repositories: { totalCount: number };
-    } | null;
-  };
-  errors?: unknown[];
-};
-
-async function fetchGitHubStats(pat: string): Promise<unknown> {
-  const res = await fetch("https://api.github.com/graphql", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${pat}`,
-      "Content-Type": "application/json",
-      "User-Agent": "mohangowdat.com", // GitHub rejects requests without a User-Agent
-    },
-    body: JSON.stringify({ query: GITHUB_QUERY, variables: { username: GITHUB_USERNAME } }),
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 
-  if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
-  const data = (await res.json()) as GitHubGraphQLResponse;
-  const user = data.data?.user;
-  if (data.errors || !user) throw new Error(`GitHub GraphQL error: ${JSON.stringify(data.errors ?? "no user")}`);
+type Input = { email: string; source: string; trap: string; isForm: boolean };
 
-  const calendar = user.contributionsCollection.contributionCalendar;
-  return {
-    contributions: {
-      total: calendar.totalContributions,
-      weeks: calendar.weeks,
-      commits: user.contributionsCollection.totalCommitContributions,
-      prs: user.contributionsCollection.totalPullRequestContributions,
-    },
-    pinnedRepos: user.pinnedItems.nodes,
-    totalRepos: user.repositories.totalCount,
-  };
+async function readInput(request: Request): Promise<Input | null> {
+  const type = request.headers.get("content-type") ?? "";
+  try {
+    if (type.includes("application/json")) {
+      const b = (await request.json()) as Record<string, unknown>;
+      return { email: String(b.email ?? ""), source: String(b.source ?? ""), trap: String(b.company_url ?? ""), isForm: false };
+    }
+    if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
+      const f = await request.formData();
+      return { email: String(f.get("email") ?? ""), source: String(f.get("source") ?? ""), trap: String(f.get("company_url") ?? ""), isForm: true };
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
-async function handleGitHubStats(request: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
-  if (request.method !== "GET") throw new HttpError(405, "Method not allowed", { Allow: "GET" });
+function back(request: Request, ok: boolean): Response {
+  const ref = request.headers.get("referer");
+  const self = new URL(request.url);
+  let to = new URL("/", self);
+  if (ref) {
+    const r = new URL(ref);
+    if (r.origin === self.origin) to = r;
+  }
+  to.searchParams.set(ok ? "subscribed" : "subscribe_error", "1");
+  to.hash = "";
+  return Response.redirect(to.toString(), 303);
+}
 
-  // Cache API keys must be URLs. One copy expires after an hour (fresh); a second,
-  // longer-lived copy is the fallback when GitHub fails.
-  const cache = caches.default;
-  const freshKey = new Request(`${url.origin}/api/github-stats?__cache=fresh`);
-  const staleKey = new Request(`${url.origin}/api/github-stats?__cache=stale`);
+async function subscribe(request: Request, env: Env): Promise<Response> {
+  const input = await readInput(request);
+  if (!input) return json({ error: "Send JSON or a form with an email field." }, 400);
 
-  const fresh = await cache.match(freshKey);
-  if (fresh) return json(await fresh.json(), 200, { "X-Cache": "HIT" });
+  // Honeypot: bots fill every field. Pretend it worked.
+  if (input.trap.trim()) return input.isForm ? back(request, true) : json({ ok: true });
+
+  const email = input.email.trim().toLowerCase();
+  if (!EMAIL.test(email) || email.length > 320) {
+    return input.isForm ? back(request, false) : json({ error: "That email address doesn’t look right." }, 400);
+  }
+  const source = input.source.replace(/[^\w:\-/]/g, "").slice(0, 80) || "site";
 
   try {
-    if (!env.GITHUB_PAT) throw new Error("GITHUB_PAT not configured");
-    const stats = await fetchGitHubStats(env.GITHUB_PAT);
-    const body = JSON.stringify(stats);
-    const store = (ttl: number) =>
-      new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${ttl}` } });
-    ctx.waitUntil(Promise.all([cache.put(freshKey, store(GITHUB_FRESH_TTL)), cache.put(staleKey, store(GITHUB_STALE_TTL))]));
-    return json(stats, 200, { "X-Cache": "MISS" });
+    const existing = await env.DB.prepare("SELECT status FROM subscribers WHERE email = ?").bind(email).first<{ status: string }>();
+    await env.DB.prepare(
+      `INSERT INTO subscribers (email, source) VALUES (?, ?)
+       ON CONFLICT(email) DO UPDATE SET status = 'subscribed', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+    )
+      .bind(email, source)
+      .run();
+    const already = existing?.status === "subscribed";
+    return input.isForm ? back(request, true) : json({ ok: true, already });
   } catch (err) {
-    console.error("github-stats: fetch failed", err);
-    const stale = await cache.match(staleKey);
-    if (stale) return json(await stale.json(), 200, { "X-Cache": "STALE" });
-    throw new HttpError(502, "GitHub stats are unavailable right now");
+    console.error("subscribe failed", err);
+    return input.isForm ? back(request, false) : json({ error: "Could not save that right now." }, 500);
   }
 }
 
 export default {
-  async fetch(request, env, ctx): Promise<Response> {
-    const url = new URL(request.url);
+  async fetch(request, env): Promise<Response> {
+    const { pathname } = new URL(request.url);
 
-    // run_worker_first only sends /api/* here; anything else goes to the static assets.
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
-
-    try {
-      switch (url.pathname) {
-        case "/api/views":
-          return await handleViews(request, env, url);
-        case "/api/github-stats":
-          return await handleGitHubStats(request, env, url, ctx);
-        default:
-          throw new HttpError(404, "Not found");
-      }
-    } catch (err) {
-      if (err instanceof HttpError) return json({ error: err.message }, err.status, err.headers);
-      console.error("api: unhandled error", err);
-      return json({ error: "Internal error" }, 500);
+    if (pathname === "/api/subscribe") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+      return subscribe(request, env);
     }
+
+    return json({ error: "Not found" }, 404);
   },
 } satisfies ExportedHandler<Env>;

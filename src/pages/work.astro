@@ -1,0 +1,147 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Status from '@/components/Status.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import { FLAGSHIP, BUILDS } from '@/data/work';
+import { AREAS } from '@/data/practice';
+import { SITE } from '@/data/site';
+import { ids } from '@/lib/schema';
+
+const counts = { live: 1, progress: BUILDS.filter((b) => b.status === 'In progress').length, planned: BUILDS.filter((b) => b.status === 'Planned').length };
+const areaName = (slug: string) => AREAS.find((a) => a.slug === slug)?.short ?? '';
+const schema = [{
+  '@type': 'ItemList',
+  name: 'Reference builds',
+  itemListElement: BUILDS.map((b, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'CreativeWork', name: b.name, description: b.summary, creativeWorkStatus: b.status, author: { '@id': ids.person }, url: `${SITE.url}/work#${b.slug}` } })),
+}];
+---
+<Base
+  title="Work: an enterprise lakehouse and open reference builds"
+  description="Technical lead on an Azure lakehouse for a FTSE-listed group, plus open reference builds for Fabric migration, context layers, cost and governance, each with a status."
+  path="/work"
+  pageType="CollectionPage"
+  trail={[{ name: 'Work', path: '/work' }]}
+  schema={schema}
+>
+  <PageHead eyebrow="Work" crumbs={[{ name: 'Work' }]}>
+    <h1 class="h1">One live engagement. <span class="serif">Everything else in the open.</span></h1>
+    <p class="lede-lg">Client work stays confidential and the client stays unnamed. The patterns behind it are rebuilt as public reference builds, each labelled honestly: Live, In progress or Planned.</p>
+    <div class="legend">
+      <Status s="Live" /><span class="mono">{counts.live}</span>
+      <Status s="In progress" /><span class="mono">{counts.progress}</span>
+      <Status s="Planned" /><span class="mono">{counts.planned}</span>
+    </div>
+  </PageHead>
+
+  <section class="sec paper" id="flagship" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="01" title="Flagship engagement" meta="Client unnamed by design" />
+      <article class="case rv">
+        <div class="ch">
+          <Status s={FLAGSHIP.status} />
+          <h2>{FLAGSHIP.title}</h2>
+          <p class="role mono">{FLAGSHIP.role}</p>
+          <p>{FLAGSHIP.summary}</p>
+          <div class="chips" style="margin-top:22px">{FLAGSHIP.stack.map((s) => <span class="chip">{s}</span>)}</div>
+        </div>
+        <dl class="kps">
+          {FLAGSHIP.figures.map((f) => <div><dt class="mono"><span data-count={f.value} data-suffix={f.suffix}>{f.value}{f.suffix}</span></dt><dd>{f.label}</dd></div>)}
+        </dl>
+      </article>
+
+      <div class="flow rv" aria-label="How the platform works, left to right">
+        {FLAGSHIP.phases.map((p, i) => (
+          <div class="ph"><span class="mono n">0{i + 1}</span><h3>{p.name}</h3><p>{p.detail}</p>{i < FLAGSHIP.phases.length - 1 && <span class="arrow" aria-hidden="true">→</span>}</div>
+        ))}
+      </div>
+
+      <div class="lessons rv">
+        <span class="kicker">What it taught me</span>
+        <ol>{FLAGSHIP.lessons.map((l) => <li>{l}</li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" id="builds" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="02" title="Reference builds" meta="Public from the first commit · status labels are honest" />
+      <div class="bh">
+        <h2 class="h2 rv">The patterns, <span class="serif">rebuilt in public.</span></h2>
+        <div class="filt rv" role="group" aria-label="Filter builds">
+          {['All', 'In progress', 'Planned'].map((f, i) => <button type="button" data-f={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>)}
+        </div>
+      </div>
+      <div class="grid" id="bgrid">
+        {BUILDS.map((b, i) => (
+          <article class={`b rv rv-d${i % 3}`} id={b.slug} data-status={b.status}>
+            <div class="bt"><Status s={b.status} /><span class="mono tgt">{b.target}</span></div>
+            <h3>{b.name}</h3>
+            <p>{b.summary}</p>
+            <ol class="parts" aria-label="Components">{b.parts.map((p, k) => <li><span class="mono">{k + 1}</span>{p}</li>)}</ol>
+            <div class="bf"><span>Proves: {b.proves}</span><a class="link" href={`/practice/${b.area}`}>{areaName(b.area)} →</a></div>
+          </article>
+        ))}
+      </div>
+      <p class="fine rv" style="margin-top:20px">Repositories go public on GitHub as each build starts: <a class="link" href={SITE.github} target="_blank" rel="noopener me">github.com/mohangowdatdev</a>.</p>
+    </div>
+  </section>
+
+  <ContactBand ix="03" />
+</Base>
+
+<style>
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 30px; }
+  .legend .mono { font-size: 13px; color: var(--mute); margin-right: 14px; }
+  .case { border-radius: 32px; background: var(--dk); color: #fff; padding: clamp(28px, 4.4vw, 56px); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px; position: relative; overflow: hidden; }
+  .case::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 40px 40px; }
+  .case::after { content: ''; position: absolute; right: -10%; top: -40%; width: 65%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(47,91,255,.5), rgba(47,91,255,0)); }
+  .case > * { position: relative; z-index: 1; }
+  .ch h2 { font-size: clamp(28px, 3vw, 42px); line-height: 1.06; margin: 20px 0 10px; }
+  .role { font-size: 13px; color: #9fb2ff; margin-bottom: 14px; }
+  .ch p { color: #b7bbcc; }
+  .case :global(.chip) { background: #1b1f2e; border-color: #2a2f44; color: #d6d9e6; }
+  .kps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #272c40; border-radius: 20px; overflow: hidden; align-self: end; margin: 0; }
+  .kps div { background: #121522; padding: 22px 18px; }
+  .kps dt { font-size: clamp(34px, 3.6vw, 52px); letter-spacing: -0.05em; line-height: 1; font-weight: 600; }
+  .kps dd { margin: 4px 0 0; font-size: 13px; color: #a5aabd; }
+  @media (max-width: 900px) { .case { grid-template-columns: minmax(0, 1fr); } }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .flow .ph { position: relative; padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: var(--bg); }
+  .flow .n { font-size: 12px; color: var(--ac); }
+  .flow h3 { font-size: 20px; margin-top: 6px; }
+  .flow p { font-size: 14px; color: var(--mute); margin-top: 6px; }
+  .flow .arrow { position: absolute; right: -11px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--ac); z-index: 1; }
+  @media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .flow .arrow { display: none; } }
+  @media (max-width: 520px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .lessons { margin-top: 16px; padding: 26px; border-radius: 22px; border: 1px solid var(--line); }
+  .lessons ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 10px; font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.35; color: var(--ink-2); }
+  .lessons li::marker { font: 500 13px var(--mono); color: var(--ac); font-style: normal; }
+  .bh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 32px; }
+  .filt { display: flex; gap: 3px; padding: 4px; border-radius: 999px; background: #e6e9f2; }
+  .filt button { border: 0; min-height: 42px; padding: 0 16px; border-radius: 999px; background: transparent; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .filt button[aria-pressed='true'] { background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .b { display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: 26px; background: var(--paper); border: 1px solid var(--line); scroll-margin-top: 110px; transition: box-shadow 0.4s, border-color 0.3s; }
+  .b:target { border-color: var(--ac); box-shadow: 0 0 0 4px var(--ac-2); }
+  .b[hidden] { display: none; }
+  .bt { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .tgt { font-size: 12px; color: var(--soft); }
+  .b h3 { font-size: 24px; letter-spacing: -0.03em; line-height: 1.15; }
+  .b > p { color: var(--mute); font-size: 15px; }
+  .parts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .parts li { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; padding: 9px 11px; border-radius: 10px; background: var(--bg); }
+  .parts .mono { font-size: 11px; color: var(--ac); }
+  .bf { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--soft); }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filt button');
+  const cards = document.querySelectorAll<HTMLElement>('#bgrid .b');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    cards.forEach((c) => { c.hidden = b.dataset.f !== 'All' && c.dataset.status !== b.dataset.f; if (!c.hidden) c.classList.add('in'); });
+  }));
+</script>

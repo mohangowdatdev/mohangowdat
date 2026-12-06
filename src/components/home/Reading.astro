@@ -1,0 +1,131 @@
+---
+// Theses (scroll-highlighted), latest notes and the FAQ for the home page.
+import { getCollection } from 'astro:content';
+import Status from '@/components/Status.astro';
+import Faq from '@/components/Faq.astro';
+import { THESES } from '@/data/theses';
+import { SCHEDULE, HOME_FAQ } from '@/data/schedule';
+import { fmtDate, isoDate } from '@/data/site';
+interface Props { part: 'theses' | 'notes' | 'faq' }
+const { part } = Astro.props;
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+---
+{part === 'theses' && (
+  <section class="sec paper" id="theses" data-tone="light" aria-labelledby="th-h">
+    <div class="wrap">
+      <div class="shead rv"><span class="ix">10</span><b>Thesis</b><span class="meta">Each position becomes an essay · each essay ends with a decision</span></div>
+      <div class="thg">
+        <div class="thl">
+          <h2 class="h2" id="th-h" style="font-size:clamp(34px,3.8vw,54px)">Eight positions, <span class="serif">defended in public.</span></h2>
+          <p class="lede" style="font-size:16px;margin-top:16px">Not predictions. Working positions, argued with evidence, with what would prove them wrong, revisited every December.</p>
+          <div class="cnt mono" id="tcnt" aria-hidden="true">1<span>/8</span></div>
+          <a class="btn ghost sm" href="/thesis" style="margin-top:24px">Read the full thesis <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+        <ol class="tli" id="tli">
+          {THESES.map((t) => (
+            <li>
+              <a href={t.note ? `/notes/${t.note}` : `/thesis#thesis-${t.n}`}>
+                <span class="tn mono">{String(t.n).padStart(2, '0')}</span>
+                <h3>{t.title}</h3>
+                <p>{t.short}</p>
+                <Status s={t.status === 'Published' ? 'Published' : t.status} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+)}
+
+{part === 'notes' && (
+  <section class="sec mist" id="notes" data-tone="light" aria-labelledby="nt-h">
+    <div class="wrap">
+      <div class="shead rv"><span class="ix">11</span><b>Field notes</b><span class="meta">An essay every two weeks · for people who sign budgets</span></div>
+      <div class="nhead">
+        <h2 class="h2 rv" id="nt-h">Field notes, <span class="serif">for people who sign budgets.</span></h2>
+        <a class="btn ghost sm rv" href="/notes">All notes and the schedule <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div class="nl rv">
+        {notes.map((n) => (
+          <a class="nr" href={`/notes/${n.id}`}>
+            <span class="t">{n.data.cluster}</span>
+            <span class="h">{n.data.title}</span>
+            <time class="s mono" datetime={isoDate(n.data.published)}>{fmtDate(n.data.published, 'short')}</time>
+          </a>
+        ))}
+        {SCHEDULE.slice(0, 2).map((s) => (
+          <div class="nr upcoming">
+            <span class="t">{s.cluster}</span>
+            <span class="h">{s.title}</span>
+            <span class="s mono">due {fmtDate(s.due, 'short')}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{part === 'faq' && (
+  <section class="sec paper" id="faq" data-tone="light" aria-labelledby="fq-h">
+    <div class="wrap fq">
+      <div>
+        <div class="shead rv"><span class="ix">12</span><b>Questions</b><span class="meta">Plain answers</span></div>
+        <h2 class="h2 rv" id="fq-h">What people <span class="serif">ask first.</span></h2>
+        <p class="lede rv" style="margin-top:16px">More in the <a class="link" href="/practice#faq">practice FAQ</a> and the <a class="link" href="/glossary">glossary</a>.</p>
+      </div>
+      <Faq items={HOME_FAQ} name="home-faq" />
+    </div>
+  </section>
+)}
+
+<style>
+  .thg { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); }
+  .thl { position: sticky; top: 120px; align-self: start; }
+  .cnt { margin-top: 28px; font-size: clamp(64px, 8vw, 120px); font-weight: 600; letter-spacing: -0.07em; line-height: 0.9; color: var(--ac); }
+  .cnt :global(span) { color: #d3d7e4; }
+  .tli { list-style: none; margin: 0; padding: 0; }
+  .tli li { border-top: 1px solid var(--line); }
+  .tli a { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: clamp(24px, 3.6vh, 36px) 0; transition: opacity 0.5s; }
+  :global(.js) .tli li:not(.on) a { opacity: 0.32; }
+  .tli a:hover { opacity: 1 !important; }
+  .tn { font-size: 12px; color: var(--ac); padding-top: 8px; }
+  .tli h3 { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.12; }
+  .tli p { grid-column: 2; margin-top: 10px; color: var(--ink-2); max-width: 580px; }
+  .tli :global(.status) { grid-column: 2; justify-self: start; margin-top: 12px; }
+  @media (max-width: 900px) { .thg { grid-template-columns: minmax(0, 1fr); } .thl { position: static; } .cnt { display: none; } :global(.js) .tli li:not(.on) a { opacity: 1; } }
+
+  .nhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 40px; }
+  .nl { border-top: 1px solid var(--line); }
+  .nr { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 8px 32px; align-items: baseline; padding: 28px 0; border-bottom: 1px solid var(--line); position: relative; isolation: isolate; }
+  a.nr::before { content: ''; position: absolute; left: -20px; right: -20px; top: 0; bottom: 0; border-radius: 16px; background: var(--paper); z-index: -1; opacity: 0; transform: scaleX(0.98); transition: opacity 0.4s, transform 0.4s var(--ease); }
+  a.nr:hover::before { opacity: 1; transform: none; }
+  .nr .t { font-size: 14px; color: var(--mute); }
+  .nr .h { font-size: clamp(21px, 2.3vw, 30px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; transition: transform 0.5s var(--ease); }
+  a.nr:hover .h { transform: translateX(10px); }
+  .nr .s { font-size: 12.5px; color: var(--mute); }
+  .nr.upcoming .h { color: var(--soft); }
+  @media (max-width: 760px) { .nr { grid-template-columns: minmax(0, 1fr); } }
+
+  .fq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  @media (max-width: 900px) { .fq { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  const tli = document.getElementById('tli');
+  const tcnt = document.getElementById('tcnt');
+  if (tli && tcnt) {
+    const items = [...tli.children] as HTMLElement[];
+    let on = -1, ticking = false;
+    const u = () => {
+      ticking = false;
+      const r0 = tli.getBoundingClientRect();
+      if (r0.bottom < 0 || r0.top > innerHeight) return;
+      let best = 0, bd = 1e9;
+      items.forEach((li, i) => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight * 0.5); if (d < bd) { bd = d; best = i; } });
+      if (best !== on) { on = best; items.forEach((li, i) => li.classList.toggle('on', i === best)); tcnt.innerHTML = `${best + 1}<span>/${items.length}</span>`; }
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(u); } }, { passive: true });
+    u();
+  }
+</script>

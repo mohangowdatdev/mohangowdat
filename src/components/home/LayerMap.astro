@@ -1,0 +1,107 @@
+---
+import { SIGNALS } from '@/data/layer';
+import { AREAS } from '@/data/practice';
+---
+<section class="sec paper" id="layer" data-tone="light" aria-labelledby="layer-h">
+  <div class="wrap">
+    <div class="shead rv"><span class="ix">04</span><b>The layer</b><span class="meta">One position · six signals · five ways in</span></div>
+    <div class="head">
+      <h2 class="h2 rv" id="layer-h">AI-ready is not a platform. <span class="serif">It is six things being true.</span></h2>
+      <p class="lede rv">Every engagement, essay and build on this site is about one layer: the one between your data and the AI that depends on it. When these six signals hold, AI ships. When one fails, it stalls there.</p>
+    </div>
+
+    <div class="map rv" id="map">
+      <div class="areas" role="group" aria-label="Practice areas: hover or focus to see which signals each one makes true">
+        <span class="kicker">Five ways in</span>
+        {AREAS.map((a) => (
+          <a class="area" href={`/practice/${a.slug}`} data-signals={a.signals.join(' ')}>
+            <span class="n mono">{a.n}</span>
+            <span class="t"><b>{a.name}</b><span>{a.promise}</span></span>
+            <span class="go" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+      <div class="sigwrap">
+        <div class="sigtop">
+          <span class="kicker">Six signals</span>
+          <button type="button" class="flip" id="flip" aria-pressed="false"><span class="sw" aria-hidden="true"><i></i></span>Show what failure looks like</button>
+        </div>
+        <ol class="sigs">
+          {SIGNALS.map((s, i) => (
+            <li class="sig" data-key={s.key}>
+              <span class="no mono">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.name}</h3>
+              <p class="truth">{s.truth}</p>
+              <p class="detail">{s.detail}</p>
+              <p class="fail"><span class="mono">failure</span>{s.failure}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="fine">Failure examples are illustrative. <a class="link" href="/readiness">Score your own estate against the six signals →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: end; }
+  .map { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+  .areas { display: flex; flex-direction: column; gap: 8px; }
+  .areas .kicker, .sigtop .kicker { margin-bottom: 6px; }
+  .area { display: grid; grid-template-columns: 34px minmax(0, 1fr) 20px; gap: 12px; align-items: start; padding: 18px 18px 18px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); transition: background 0.3s, border-color 0.3s, transform 0.35s var(--ease); }
+  .area .n { font-size: 12px; color: var(--ac); padding-top: 3px; }
+  .area b { display: block; font-size: 16px; font-weight: 650; letter-spacing: -0.015em; }
+  .area .t span { display: block; font-size: 14px; color: var(--mute); margin-top: 2px; line-height: 1.45; }
+  .area .go { color: var(--soft); transition: transform 0.3s var(--ease), color 0.3s; padding-top: 2px; }
+  .area:hover, .area:focus-visible, .area.on { background: var(--paper); border-color: var(--ac-3); transform: translateX(4px); }
+  .area:hover .go, .area.on .go { color: var(--ac); transform: translateX(3px); }
+  .sigwrap { display: flex; flex-direction: column; gap: 12px; }
+  .sigtop { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .flip { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--mute); min-height: 44px; }
+  .sw { width: 34px; height: 20px; border-radius: 999px; background: var(--line-2); position: relative; transition: background 0.3s; }
+  .sw i { position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform 0.3s var(--ease); }
+  .flip[aria-pressed='true'] .sw { background: var(--co); }
+  .flip[aria-pressed='true'] .sw i { transform: translateX(14px); }
+  .sigs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .sig { position: relative; padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--paper); min-height: 200px; display: flex; flex-direction: column; gap: 6px; transition: opacity 0.35s, border-color 0.35s, background 0.35s, transform 0.35s var(--ease); }
+  .sig .no { font-size: 11.5px; color: var(--soft); }
+  .sig h3 { font-size: 20px; letter-spacing: -0.025em; }
+  .truth { font-weight: 600; font-size: 15px; color: var(--ink); }
+  .detail { font-size: 13.5px; color: var(--mute); line-height: 1.5; }
+  .fail { display: none; font-size: 14px; line-height: 1.45; color: #8a3410; }
+  .fail .mono { display: block; font-size: 11px; color: var(--co-ink); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .map.dimming .sig { opacity: 0.32; }
+  .map.dimming .sig.hit { opacity: 1; border-color: var(--ac); background: var(--ac-2); transform: translateY(-3px); }
+  .map.failing .sig { background: var(--co-2); border-color: #f6cdb4; }
+  .map.failing .sig .detail { display: none; }
+  .map.failing .sig .fail { display: block; }
+  .map.failing .sig .truth { text-decoration: line-through; text-decoration-color: var(--co); color: var(--mute); }
+  @media (max-width: 1080px) { .sigs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .head, .map { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .sigs { grid-template-columns: minmax(0, 1fr); } .sig { min-height: 0; } }
+</style>
+
+<script>
+  const map = document.getElementById('map')!;
+  const sigs = [...map.querySelectorAll<HTMLElement>('.sig')];
+  const areas = [...map.querySelectorAll<HTMLElement>('.area')];
+  const flip = document.getElementById('flip')!;
+  const light = (a: HTMLElement | null) => {
+    areas.forEach((x) => x.classList.toggle('on', x === a));
+    if (!a) { map.classList.remove('dimming'); sigs.forEach((s) => s.classList.remove('hit')); return; }
+    const keys = a.dataset.signals!.split(' ');
+    map.classList.add('dimming');
+    sigs.forEach((s) => s.classList.toggle('hit', keys.includes(s.dataset.key!)));
+  };
+  areas.forEach((a) => {
+    a.addEventListener('pointerenter', () => light(a));
+    a.addEventListener('focus', () => light(a));
+    a.addEventListener('blur', () => light(null));
+  });
+  map.querySelector('.areas')!.addEventListener('pointerleave', () => light(null));
+  flip.addEventListener('click', () => {
+    const on = flip.getAttribute('aria-pressed') !== 'true';
+    flip.setAttribute('aria-pressed', String(on));
+    map.classList.toggle('failing', on);
+  });
+</script>

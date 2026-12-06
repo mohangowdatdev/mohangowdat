@@ -1,0 +1,20 @@
+---
+// A six-axis radar for the readiness signals. Static SVG; the readiness page redraws it live.
+interface Props { values: number[]; labels: string[]; size?: number; id?: string; dark?: boolean; caption?: string }
+const { values, labels, size = 320, id, dark = false, caption } = Astro.props;
+const c = size / 2, R = size / 2 - 46;
+const pt = (i: number, r: number) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / labels.length;
+  return [c + Math.cos(a) * r, c + Math.sin(a) * r];
+};
+const poly = (r: (i: number) => number) => labels.map((_, i) => pt(i, r(i)).map((n) => n.toFixed(1)).join(',')).join(' ');
+const stroke = dark ? 'rgba(255,255,255,.16)' : 'var(--line-2)';
+const text = dark ? '#c3c8d6' : 'var(--mute)';
+---
+<svg class="radar" id={id} viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={caption ?? `Radar chart: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}`}>
+  {[0.25, 0.5, 0.75, 1].map((f) => <polygon points={poly(() => R * f)} fill="none" stroke={stroke} stroke-width="1" />)}
+  {labels.map((_, i) => { const [x, y] = pt(i, R); return <line x1={c} y1={c} x2={x} y2={y} stroke={stroke} stroke-width="1" />; })}
+  <polygon class="shape" points={poly((i) => (R * Math.max(4, values[i])) / 100)} fill="rgba(47,91,255,.18)" stroke="#2f5bff" stroke-width="2" stroke-linejoin="round" />
+  {labels.map((_, i) => { const [x, y] = pt(i, (R * Math.max(4, values[i])) / 100); return <circle class="dot" cx={x} cy={y} r="3.5" fill="#2f5bff" />; })}
+  {labels.map((l, i) => { const [x, y] = pt(i, R + 24); return <text x={x} y={y + 4} text-anchor="middle" font-size="12" font-weight="600" fill={text} font-family="Schibsted Grotesk, system-ui, sans-serif">{l}</text>; })}
+</svg>

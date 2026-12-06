@@ -1,0 +1,10 @@
+# Old site (React SPA) -> new structure. Permanent, so search engines move their index.
+/expertise      /practice   301
+/systems        /work       301
+/works          /work       301
+/how-i-think    /thesis     301
+/leadership     /about      301
+/exploring      /notes      301
+/blog           /notes      301
+/blog/*         /notes      301
+/index.html     /           301

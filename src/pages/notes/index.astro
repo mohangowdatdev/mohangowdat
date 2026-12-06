@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Subscribe from '@/components/Subscribe.astro';
+import { CLUSTERS } from '@/content.config';
+import { SCHEDULE } from '@/data/schedule';
+import { SITE, fmtDate, isoDate } from '@/data/site';
+import { ids } from '@/lib/schema';
+import { readingTime } from '@/lib/text';
+
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+const schema = [{
+  '@type': 'Blog',
+  '@id': `${SITE.url}/notes#blog`,
+  name: `${SITE.name}: field notes`,
+  description: 'Essays on AI-ready data, context layers, data and AI cost control and governance, for people who sign budgets.',
+  author: { '@id': ids.person },
+  publisher: { '@id': ids.person },
+  blogPost: notes.map((n) => ({ '@type': 'BlogPosting', headline: n.data.title, url: `${SITE.url}/notes/${n.id}`, datePublished: isoDate(n.data.published), author: { '@id': ids.person } })),
+}];
+---
+<Base
+  title="Field notes: essays on AI-ready data, context layers and cost"
+  description="An essay every two weeks on AI-ready data, context layers for agents, data and AI cost control and EU AI Act governance. Each one ends with a decision you can make."
+  path="/notes"
+  pageType="CollectionPage"
+  trail={[{ name: 'Notes', path: '/notes' }]}
+  schema={schema}
+>
+  <PageHead eyebrow="Field notes" crumbs={[{ name: 'Notes' }]}>
+    <h1 class="h1">Field notes, <span class="serif">for people who sign budgets.</span></h1>
+    <p class="lede-lg">One essay every two weeks. Each takes one position from the thesis, argues it with dated evidence, and ends with a decision you can make that week.</p>
+    <div class="clusters" role="group" aria-label="Filter by topic">
+      <button type="button" data-c="All" aria-pressed="true">All</button>
+      {CLUSTERS.map((c) => <button type="button" data-c={c} aria-pressed="false">{c}</button>)}
+    </div>
+  </PageHead>
+
+  <section class="sec paper" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="01" title="Published" meta={`${notes.length} essays · RSS at /rss.xml`} />
+      <div class="list">
+        {notes.map((n, i) => (
+          <a class={`row rv rv-d${i % 3}`} href={`/notes/${n.id}`} data-c={n.data.cluster}>
+            <div class="m mono"><time datetime={isoDate(n.data.published)}>{fmtDate(n.data.published, 'short')}</time><span>{readingTime(n.body ?? '')} min</span></div>
+            <div class="c">
+              <span class="cl">{n.data.cluster}{n.data.thesis ? ` · Thesis ${n.data.thesis}` : ''}</span>
+              <h2>{n.data.title}</h2>
+              <p>{n.data.summary}</p>
+            </div>
+            <span class="go" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" id="schedule" data-tone="light">
+    <div class="wrap two">
+      <div>
+        <SectionHead ix="02" title="Schedule" meta="Published in advance, on purpose" />
+        <h2 class="h2 rv">What’s <span class="serif">coming next.</span></h2>
+        <p class="lede rv" style="margin-top:16px">The schedule is public so readers can hold me to it. Subscribe and each one arrives on the day.</p>
+        <div class="rv" style="margin-top:28px"><Subscribe id="notes-sub" dark={false} source="notes" /></div>
+      </div>
+      <ol class="sched rv">
+        {SCHEDULE.map((s) => (
+          <li data-c={s.cluster}><time class="mono" datetime={s.due}>{fmtDate(s.due, 'short')}</time><div><b>{s.title}</b><span>{s.cluster}{s.thesis ? ` · Thesis ${s.thesis}` : ''}</span></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .clusters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 30px; }
+  .clusters button { border: 1px solid var(--line); background: var(--paper); min-height: 42px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--mute); transition: all 0.2s; }
+  .clusters button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .list { border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 30px; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--line); position: relative; isolation: isolate; }
+  .row[hidden] { display: none; }
+  .row::before { content: ''; position: absolute; left: -20px; right: -20px; top: 0; bottom: 0; border-radius: 18px; background: var(--bg); z-index: -1; opacity: 0; transition: opacity 0.35s; }
+  .row:hover::before { opacity: 1; }
+  .m { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--soft); padding-top: 6px; }
+  .cl { font-size: 13px; font-weight: 600; color: var(--ac); }
+  .row h2 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.03em; line-height: 1.12; margin-top: 6px; transition: color 0.2s; }
+  .row:hover h2 { color: var(--ac-ink); }
+  .row p { margin-top: 10px; color: var(--mute); max-width: 720px; }
+  .go { font-size: 20px; color: var(--soft); padding-top: 32px; transition: transform 0.35s var(--ease), color 0.3s; }
+  .row:hover .go { transform: translateX(4px); color: var(--ac); }
+  @media (max-width: 760px) { .row { grid-template-columns: minmax(0, 1fr); gap: 8px; } .m { flex-direction: row; gap: 12px; } .go { display: none; } }
+  .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .sched { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .sched li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .sched li[hidden] { display: none; }
+  .sched time { font-size: 12.5px; color: var(--ac); padding-top: 3px; }
+  .sched b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+  .sched span { font-size: 13px; color: var(--soft); }
+  @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.clusters button');
+  const items = document.querySelectorAll<HTMLElement>('.row[data-c], .sched li[data-c]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach((el) => { el.hidden = b.dataset.c !== 'All' && el.dataset.c !== b.dataset.c; if (!el.hidden) el.classList.add('in'); });
+  }));
+</script>

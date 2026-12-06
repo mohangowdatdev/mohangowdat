@@ -1,0 +1,91 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Subscribe from '@/components/Subscribe.astro';
+import { SITE } from '@/data/site';
+
+const REASONS = [
+  { k: 'Hiring', d: 'Senior data engineering, data platform or applied AI roles. The résumé has the detail.', subject: 'Hiring', link: { href: '/resume', label: 'Résumé' } },
+  { k: 'A specific problem', d: 'A stalled Copilot rollout, a looming Synapse decision, a bill nobody can explain. Describe it in three sentences.', subject: 'A problem with our data layer', link: { href: '/readiness', label: 'Readiness check first' } },
+  { k: 'Advisory from 2028', d: 'Register interest in the diagnostic, context-layer or cost-control work when the practice opens.', subject: 'Advisory interest', link: { href: '/practice', label: 'Practice areas' } },
+  { k: 'Speaking and writing', d: 'User groups, conferences, podcasts and guest essays on the topics in the thesis.', subject: 'Speaking', link: { href: '/about#speaking', label: 'Talk topics' } },
+];
+---
+<Base
+  title="Contact Mohan Gowda T"
+  description="Write to Mohan Gowda T about hiring, a stalled AI or data project, advisory from 2028, or speaking. Or subscribe to an essay every two weeks."
+  path="/contact"
+  pageType="ContactPage"
+  trail={[{ name: 'Contact', path: '/contact' }]}
+>
+  <PageHead eyebrow={`Contact · ${SITE.advisory}`} crumbs={[{ name: 'Contact' }]}>
+    <h1 class="h1">Write to me. <span class="serif">I read everything.</span></h1>
+    <p class="lede-lg">The fastest way in is a short email that says what you need. I reply to every serious note.</p>
+    <div class="big rv">
+      <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <button type="button" class="btn ghost sm" data-copy={SITE.email} data-copy-msg="Email address copied.">Copy</button>
+    </div>
+  </PageHead>
+
+  <section class="sec paper" data-tone="light">
+    <div class="wrap">
+      <SectionHead ix="01" title="What to write about" meta="Pick one; the subject line is filled in for you" />
+      <div class="reasons">
+        {REASONS.map((r, i) => (
+          <div class={`r rv rv-d${i % 3}`}>
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            <h2>{r.k}</h2>
+            <p>{r.d}</p>
+            <div class="ra">
+              <a class="btn sm" href={`mailto:${SITE.email}?subject=${encodeURIComponent(r.subject)}`}>Email <span class="arr" aria-hidden="true">→</span></a>
+              <a class="link" href={r.link.href}>{r.link.label}</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" data-tone="light">
+    <div class="wrap two">
+      <div>
+        <SectionHead ix="02" title="Newsletter" meta="Every two weeks" />
+        <h2 class="h2 rv">Or just <span class="serif">read along.</span></h2>
+        <p class="lede rv" style="margin-top:16px">One essay every two weeks, each ending with a decision you can make. It is the best way to know how I think before we ever speak.</p>
+      </div>
+      <div class="rv rv-d1" style="align-self:end"><Subscribe id="contact-sub" dark={false} source="contact" /></div>
+    </div>
+  </section>
+
+  <section class="sec-tight paper" data-tone="light">
+    <div class="wrap facts">
+      <dl>
+        <div><dt>Based</dt><dd>{SITE.city}, {SITE.region}, {SITE.country}</dd></div>
+        <div><dt>Hours</dt><dd>{SITE.timezone}. Afternoons overlap with UK and European mornings.</dd></div>
+        <div><dt>Advisory</dt><dd>Opens in 2028. Until then: essays, reference builds and conversations.</dd></div>
+        <div><dt>Elsewhere</dt><dd><a class="link" href={SITE.linkedin} target="_blank" rel="noopener me">LinkedIn</a> · <a class="link" href={SITE.github} target="_blank" rel="noopener me">GitHub</a> · <a class="link" href="/rss.xml">RSS</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .big { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 36px; }
+  .mail { font-size: clamp(28px, 4.4vw, 60px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; background: linear-gradient(var(--ac), var(--ac)) 0 100% / 0 3px no-repeat; transition: background-size 0.5s var(--ease), color 0.3s; padding-bottom: 6px; overflow-wrap: anywhere; }
+  .mail:hover { background-size: 100% 3px; color: var(--ac-ink); }
+  .reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .r { padding: 26px; border-radius: 24px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 10px; min-height: 280px; }
+  .r .mono { font-size: 12px; color: var(--ac); }
+  .r h2 { font-size: 22px; letter-spacing: -0.025em; }
+  .r p { font-size: 14.5px; color: var(--mute); }
+  .ra { margin-top: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+  @media (max-width: 1080px) { .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .reasons { grid-template-columns: minmax(0, 1fr); } .r { min-height: 0; } }
+  .two { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  .facts dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .facts dt { font: 500 11.5px/1.6 var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  .facts dd { margin: 6px 0 0; font-size: 15px; color: var(--ink-2); }
+  @media (max-width: 900px) { .facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,288 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import { QUESTIONS, SIGNAL_NAMES, type Signal } from '@/lib/readiness';
+import { SIGNALS } from '@/data/layer';
+import { SITE } from '@/data/site';
+import { faqNode, ids } from '@/lib/schema';
+
+const groups = (Object.keys(SIGNAL_NAMES) as Signal[]).map((s) => ({
+  signal: s,
+  name: SIGNAL_NAMES[s],
+  meta: SIGNALS.find((x) => x.key === s)!,
+  qs: QUESTIONS.filter((q) => q.signal === s),
+}));
+const faq = [
+  { q: 'What is an AI-readiness assessment?', a: 'A structured review of whether your data estate can support AI in production. This one scores six signals: quality, lineage, definitions, access, cost and evidence, with three questions each, and returns a profile, your weakest signals and first moves for a 90-day plan.' },
+  { q: 'Is my data sent anywhere?', a: 'No. The check runs entirely in your browser. Answers are kept in your browser’s local storage so you can come back, and a share link encodes them in the address, which you control.' },
+  { q: 'How accurate is a self-assessment?', a: 'It is directional. It shows where to look first. A full diagnostic tests the same six signals against the estate itself: pipelines, catalogues, semantic models, access policies and bills.' },
+];
+const schema = [
+  faqNode(faq, `${SITE.url}/readiness`),
+  {
+    '@type': 'WebApplication',
+    '@id': `${SITE.url}/readiness#app`,
+    name: 'AI-readiness check',
+    url: `${SITE.url}/readiness`,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    description: 'An 18-question self-assessment that scores a data estate on six signals of AI readiness and suggests first moves for a 90-day plan. Runs in the browser; nothing is sent.',
+    author: { '@id': ids.person },
+  },
+];
+---
+<Base
+  title="AI-readiness check: score your data estate on six signals"
+  description="A free 18-question AI-readiness assessment. Score six signals, from quality to evidence, see where your AI would stall and get a 90-day first plan. Runs in your browser."
+  path="/readiness"
+  pageType="WebPage"
+  trail={[{ name: 'Readiness check', path: '/readiness' }]}
+  schema={schema}
+  keywords={['AI readiness assessment', 'AI-ready data checklist', 'data readiness for AI', 'Copilot readiness', 'data governance assessment']}
+>
+  <PageHead eyebrow="Tool · AI-readiness check" crumbs={[{ name: 'Readiness check' }]}>
+    <h1 class="h1">Where would your AI stall? <span class="serif">Find out before it does.</span></h1>
+    <p class="lede-lg">Eighteen questions, three for each of the six signals. About four minutes. You get a profile, your three weakest signals and the first moves for a 90-day plan.</p>
+    <p class="priv mono"><span aria-hidden="true">●</span> Runs entirely in your browser. Nothing you answer is sent anywhere.</p>
+  </PageHead>
+
+  <section class="sec-tight paper" data-tone="light">
+    <div class="wrap">
+      <noscript><p class="ns">The check needs JavaScript to calculate your score. The questions are listed below so you can read them; the scoring is three points for the strongest answer down to zero.</p></noscript>
+      <div class="app" id="app">
+        <div class="prog no-print" aria-hidden="true">
+          {groups.map((g, i) => <span data-step={i}><i></i>{g.name}</span>)}
+          <span data-step={groups.length}><i></i>Result</span>
+        </div>
+
+        <form id="rq" class="rq" novalidate>
+          {groups.map((g, gi) => (
+            <fieldset class="step" data-step={gi}>
+              <legend>
+                <span class="mono">Signal {gi + 1} of 6</span>
+                <b>{g.name}</b>
+                <span class="truth serif">{g.meta.truth}.</span>
+              </legend>
+              {g.qs.map((q, qi) => (
+                <div class="q" role="radiogroup" aria-labelledby={`${q.id}-l`}>
+                  <p class="qt" id={`${q.id}-l`}><span class="mono">{gi * 3 + qi + 1}</span>{q.text}</p>
+                  <div class="opts">
+                    {q.options.map((o, oi) => (
+                      <label class="opt">
+                        <input type="radio" name={q.id} value={oi} />
+                        <span class="dot" aria-hidden="true"><i></i></span>
+                        <span class="ot">{o}</span>
+                        <span class="lvl mono" aria-hidden="true">{oi}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div class="nav no-print">
+                <button type="button" class="btn ghost sm" data-back disabled={gi === 0}>← Back</button>
+                <span class="hint" data-hint></span>
+                <button type="button" class="btn sm" data-next>{gi === groups.length - 1 ? 'See my result' : 'Next signal'} <span class="arr" aria-hidden="true">→</span></button>
+              </div>
+            </fieldset>
+          ))}
+        </form>
+
+        <div class="result" id="result" hidden tabindex="-1" aria-live="polite">
+          <div class="rtop">
+            <div class="score">
+              <span class="kicker">Overall readiness</span>
+              <div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="8" /><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--ac)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)" /></svg><b class="mono" id="ov">0</b></div>
+              <h2 id="band">—</h2>
+              <p id="bandtxt"></p>
+            </div>
+            <div class="radarbox" id="radarbox"></div>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="weak">
+            <h3>Where it would stall first, and the first moves</h3>
+            <div id="weak"></div>
+          </div>
+          <div class="ract no-print">
+            <button type="button" class="btn" id="share">Copy a link to this result</button>
+            <button type="button" class="btn ghost" data-print>Save as PDF</button>
+            <button type="button" class="btn ghost" id="restart">Start again</button>
+          </div>
+          <div class="next">
+            <div><span class="kicker">What a diagnostic adds</span><p>This is a self-assessment: it shows where to look. The two-week diagnostic tests the same six signals against the estate itself, then ranks the fixes by value and effort.</p></div>
+            <a class="btn" href="/contact">Talk about a diagnostic <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+          <p class="fine">Scores are calculated from your answers only: three points for the strongest answer to each question, zero for the weakest, averaged per signal. Bands: Ready 80+, Workable 55+, Fragile 30+, Exposed below 30.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" data-tone="light">
+    <div class="wrap fq">
+      <div><span class="eyebrow">About the check</span><h2 class="h2" style="margin-top:14px">How it <span class="serif">works.</span></h2></div>
+      <div class="qa">{faq.map((f) => <div class="qi"><h3>{f.q}</h3><p>{f.a}</p></div>)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .priv { margin-top: 22px; font-size: 12.5px; color: var(--ok); }
+  .ns { padding: 16px; border-radius: 14px; background: var(--co-2); margin-bottom: 20px; }
+  .app { max-width: 920px; margin: 0 auto; }
+  .prog { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 32px; }
+  .prog span { font-size: 12px; font-weight: 500; color: var(--soft); display: flex; flex-direction: column; gap: 8px; }
+  .prog i { display: block; height: 4px; border-radius: 2px; background: var(--line); transition: background 0.4s; }
+  .prog span.done i { background: var(--ac-3); }
+  .prog span.on { color: var(--ink); } .prog span.on i { background: var(--ac); }
+  @media (max-width: 640px) { .prog span { font-size: 0; } }
+  :global(html:not(.js)) .prog { display: none; }
+  .step { border: 0; margin: 0; padding: 0; }
+  :global(.js) .step { display: none; }
+  :global(.js) .step.on { display: block; animation: sIn 0.45s var(--ease); }
+  @keyframes sIn { from { opacity: 0; transform: translateX(12px); } }
+  legend { display: flex; flex-direction: column; gap: 4px; padding: 0; margin-bottom: 18px; }
+  legend .mono { font-size: 12px; color: var(--ac); }
+  legend b { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.04em; line-height: 1.05; }
+  .truth { font-size: 20px; color: var(--mute); }
+  .q { padding: 22px 0; border-top: 1px solid var(--line); }
+  .qt { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; display: flex; gap: 12px; }
+  .qt .mono { font-size: 12px; color: var(--soft); font-weight: 500; padding-top: 5px; min-width: 20px; }
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding-left: 32px; }
+  .opt { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; min-height: 56px; }
+  .opt:hover { border-color: var(--ac-3); background: var(--paper); }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; background: var(--paper); margin-top: 1px; }
+  .dot i { width: 10px; height: 10px; border-radius: 50%; background: var(--ac); transform: scale(0); transition: transform 0.25s var(--ease); }
+  .ot { font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+  .lvl { font-size: 11px; color: var(--soft); padding-top: 3px; }
+  .opt:has(input:checked) { border-color: var(--ac); background: var(--ac-2); }
+  .opt:has(input:checked) .dot { border-color: var(--ac); }
+  .opt:has(input:checked) .dot i { transform: scale(1); }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--ac); outline-offset: 2px; }
+  @media (max-width: 700px) { .opts { grid-template-columns: minmax(0, 1fr); padding-left: 0; } }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .hint { font-size: 13px; color: var(--co-ink); }
+  :global(html:not(.js)) .nav { display: none; }
+  .result { outline: none; }
+  .rtop { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; padding: 32px; border-radius: 28px; background: var(--dk); color: #fff; }
+  .rtop .kicker { color: #8f94a8; }
+  .dial { position: relative; width: 150px; height: 150px; margin: 14px 0; }
+  .dial svg { width: 100%; height: 100%; }
+  .dial circle:first-child { stroke: #262b40; }
+  #arc { transition: stroke-dashoffset 1.4s var(--ease); }
+  .dial b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px; font-weight: 600; letter-spacing: -0.05em; }
+  .score h2 { font-size: 34px; letter-spacing: -0.035em; }
+  .score p { color: #c3c8d6; margin-top: 8px; font-size: 15.5px; }
+  .radarbox :global(svg) { width: 100%; height: auto; max-width: 400px; margin: 0 auto; display: block; }
+  @media (max-width: 760px) { .rtop { grid-template-columns: minmax(0, 1fr); padding: 24px; } }
+  .bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  :global(.bars .sb) { padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); }
+  :global(.bars .sb .h) { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  :global(.bars .sb .h .mono) { font-weight: 500; }
+  :global(.bars .sb .t) { height: 6px; border-radius: 3px; background: var(--line); margin-top: 10px; overflow: hidden; }
+  :global(.bars .sb .t i) { display: block; height: 100%; border-radius: 3px; background: var(--ac); width: 0; transition: width 1.2s var(--ease); }
+  :global(.bars .sb.low .t i) { background: var(--co); }
+  @media (max-width: 640px) { .bars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .weak { margin-top: 28px; }
+  .weak h3 { font-size: 22px; letter-spacing: -0.025em; margin-bottom: 14px; }
+  :global(#weak .w) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); }
+  :global(#weak .w b) { font-size: 19px; display: block; }
+  :global(#weak .w .sc) { font-family: var(--mono); font-size: 13px; color: var(--co-ink); }
+  :global(#weak .w ul) { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: 15px; }
+  :global(#weak .w a) { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ac); }
+  :global(#weak .ok) { padding: 18px; border-radius: 14px; background: #e7f6ed; color: #0d6b33; }
+  @media (max-width: 640px) { :global(#weak .w) { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+  .ract { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .next { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; padding: 24px; border-radius: 22px; background: var(--ac-2); border: 1px solid var(--ac-3); }
+  .next p { margin-top: 6px; max-width: 560px; color: var(--ink-2); font-size: 15px; }
+  .result > .fine { margin-top: 18px; }
+  .fq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 72px); }
+  .qa { display: grid; gap: 22px; }
+  .qi h3 { font-size: 19px; letter-spacing: -0.02em; }
+  .qi p { margin-top: 6px; color: var(--ink-2); }
+  @media (max-width: 900px) { .fq { grid-template-columns: minmax(0, 1fr); } }
+  @media print { :global(.js) .step { display: none !important; } .result { display: block !important; } .rtop { background: #fff; color: #000; border: 1px solid #ccc; } }
+</style>
+
+<script>
+  import { QUESTIONS, SIGNAL_NAMES, SIGNAL_AREA, FIRST_MOVES, score, encode, decode, type Answers, type Signal } from '@/lib/readiness';
+  import { toast } from '@/scripts/toast';
+
+  const form = document.getElementById('rq') as HTMLFormElement;
+  const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.step')];
+  const prog = [...document.querySelectorAll<HTMLElement>('.prog span')];
+  const result = document.getElementById('result')!;
+  const KEY = 'readiness:v1';
+  let cur = 0;
+
+  const read = (): Answers => {
+    const a: Answers = {};
+    QUESTIONS.forEach((q) => { const el = form.querySelector<HTMLInputElement>(`input[name="${q.id}"]:checked`); if (el) a[q.id] = Number(el.value); });
+    return a;
+  };
+  const write = (a: Answers) => Object.entries(a).forEach(([id, v]) => { const el = form.querySelector<HTMLInputElement>(`input[name="${id}"][value="${v}"]`); if (el) el.checked = true; });
+  const save = () => { try { localStorage.setItem(KEY, encode(read())); } catch {} };
+
+  function go(i: number, focus = true) {
+    cur = i;
+    steps.forEach((s, k) => s.classList.toggle('on', k === i));
+    result.hidden = i < steps.length;
+    form.hidden = i >= steps.length;
+    prog.forEach((p, k) => { p.classList.toggle('on', k === i); p.classList.toggle('done', k < i); });
+    if (i >= steps.length) showResult();
+    const top = document.getElementById('app')!.getBoundingClientRect().top + scrollY - 110;
+    if (focus && Math.abs(scrollY - top) > 40) scrollTo({ top, behavior: 'smooth' });
+  }
+
+  steps.forEach((s, i) => {
+    s.querySelector('[data-next]')!.addEventListener('click', () => {
+      const missing = [...s.querySelectorAll('.q')].filter((q) => !q.querySelector('input:checked')).length;
+      const hint = s.querySelector('[data-hint]')!;
+      if (missing && !hint.textContent) { hint.textContent = `${missing} unanswered. Press again to skip; they will count as zero.`; return; }
+      hint.textContent = '';
+      go(i + 1);
+    });
+    s.querySelector('[data-back]')!.addEventListener('click', () => go(Math.max(0, i - 1)));
+  });
+  form.addEventListener('change', () => { save(); steps[cur]?.querySelector('[data-hint]')!.replaceChildren(); });
+
+  function radar(vals: number[], labels: string[]) {
+    const size = 340, c = size / 2, R = c - 50;
+    const pt = (i: number, r: number) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / labels.length; return [c + Math.cos(a) * r, c + Math.sin(a) * r]; };
+    const poly = (f: (i: number) => number) => labels.map((_, i) => pt(i, f(i)).map((n) => n.toFixed(1)).join(',')).join(' ');
+    const g = [0.25, 0.5, 0.75, 1].map((f) => `<polygon points="${poly(() => R * f)}" fill="none" stroke="rgba(255,255,255,.14)"/>`).join('');
+    const ax = labels.map((_, i) => { const [x, y] = pt(i, R); return `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.14)"/>`; }).join('');
+    const shape = `<polygon points="${poly((i) => (R * Math.max(4, vals[i])) / 100)}" fill="rgba(47,91,255,.32)" stroke="#8aa0ff" stroke-width="2" stroke-linejoin="round"><animate attributeName="opacity" from="0" to="1" dur=".8s"/></polygon>`;
+    const txt = labels.map((l, i) => { const [x, y] = pt(i, R + 26); return `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#c3c8d6" font-family="Schibsted Grotesk, sans-serif">${l} ${vals[i]}</text>`; }).join('');
+    return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Readiness profile: ${labels.map((l, i) => `${l} ${vals[i]}`).join(', ')}">${g}${ax}${shape}${txt}</svg>`;
+  }
+
+  function showResult() {
+    const a = read();
+    const r = score(a);
+    history.replaceState(null, '', `#r=${encode(a)}`);
+    document.getElementById('ov')!.textContent = String(r.overall);
+    requestAnimationFrame(() => ((document.getElementById('arc') as unknown as SVGCircleElement).style.strokeDashoffset = String(326.7 * (1 - r.overall / 100))));
+    document.getElementById('band')!.textContent = r.band.name;
+    document.getElementById('bandtxt')!.textContent = r.band.summary + (r.answered < 18 ? ` (${18 - r.answered} questions skipped and scored as zero.)` : '');
+    document.getElementById('radarbox')!.innerHTML = radar(r.signals.map((s) => s.score), r.signals.map((s) => s.name));
+    document.getElementById('bars')!.innerHTML = r.signals.map((s) => `<div class="sb${s.score < 50 ? ' low' : ''}"><div class="h"><span>${s.name}</span><span class="mono">${s.score}</span></div><div class="t"><i data-w="${s.score}"></i></div></div>`).join('');
+    requestAnimationFrame(() => document.querySelectorAll<HTMLElement>('#bars i').forEach((i) => (i.style.width = i.dataset.w + '%')));
+    document.getElementById('weak')!.innerHTML = r.weakest.length
+      ? r.weakest.map((sig: Signal) => { const s = r.signals.find((x) => x.signal === sig)!; const area = SIGNAL_AREA[sig]; return `<div class="w"><div><b>${SIGNAL_NAMES[sig]}</b><span class="sc">${s.score} / 100</span></div><div><ul>${FIRST_MOVES[sig].map((m) => `<li>${m}</li>`).join('')}</ul><a href="/practice/${area.slug}">${area.name} →</a></div></div>`; }).join('')
+      : '<p class="ok">No signal scored below 67. Keep it that way as AI usage grows: watch cost and evidence first, they drift fastest.</p>';
+    result.focus({ preventScroll: true });
+  }
+
+  document.getElementById('share')!.addEventListener('click', () => { navigator.clipboard?.writeText(location.href); toast('Link copied. It contains your answers, not your name.'); });
+  document.getElementById('restart')!.addEventListener('click', () => { form.reset(); try { localStorage.removeItem(KEY); } catch {} history.replaceState(null, '', location.pathname); steps.forEach((s) => s.querySelector('[data-hint]')!.replaceChildren()); go(0); });
+
+  // Restore: a shared link wins over saved answers.
+  const m = location.hash.match(/r=([0-3-]{18})/);
+  let saved = '';
+  try { saved = localStorage.getItem(KEY) ?? ''; } catch {}
+  if (m) { write(decode(m[1])); go(steps.length, false); }
+  else { if (saved) write(decode(saved)); go(0, false); }
+</script>

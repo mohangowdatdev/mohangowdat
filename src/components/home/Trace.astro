@@ -1,0 +1,135 @@
+---
+// The agent trace: same model, same question, with and without a context layer.
+// Illustrative example, not client data.
+const RUNS = {
+  off: {
+    steps: [
+      ['search_tables("margin")', 'Finds three candidates: fin_margin_v2, sales_gm and pbi_gross_margin_final.', 'neutral'],
+      ['pick(sales_gm)', 'Chooses the one with no owner, last refreshed 41 days ago.', 'bad'],
+      ['join(region = "EMEA")', 'Half the rows say “Europe”, so 18% of revenue silently disappears.', 'bad'],
+      ['respond()', 'Returns a number with no definition, no source and full confidence.', 'bad'],
+    ],
+    answer: '41.2%',
+    note: 'Confident, unsourced and wrong. Nobody can say which definition it used.',
+    tags: ['no owner', 'no lineage', '18% of rows dropped'],
+  },
+  on: {
+    steps: [
+      ['resolve_metric("gross margin")', 'Maps to gross_margin v3, owned by Finance, with one written definition.', 'ink'],
+      ['resolve_entity("EMEA")', 'Uses the conformed region: one list of countries, one spelling.', 'ink'],
+      ['check_access(role)', 'This user may read finance aggregates. Row-level rules applied.', 'ink'],
+      ['respond(with_lineage)', 'Returns the figure with its definition and the path it came from.', 'good'],
+    ],
+    answer: '36.8%',
+    note: 'Finance’s definition, the agreed region, and a trail anyone can audit.',
+    tags: ['ERP', 'bronze', 'silver', 'gold', 'gross_margin v3'],
+  },
+};
+---
+<section class="sec" id="trace" data-tone="light" aria-labelledby="trace-h">
+  <div class="wrap">
+    <div class="shead rv"><span class="ix">02</span><b>Live demonstration</b><span class="meta">Illustrative example · not client data</span></div>
+    <h2 class="h2 rv" id="trace-h" style="max-width:920px">Agents don’t fail on reasoning. <span class="serif">They fail on context.</span></h2>
+    <p class="lede rv" style="margin:18px 0 44px">Same model, same question. Flip the layer underneath and watch the trace change.</p>
+    <div class="con rv" id="con" data-mode="off">
+      <div class="cbar">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="seg" role="group" aria-label="Compare agent runs">
+          <button type="button" data-m="off" aria-pressed="true">Without a context layer</button>
+          <button type="button" data-m="on" aria-pressed="false">With a context layer</button>
+        </div>
+        <span class="mono file">agent.trace</span>
+      </div>
+      <div class="cbody">
+        <div class="q">
+          <div class="ask"><span class="av" aria-hidden="true">FD</span><div><div class="who">A finance director asks the agent</div><p>What was gross margin in EMEA last quarter?<span class="car" aria-hidden="true">▍</span></p></div></div>
+          {Object.entries(RUNS).map(([k, r]) => (
+            <ol class={`steps run-${k}`} data-run={k} hidden={k === 'on'}>
+              {r.steps.map((s, i) => <li class={s[2]} style={`--d:${i * 0.35}s`}><div class="mono fn">{s[0]}</div><div>{s[1]}</div></li>)}
+            </ol>
+          ))}
+        </div>
+        <div class="ans" aria-live="polite">
+          {Object.entries(RUNS).map(([k, r]) => (
+            <div class={`res run-${k}`} data-run={k} hidden={k === 'on'}>
+              <span class="lbl">Answer</span>
+              <div class={`big mono ${k === 'off' ? 'bad' : ''}`}>{r.answer}</div>
+              <p>{r.note}</p>
+              {k === 'on' && <span class="lbl">Lineage</span>}
+              <div class="tags mono">{r.tags.map((t, i) => <><span class={k === 'off' ? 'tag' : 'tag ok'}>{t}</span>{k === 'on' && i < r.tags.length - 1 && <span class="sep" aria-hidden="true">→</span>}</>)}</div>
+            </div>
+          ))}
+          <p class="fine foot">Illustrative example. Not client data.</p>
+        </div>
+      </div>
+    </div>
+    <div class="three rv">
+      <div><b>Metrics</b><span>One written definition per number, with an owner and a version.</span></div>
+      <div><b>Entities</b><span>EMEA means the same countries everywhere, in one spelling.</span></div>
+      <div><b>Access</b><span>Agents inherit the asker’s role. No looser back door for bots.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #trace { background: var(--bg); }
+  .con { border: 1px solid var(--line); border-radius: 26px; background: var(--paper); overflow: hidden; box-shadow: var(--shadow-lg); }
+  .cbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fafbfe; border-bottom: 1px solid var(--line); }
+  :global(html.blueprint) .cbar { background: transparent; }
+  .lights { display: flex; gap: 6px; } .lights i { width: 10px; height: 10px; border-radius: 50%; background: #e2e4ec; }
+  .seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: #eceef5; }
+  :global(html.blueprint) .seg { background: rgba(255,255,255,.1); }
+  .seg button { border: 0; min-height: 42px; padding: 0 15px; border-radius: 9px; background: transparent; font-size: 14px; font-weight: 600; color: var(--mute); transition: all 0.25s; }
+  .seg button[aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+  .file { font-size: 12px; color: var(--soft); }
+  .cbody { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .q { padding: 30px; }
+  .ask { display: flex; gap: 12px; align-items: flex-start; }
+  .av { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--ac-2); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--ac); }
+  .who { font-size: 13px; color: var(--mute); }
+  .ask p { margin-top: 2px; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+  .car { color: var(--ac); animation: bl 1s steps(1) infinite; } @keyframes bl { 50% { opacity: 0; } }
+  .steps { list-style: none; margin: 26px 0 0 15px; padding: 0; border-left: 1px dashed #d4d7e2; display: flex; flex-direction: column; gap: 18px; }
+  .steps li { position: relative; padding-left: 22px; font-size: 15px; color: var(--ink-2); }
+  :global(.js) .steps.play li { opacity: 0; animation: sIn 0.55s var(--ease-2) forwards; animation-delay: var(--d); }
+  .steps li::before { content: ''; position: absolute; left: -5px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #cfd2dc; box-shadow: 0 0 0 4px var(--paper); }
+  .steps li.bad::before { background: var(--co); } .steps li.ink::before { background: var(--ink); } .steps li.good::before { background: var(--ac); }
+  .fn { font-size: 12.5px; color: var(--soft); }
+  .steps li.bad .fn { color: var(--co-ink); }
+  @keyframes sIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .ans { border-left: 1px solid var(--line); background: #fbfcfe; padding: 30px; display: flex; flex-direction: column; gap: 14px; }
+  :global(html.blueprint) .ans { background: transparent; }
+  .res { display: flex; flex-direction: column; gap: 14px; }
+  :global(.js) .res.play { animation: fd 0.5s ease both; animation-delay: 1.4s; }
+  @keyframes fd { from { opacity: 0; transform: translateY(6px); } }
+  .lbl { font-size: 13px; color: var(--mute); }
+  .big { font-size: clamp(60px, 6.4vw, 92px); font-weight: 600; line-height: 1; letter-spacing: -0.06em; }
+  .big.bad { color: var(--co); }
+  .res p { color: var(--mute); font-size: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+  .tag { padding: 4px 9px; border-radius: 7px; background: var(--co-2); color: #9a3412; }
+  .tag.ok { background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
+  .sep { color: #b5b8c4; }
+  .foot { margin-top: auto; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .three div { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; }
+  .three b { display: block; font-size: 16px; margin-bottom: 4px; } .three span { font-size: 14px; color: var(--mute); }
+  @media (max-width: 860px) { .cbody { grid-template-columns: minmax(0, 1fr); } .ans { border-left: 0; border-top: 1px solid var(--line); } .three { grid-template-columns: minmax(0, 1fr); } .q, .ans { padding: 22px; } }
+</style>
+
+<script>
+  const con = document.getElementById('con')!;
+  const btns = [...con.querySelectorAll<HTMLButtonElement>('.seg button')];
+  const runs = [...con.querySelectorAll<HTMLElement>('[data-run]')];
+  const show = (m: string) => {
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+    runs.forEach((r) => {
+      const on = r.dataset.run === m;
+      r.hidden = !on;
+      r.classList.remove('play');
+      if (on) { void r.offsetWidth; r.classList.add('play'); }
+    });
+  };
+  btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.m!)));
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { show('off'); o.disconnect(); } }, { threshold: 0.4 }).observe(con);
+</script>

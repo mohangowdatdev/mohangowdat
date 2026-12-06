@@ -1,0 +1,192 @@
+---
+import { LAYERS } from '@/data/layer';
+import { SITE } from '@/data/site';
+---
+<section id="top" class="hero" data-tone="light" aria-labelledby="hero-h">
+  <div class="pin" id="stack">
+    <div class="stick">
+      <div class="hbg" aria-hidden="true"></div>
+      <div class="wrap hgrid">
+        <div class="htxt">
+          <div class="intro" id="intro">
+            <span class="avail"><i aria-hidden="true"></i>{SITE.advisory} · Writing now</span>
+            <h1 class="hero-h" id="hero-h">I build the data and context layer <span class="serif">enterprise AI runs on.</span></h1>
+            <p class="hsub">Governed, affordable and production-grade. I make Microsoft data estates AI-ready, from Synapse-era pipelines to a Fabric or Databricks foundation that Copilot and agents can actually use.</p>
+            <div class="hcta">
+              <a class="btn" href="/readiness">Take the readiness check <span class="arr" aria-hidden="true">→</span></a>
+              <a class="btn ghost" href="/thesis">Read the thesis</a>
+            </div>
+          </div>
+          <ol class="caps" id="caps" aria-label="The layers under enterprise AI, bottom to top">
+            {LAYERS.map((l, i) => (
+              <li class="cap" data-i={i}>
+                <span class="lnum mono">Layer {i + 1} of {LAYERS.length}</span>
+                <h2>{l.name}</h2>
+                <p>{l.line}</p>
+                <ul class="tools" aria-label={`${l.name} tools`}>{l.tools.map((t) => <li>{t}</li>)}</ul>
+                <p class="voice serif">{l.voice}</p>
+              </li>
+            ))}
+          </ol>
+          <div class="rail" id="rail" role="group" aria-label="Jump to a layer">
+            {LAYERS.map((l, i) => <button type="button" data-i={i} aria-label={`Layer ${i + 1}: ${l.name}`}><span>{l.name}</span></button>)}
+          </div>
+        </div>
+        <div class="stage" aria-hidden="true">
+          <div class="iso" id="iso">
+            {LAYERS.map((l, i) => (
+              <div class={`pl${i === 4 ? ' ctx' : ''}`}>
+                <span class="nm">{l.name}</span>
+                <span class="ix mono">L{i + 1}</span>
+                <div class="dc">{l.tools.slice(0, 4).map((t) => <span>{t}</span>)}</div>
+              </div>
+            ))}
+            <i class="dt" style="left:16%;top:24%;animation-delay:0s"></i>
+            <i class="dt" style="left:62%;top:34%;animation-delay:1.25s"></i>
+            <i class="dt ink" style="left:36%;top:70%;animation-delay:2.5s"></i>
+            <i class="dt" style="left:80%;top:78%;animation-delay:3.75s"></i>
+          </div>
+          <div class="meta mono"><span>fig. 0 · exploded view, medallion lakehouse</span><span id="gapv">layer gap 46px</span></div>
+        </div>
+      </div>
+      <div class="scrollhint" id="hint"><i aria-hidden="true"></i>Scroll to take the stack apart</div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pin { position: relative; height: 470vh; background: #f7f8fc; }
+  .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .hbg { position: absolute; inset: 0; pointer-events: none; }
+  .hbg::before { content: ''; position: absolute; inset: 0; background: radial-gradient(55% 60% at 74% 52%, rgba(47, 91, 255, 0.13), rgba(47, 91, 255, 0) 70%), radial-gradient(40% 40% at 10% 90%, rgba(47, 91, 255, 0.05), transparent 70%); }
+  .hbg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(47, 91, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(47, 91, 255, 0.07) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(80% 80% at 60% 50%, #000 20%, transparent 80%); -webkit-mask-image: radial-gradient(80% 80% at 60% 50%, #000 20%, transparent 80%); }
+  :global(html.blueprint) .pin { background: var(--bg); }
+  .hgrid { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-top: 96px; padding-bottom: 40px; }
+  .htxt { display: grid; grid-template-rows: auto auto; align-content: center; }
+  .intro, .caps { grid-area: 1 / 1; }
+  .avail { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mute); margin-bottom: 24px; padding: 7px 14px 7px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); width: max-content; max-width: 100%; }
+  .avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 4px var(--ac-2); animation: pu 2.4s infinite; }
+  @keyframes pu { 50% { box-shadow: 0 0 0 7px rgba(47, 91, 255, 0); } }
+  .hero-h { font-size: clamp(42px, 5.3vw, 78px); line-height: 0.97; letter-spacing: -0.052em; }
+  .hero-h .serif { color: var(--ac); display: block; font-size: 1.04em; line-height: 1.02; }
+  .hsub { margin-top: 24px; max-width: 520px; font-size: 18px; color: var(--ink-2); }
+  .hcta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .caps { list-style: none; margin: 0; padding: 0; display: grid; }
+  .cap { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease), visibility 0.5s; }
+  .cap.on { opacity: 1; visibility: visible; transform: none; }
+  .lnum { font-size: 12.5px; font-weight: 500; color: var(--ac); display: flex; align-items: center; gap: 10px; }
+  .lnum::after { content: ''; flex: 0 0 60px; height: 1px; background: var(--ac-3); }
+  .cap h2 { font-size: clamp(38px, 4.4vw, 64px); line-height: 1; margin: 12px 0 16px; }
+  .cap p { max-width: 480px; font-size: 18px; color: var(--ink-2); }
+  .tools { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tools li { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 9px; background: var(--paper); border: 1px solid var(--line); }
+  .cap .voice { margin-top: 20px; font-size: 21px; color: var(--mute); padding-left: 14px; border-left: 2px solid var(--ac); }
+  :global(.js) .caps { pointer-events: none; }
+  :global(html:not(.js)) .caps { display: none; }
+  .rail { grid-row: 2; display: flex; gap: 6px; margin-top: 36px; }
+  .rail button { flex: 1; border: 0; background: none; padding: 12px 0 2px; text-align: left; font-size: 12px; font-weight: 500; color: var(--soft); border-top: 2px solid #dde1ec; transition: color 0.3s, border-color 0.3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 44px; }
+  .rail button:hover { color: var(--ink); }
+  .rail button.on { color: var(--ink); border-color: var(--ac); }
+  .rail button.done { border-color: var(--ac-3); }
+  .stage { position: relative; height: min(80vh, 700px); }
+  .iso { position: absolute; left: 50%; top: 64%; width: min(330px, 62vw); aspect-ratio: 1; transform: translate(-50%, -50%) rotateX(57deg) rotateZ(var(--rz, -42deg)); transform-style: preserve-3d; }
+  .pl { position: absolute; inset: 0; border-radius: 24px; border: 1px solid #d9def0; background-color: #fff;
+    background-image: linear-gradient(rgba(47, 91, 255, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(47, 91, 255, 0.08) 1px, transparent 1px); background-size: 10% 10%;
+    box-shadow: 0 24px 48px -30px rgba(20, 30, 80, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.6); transition: background-color 0.6s, border-color 0.6s, box-shadow 0.6s, opacity 0.6s; }
+  .pl .nm { position: absolute; left: 8%; top: 7%; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: rgba(11, 11, 15, 0.2); transition: color 0.6s, opacity 0.5s; }
+  .pl .ix { position: absolute; right: 8%; top: 8%; font-size: 11px; color: rgba(11, 11, 15, 0.3); transition: color 0.6s; }
+  .pl .dc { position: absolute; left: 8%; right: 8%; bottom: 9%; display: flex; flex-wrap: wrap; gap: 6px; transition: opacity 0.5s; }
+  .pl .dc span { font-size: 11.5px; font-weight: 700; padding: 5px 8px; border-radius: 8px; background: #fff; border: 1px solid #dfe3f0; color: #2b2d36; box-shadow: 0 2px 0 rgba(20, 30, 80, 0.06); transition: all 0.6s; }
+  .pl.ctx { border-color: #bfcaff; background-color: #eef1ff; }
+  .pl.on { background-color: var(--ac); border-color: var(--ac); background-image: linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px); box-shadow: 0 40px 80px -24px rgba(47, 91, 255, 0.65); }
+  .pl.on .nm { color: rgba(255, 255, 255, 0.92); }
+  .pl.on .ix { color: rgba(255, 255, 255, 0.7); }
+  .pl.on .dc span { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.35); color: #fff; box-shadow: none; }
+  .pl.dim { opacity: 0.26; background-color: #f4f6fd; }
+  .pl.dim .dc, .pl.dim .nm, .pl.dim .ix { opacity: 0; }
+  :global(html.blueprint) .pl { background-color: transparent; border: 1.5px dashed rgba(255,255,255,.7); box-shadow: none; }
+  :global(html.blueprint) .pl .nm, :global(html.blueprint) .pl .ix { color: #fff; }
+  :global(html.blueprint) .pl .dc span { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+  .dt { position: absolute; width: 3.5%; aspect-ratio: 1; border-radius: 3px; background: var(--ac); animation: rise 5s linear infinite; box-shadow: 0 0 12px rgba(47, 91, 255, 0.6); }
+  .dt.ink { background: var(--ink); box-shadow: none; }
+  @keyframes rise { 0% { transform: translateZ(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateZ(var(--top, 300px)); opacity: 0; } }
+  .meta { position: absolute; right: 0; bottom: 4%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .meta span { font-size: 11.5px; color: var(--mute); background: rgba(255, 255, 255, 0.75); border: 1px solid var(--line); padding: 5px 10px; border-radius: 8px; backdrop-filter: blur(6px); }
+  .scrollhint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft); transition: opacity 0.4s; }
+  .scrollhint i { width: 20px; height: 32px; border-radius: 12px; border: 1.5px solid #c3c8d8; position: relative; }
+  .scrollhint i::after { content: ''; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--ac); animation: sc 1.8s infinite; }
+  @keyframes sc { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
+  @media (max-width: 900px) {
+    .pin { height: 420vh; }
+    .hgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 42% 58%; gap: 0; padding-top: 80px; padding-bottom: 16px; align-items: stretch; }
+    .stage { height: 100%; order: -1; }
+    .iso { top: 60%; width: min(200px, 52vw); }
+    .pl .nm { font-size: 15px; } .pl .ix { display: none; }
+    .pl .dc span { font-size: 9.5px; padding: 3px 6px; }
+    .htxt { align-content: start; padding-top: 8px; }
+    .hero-h { font-size: clamp(32px, 8.6vw, 46px); }
+    .hsub { font-size: 15.5px; margin-top: 12px; }
+    .avail { margin-bottom: 12px; font-size: 12px; }
+    .hcta { margin-top: 16px; } .hcta .btn { min-height: 46px; font-size: 14px; padding: 0 16px; }
+    .cap h2 { font-size: clamp(30px, 8vw, 40px); margin: 8px 0 10px; } .cap p { font-size: 15.5px; } .cap .voice { font-size: 17px; margin-top: 12px; } .tools { margin-top: 12px; }
+    .rail { margin-top: 16px; } .rail button span { display: none; } .rail button { padding-top: 6px; }
+    .meta, .scrollhint { display: none; }
+  }
+  @media (max-width: 900px) and (max-height: 700px) { .hsub, .cap .voice { display: none; } }
+</style>
+
+<script>
+  const stack = document.getElementById('stack')!;
+  const iso = document.getElementById('iso')!;
+  const intro = document.getElementById('intro')!;
+  const caps = [...document.querySelectorAll<HTMLElement>('#caps .cap')];
+  const railB = [...document.querySelectorAll<HTMLButtonElement>('#rail button')];
+  const planes = [...iso.querySelectorAll<HTMLElement>('.pl')];
+  const gapv = document.getElementById('gapv')!;
+  const hint = document.getElementById('hint')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = planes.length, INTRO = 0.1, K = reduce ? 1 : 0.12;
+  const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+  let p = 0, cur = -2, running = false;
+
+  const target = () => { const r = stack.getBoundingClientRect(); const t = r.height - innerHeight; return t > 0 ? clamp(-r.top / t, 0, 1) : 0; };
+
+  function render(v: number) {
+    const mob = innerWidth < 900, base = mob ? 22 : 46, spread = mob ? 12 : 34;
+    const gap = base + clamp((v - 0.02) / 0.45, 0, 1) * spread;
+    planes.forEach((pl, i) => (pl.style.transform = `translateZ(${i * gap}px)`));
+    iso.style.setProperty('--rz', (-42 + v * 12).toFixed(2) + 'deg');
+    iso.style.setProperty('--top', 5 * gap + 20 + 'px');
+    gapv.textContent = 'layer gap ' + Math.round(gap) + 'px';
+    const io = clamp(1 - v / INTRO, 0, 1);
+    intro.style.opacity = String(io);
+    intro.style.transform = `translateY(${((1 - io) * -24).toFixed(1)}px)`;
+    intro.style.visibility = io < 0.02 ? 'hidden' : 'visible';
+    hint.style.opacity = v > 0.02 ? '0' : '1';
+    const li = v < INTRO ? -1 : Math.min(N - 1, Math.floor((v - INTRO) / ((1 - INTRO) / N)));
+    if (li !== cur) {
+      cur = li;
+      planes.forEach((pl, k) => { pl.classList.toggle('on', k === li); pl.classList.toggle('dim', li >= 0 && k > li); });
+      railB.forEach((b, k) => { b.classList.toggle('on', k === li); b.classList.toggle('done', k < li); });
+      caps.forEach((c, k) => c.classList.toggle('on', k === li));
+    }
+  }
+
+  function loop() {
+    const t = target();
+    p += (t - p) * K;
+    if (Math.abs(t - p) < 0.0005) p = t;
+    render(p);
+    if (p !== t) requestAnimationFrame(loop); else running = false;
+  }
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick);
+  p = target(); render(p);
+
+  railB.forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.i), total = stack.offsetHeight - innerHeight;
+    const top = stack.getBoundingClientRect().top + scrollY + (INTRO + (i + 0.5) * ((1 - INTRO) / N)) * total;
+    scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+</script>

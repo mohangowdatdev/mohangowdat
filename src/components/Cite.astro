@@ -1,0 +1,13 @@
+---
+import { SOURCES, type SourceId } from '@/data/sources';
+interface Props { id: SourceId; inline?: boolean; local?: boolean; class?: string }
+const { id, inline = false, local = false, class: cls = '' } = Astro.props;
+const s = SOURCES[id];
+const href = local ? `#src-${id}` : s.url;
+const ext = local ? {} : { target: '_blank', rel: 'noopener' };
+---
+{inline ? (
+  <a class={`cite-inline ${cls}`} href={href} {...ext} title={`${s.publisher}, “${s.title}”, ${s.date}`}>({s.publisher}, {s.date})</a>
+) : (
+  <a class={`cite ${cls}`} href={href} {...ext} title={s.title}><span>{s.publisher}</span><span aria-hidden="true">·</span><span>{s.date}</span><span class="arrow" aria-hidden="true">↗</span></a>
+)}

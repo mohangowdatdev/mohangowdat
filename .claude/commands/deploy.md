@@ -22,18 +22,17 @@ explain what's wrong, offer a fix, and don't push.
   (Cloudflare uses npm 10.9.2).
 
 ## 3. Quality
-- Lint only the files that changed: `npx eslint <changed files>`.
-  BLOCK on errors in changed files. Report warnings, and ignore errors that were already
-  in files I didn't touch.
-- Typecheck if a tsconfig exists: `npx tsc --noEmit -p tsconfig.app.json`
-  (or the project's equivalent). BLOCK only on errors in changed files.
-- Run `npm test` if a test script exists. BLOCK on failures.
+- Run `npm run check` (astro check + Worker typecheck). BLOCK on errors.
+- Run `npm test`. BLOCK on failures.
 
 ## 4. Build (BLOCKS)
-- Run `npm run build`. It must exit 0 and produce dist/index.html.
-- Report total size, plus any chunk over 500 kB. Warn, don't block.
-- Note the main asset filename from dist/index.html (e.g. assets/index-XXXX.js).
+- Run `npm run build`. It must exit 0 and produce dist/index.html, dist/404.html,
+  dist/sitemap-index.xml, dist/llms.txt and dist/og/home.png.
+- Report the size of dist/ and any file in dist/_astro over 200 kB. Warn, don't block.
+- Note the stylesheet filename referenced by dist/index.html (e.g. /_astro/Base.XXXX.css).
   It's used in stage 6 to confirm the new deploy is live.
+- If worker/migrations gained a file, remind me to apply it remotely
+  (`npx wrangler d1 migrations apply mohangowdat-db --remote`) before pushing, and wait for my go-ahead.
 
 ## 5. Commit and push
 - Stage only the files relevant to this change.
@@ -43,7 +42,7 @@ explain what's wrong, offer a fix, and don't push.
 
 ## 6. Verify the deploy
 - Production (main): every 20s for up to 3 minutes, fetch https://mohangowdat.com
-  with `curl -s` and check that its HTML references the same main asset filename as
+  with `curl -s` and check that its HTML references the same stylesheet filename as
   stage 4. When it matches, report "Live". If it doesn't match after 3 minutes, tell me
   to check Workers & Pages → mohangowdat → Deployments for a failed build.
 - Other branches: report the preview URL, usually

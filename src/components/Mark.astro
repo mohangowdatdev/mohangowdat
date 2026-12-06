@@ -1,0 +1,11 @@
+---
+// The mark: an exploded stack of three plates, the top one (the context layer) in cobalt.
+interface Props { size?: number; class?: string; title?: string }
+const { size = 28, class: cls = '', title } = Astro.props;
+const plate = (cy: number) => `M4 ${cy} 16 ${cy - 5.6} 28 ${cy} 16 ${cy + 5.6}Z`;
+---
+<svg class={`mark ${cls}`} width={size} height={size} viewBox="0 0 32 32" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'}>
+  <path d={plate(22.6)} fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.8" stroke-linejoin="round" />
+  <path d={plate(16)} fill="var(--paper, #fff)" stroke="currentColor" stroke-opacity=".6" stroke-width="1.8" stroke-linejoin="round" />
+  <path d={plate(9.4)} fill="var(--ac, #2f5bff)" stroke="var(--ac, #2f5bff)" stroke-width="1.8" stroke-linejoin="round" />
+</svg>
