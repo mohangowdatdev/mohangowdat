@@ -168,7 +168,6 @@ export const EDUCATION = {
   degree: 'B.E., Computer Science and Engineering',
   school: 'Visvesvaraya Technological University',
   period: '2021 – 2025',
-  grade: 'GPA 9.0 / 10',
   notes: [
     'Vice Chairperson, IEEE Student Chapter',
     'Co-founded STIC, a multi-institute innovation club',
