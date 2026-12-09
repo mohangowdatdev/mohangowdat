@@ -10,7 +10,7 @@ import { SITE } from '@/data/site';
 import { faqNode, ids } from '@/lib/schema';
 
 const faq = [
-  { q: 'When does the advisory practice open?', a: 'In 2028. Until then the practice areas are described here so you can see how the work is done, and the work itself is published in the open: the thesis, an essay every two weeks and reference builds. Subscribe or write in if a conversation would help.' },
+  { q: 'How do we start?', a: 'Write in with your platforms, team size and what broke first. If it fits, the next step is the two-week AI-readiness diagnostic at a fixed fee, and everything after it is scoped from what it finds.' },
   { q: 'How are engagements priced?', a: 'Fixed fees and retainers, never hourly. Every engagement starts with a two-week diagnostic at a fixed fee; later phases are scoped from it with a fixed price per phase. Cost-control work can be priced as a share of verified savings.' },
   { q: 'Who does the work?', a: 'The person you speak to is the person who does the work. There is no hand-off from a pitch to a junior team.' },
   { q: 'Do you work only on Microsoft platforms?', a: 'Microsoft first, because that is where most UK and European estates are: Fabric, Databricks on Azure, Data Factory, Synapse and Power BI. The designs are built on open table formats, so Snowflake and the AWS data stack fit alongside.' },
@@ -21,7 +21,7 @@ const faq = [
 ---
 <Base
   title="Practice: five ways into the data and context layer"
-  description="AI-ready data, context layers for agents, data and AI cost control, AI governance and fractional data leadership. Fixed fees, never hourly. Advisory from 2028."
+  description="AI-ready data, context layers for agents, data and AI cost control, AI governance and fractional data leadership. Fixed fees, never hourly."
   path="/practice"
   pageType="CollectionPage"
   trail={[{ name: 'Practice', path: '/practice' }]}
@@ -38,7 +38,7 @@ const faq = [
 
   <section class="sec paper" data-tone="light">
     <div class="wrap">
-      <SectionHead ix="01" title="Practice areas" meta="Described now · offered from 2028" />
+      <SectionHead ix="01" title="Practice areas" meta="Where clients enter · one layer" />
       <div class="areas">
         {AREAS.map((a, i) => (
           <a class={`acard rv rv-d${i % 3}`} href={`/practice/${a.slug}`}>
@@ -88,9 +88,9 @@ const faq = [
 
   <section class="sec tone-dark" id="offers" data-tone="dark">
     <div class="wrap">
-      <SectionHead ix="04" title="Offers" meta={`${SITE.advisory} · fixed fees · no public prices yet`} />
+      <SectionHead ix="04" title="Offers" meta={`${SITE.advisory} · fixed fees · quoted after the diagnostic`} />
       <h2 class="h2 rv" style="max-width:900px">Six offers. <span class="serif" style="color:#9fb2ff">One entry point.</span></h2>
-      <p class="lede rv" style="margin-top:18px">The offer ladder that opens in 2028. Every client enters through the diagnostic; everything after it is scoped from the evidence.</p>
+      <p class="lede rv" style="margin-top:18px">Every client enters through the diagnostic; everything after it is scoped from the evidence.</p>
       <div class="ladder">
         {OFFERS.map((o, i) => (
           <div class={`rung rv${i === 0 ? ' first' : ''}`}>

@@ -65,7 +65,7 @@ export const practiceNode = () => ({
   name: `${SITE.name}: data and context layer advisory`,
   url: `${SITE.url}/practice`,
   description:
-    'Independent advisory on the data and context layer enterprise AI runs on: AI-ready data foundations, context layers for agents, data and AI cost control, AI governance engineering and fractional data leadership. Advisory opening 2028.',
+    'Independent advisory on the data and context layer enterprise AI runs on: AI-ready data foundations, context layers for agents, data and AI cost control, AI governance engineering and fractional data leadership. Fixed fees, never hourly.',
   founder: { '@id': ids.person },
   employee: { '@id': ids.person },
   email: SITE.email,
@@ -81,7 +81,6 @@ export const practiceNode = () => ({
     name: 'Practice areas',
     itemListElement: AREAS.map((a) => ({
       '@type': 'Offer',
-      availabilityStarts: '2028-01-01',
       itemOffered: { '@type': 'Service', name: a.name, description: a.summary, url: `${SITE.url}/practice/${a.slug}` },
     })),
   },

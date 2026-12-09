@@ -23,7 +23,7 @@ This site is Mohan's public face for years, not a job-hunt portfolio. It does tw
 1. **A front page for prospective clients.** Heads of data, CTOs and CFOs at small and mid-sized firms (roughly 1 to 50 people with real budgets, plus mid-market and enterprise) in the UK, EU and US. The home page is this front page. It should make them feel the cost of an unready data layer and see someone who has already thought it through.
 2. **A portfolio of performance for people hiring him.** It shows depth through the thesis, the essays, the work with honest status labels, and the résumé.
 
-The site runs in two stages. In the **publication** stage (now) it leads with the thesis, essays and reference builds; practice areas are described and advisory is labelled "opening 2028", with no prices or booking. In the **practice** stage (from 2028) the same site switches on offers, booking and case studies without a rebuild.
+On 2026-12-08 the user chose to present the practice as open now, in the present tense: no "opening 2028" or other launch-date labels anywhere on the site. The site still leads with the thesis, essays and reference builds; practice areas and offers are described as available, with a "Start a conversation" route through the contact form. There are no public prices or booking system yet, and no case studies until real engagements exist; those switch on later without a rebuild. Cited external dates (EU AI Act deadlines, Gartner "by 2028" forecasts) and target dates on planned builds and certifications are facts, not launch labels, and stay.
 
 Things the site deliberately does not do: page-view counters, GitHub stats, skill bars, project galleries or anything else that reads like a junior developer portfolio.
 
@@ -40,7 +40,7 @@ Copy rules (non-negotiable):
 - The employer's client is always "a FTSE-listed group".
 - Every external figure is cited and dated through `src/data/sources.ts` (publisher, title, date, URL). Never put a number on the page without a source id or a status label.
 - Status labels: Live / In progress / Planned (work), Published / In draft / Planned (theses).
-- Advisory is "opening 2028". Offers are fixed-fee, never hourly.
+- Advisory is presented as open now (`SITE.advisory`: "Open for advisory work"). Never add a future launch date back. Offers are fixed-fee, never hourly, with no public prices.
 - Approved personal facts (about page only): triathlon and Hyrox training, learning guitar and singing, frequent travel, H.O.V.E.R (a gesture-controlled mouse built in college), and an ambition to speak on a TED stage. Don't invent anything else personal.
 
 ## Design direction

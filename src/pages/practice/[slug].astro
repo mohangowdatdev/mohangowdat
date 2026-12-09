@@ -41,7 +41,7 @@ const schema = [
     provider: { '@id': ids.practice },
     areaServed: ['United Kingdom', 'European Union', 'United States'],
     availableChannel: { '@type': 'ServiceChannel', serviceUrl: `${SITE.url}/contact` },
-    offers: { '@type': 'Offer', name: a.offer.name, description: `${a.offer.length}. ${a.offer.pricing}.`, availabilityStarts: '2028-01-01' },
+    offers: { '@type': 'Offer', name: a.offer.name, description: `${a.offer.length}. ${a.offer.pricing}.` },
     hasOfferCatalog: { '@type': 'OfferCatalog', name: `${a.name}: deliverables`, itemListElement: a.deliverables.map((d) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: d.name, description: d.detail } })) },
   },
 ];
@@ -107,7 +107,7 @@ const schema = [
         <span class="kicker">The offer · {SITE.advisory.toLowerCase()}</span>
         <h2>{a.offer.name}</h2>
         <dl><div><dt>Length</dt><dd>{a.offer.length}</dd></div><div><dt>Pricing</dt><dd>{a.offer.pricing}</dd></div><div><dt>Starts with</dt><dd>The two-week AI-readiness diagnostic</dd></div></dl>
-        <a class="btn sm" href="/contact?topic=advisory#form" style="margin-top:18px">Register interest <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn sm" href="/contact?topic=advisory#form" style="margin-top:18px">Start a conversation <span class="arr" aria-hidden="true">→</span></a>
       </div>
       <div class="rv rv-d1">
         <span class="kicker">Platforms</span>
