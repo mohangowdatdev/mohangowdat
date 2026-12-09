@@ -108,7 +108,7 @@ const totalSkills = SKILLS.reduce((n, s) => n + s.items.length, 0);
         <SectionHead ix="04" title="Education" meta={EDUCATION.period} />
         <div class="edu">
           <h3>{EDUCATION.degree}</h3>
-          <p>{EDUCATION.school} · <span class="mono">{EDUCATION.grade}</span></p>
+          <p>{EDUCATION.school}</p>
           <ul>{EDUCATION.notes.map((n) => <li>{n}</li>)}</ul>
         </div>
         <div class="edu alt">
