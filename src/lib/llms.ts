@@ -87,7 +87,7 @@ export async function llmsFull() {
       ...a.faq.flatMap((f) => [`Q: ${f.q}`, `A: ${f.a}`, '']),
     );
   }
-  out.push('## Method', ...METHOD.map((m) => `- ${m.name} (${m.length}): ${m.detail} Artefact: ${m.artefact}.`), '', '## Offers (advisory opens 2028)', ...OFFERS.map((o) => `- ${o.name} (${o.length}, ${o.pricing}): ${o.detail}`), '');
+  out.push('## Method', ...METHOD.map((m) => `- ${m.name} (${m.length}): ${m.detail} Artefact: ${m.artefact}.`), '', '## Offers (fixed fee, never hourly)', ...OFFERS.map((o) => `- ${o.name} (${o.length}, ${o.pricing}): ${o.detail}`), '');
   out.push('## Flagship work', `Canonical: ${u('/work')}`, '', `${FLAGSHIP.title}. Role: ${FLAGSHIP.role}. ${FLAGSHIP.summary}`, 'Figures: ' + FLAGSHIP.figures.map((f) => `${f.value}${f.suffix} ${f.label}`).join('; ') + '.', '');
   out.push('## Frequently asked', ...HOME_FAQ.flatMap((f) => [`Q: ${f.q}`, `A: ${f.a}`, '']));
   out.push('## Essays', '');

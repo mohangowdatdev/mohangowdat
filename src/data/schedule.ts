@@ -21,8 +21,8 @@ export const HOME_FAQ = [
     a: 'It is everything between enterprise data and the AI that depends on it: tested pipelines, lineage, governed business definitions, access rules agents inherit, cost attribution and audit evidence. AI is ready when six things about that layer are true: quality, lineage, definitions, access, cost and evidence.',
   },
   {
-    q: 'What does “advisory opening 2028” mean?',
-    a: 'The advisory practice opens to clients in 2028. Until then the work is published in the open: the thesis, an essay every two weeks, and reference builds. Heads of data, CTOs and CFOs can subscribe, use the readiness check, and get in touch.',
+    q: 'How does an engagement start?',
+    a: 'With a two-week AI-readiness diagnostic at a fixed fee. It scores the six signals, lists the risks and ends with a 90-day plan; every later phase is scoped from what it finds. Write in with your platforms, team size and what broke first, or start with the free readiness check.',
   },
   {
     q: 'Which platforms do you work with?',

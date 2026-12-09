@@ -8,14 +8,14 @@ export const SITE = {
   wayIn:
     'I make Microsoft data estates AI-ready, from Synapse-era pipelines to a governed Fabric or Databricks foundation that Copilot and agents can actually use.',
   description:
-    'Mohan Gowda T builds the data and context layer enterprise AI runs on: AI-ready data, context layers for agents, cost control and governance. Advisory from 2028.',
+    'Mohan Gowda T builds the data and context layer enterprise AI runs on: AI-ready data, context layers for agents, cost control and governance. Fixed-fee advisory, never hourly.',
   email: 'hello@mohangowdat.com',
   city: 'Bangalore',
   region: 'Karnataka',
   country: 'India',
   countryCode: 'IN',
   timezone: 'IST (UTC+05:30)',
-  advisory: 'Advisory opening 2028',
+  advisory: 'Open for advisory work',
   locale: 'en_GB',
   github: 'https://github.com/mohangowdatdev',
   linkedin: 'https://www.linkedin.com/in/mohangowdat',

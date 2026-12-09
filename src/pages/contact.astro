@@ -11,14 +11,14 @@ const FORMSPREE = 'https://formspree.io/f/xlgpydqj';
 const TOPICS = [
   { key: 'hiring', k: 'Hiring', d: 'Senior data engineering, data platform or applied AI roles.', ph: 'The role, the team, and what the first six months look like.', link: { href: '/resume', label: 'Résumé' } },
   { key: 'problem', k: 'A specific problem', d: 'A stalled Copilot rollout, a looming Synapse decision, a bill nobody can explain.', ph: 'What broke, what you have tried, and what a good outcome looks like. Three sentences is enough.', link: { href: '/readiness', label: 'Readiness check first' } },
-  { key: 'advisory', k: 'Advisory from 2028', d: 'Register interest in diagnostic, context-layer or cost-control work.', ph: 'Your estate (platforms, team size) and which practice area you are interested in.', link: { href: '/practice', label: 'Practice areas' } },
+  { key: 'advisory', k: 'Advisory', d: 'A diagnostic, context-layer, cost-control or governance engagement, at a fixed fee.', ph: 'Your estate (platforms, team size) and which practice area you are interested in.', link: { href: '/practice', label: 'Practice areas' } },
   { key: 'speaking', k: 'Speaking and writing', d: 'User groups, conferences, podcasts and guest essays.', ph: 'The event or publication, the audience, the date and the topic you have in mind.', link: { href: '/about#speaking', label: 'Talk topics' } },
   { key: 'other', k: 'Something else', d: 'A question about an essay, a correction, or just hello.', ph: 'What’s on your mind?', link: { href: '/notes', label: 'Notes' } },
 ];
 ---
 <Base
   title="Contact Mohan Gowda T"
-  description="Write to Mohan Gowda T about hiring, a stalled AI or data project, advisory from 2028, or speaking. A short form, a reply from a person, usually within two working days."
+  description="Write to Mohan Gowda T about hiring, a stalled AI or data project, advisory work, or speaking. A short form, a reply from a person, usually within two working days."
   path="/contact"
   pageType="ContactPage"
   trail={[{ name: 'Contact', path: '/contact' }]}
@@ -103,7 +103,7 @@ const TOPICS = [
       <dl>
         <div><dt>Based</dt><dd>{SITE.city}, {SITE.region}, {SITE.country}</dd></div>
         <div><dt>Hours</dt><dd>{SITE.timezone}. Afternoons overlap with UK and European mornings.</dd></div>
-        <div><dt>Advisory</dt><dd>Opens in 2028. Until then: essays, reference builds and conversations.</dd></div>
+        <div><dt>Advisory</dt><dd>Open. Fixed-fee engagements that start with a two-week diagnostic.</dd></div>
         <div><dt>Elsewhere</dt><dd><a class="link" href={SITE.linkedin} target="_blank" rel="noopener me">LinkedIn</a> · <a class="link" href={SITE.github} target="_blank" rel="noopener me">GitHub</a> · <a class="link" href="/rss.xml">RSS</a></dd></div>
       </dl>
     </div>
