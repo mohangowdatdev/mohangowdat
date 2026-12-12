@@ -1,0 +1,116 @@
+---
+// Fig. 4: answer accuracy on an enterprise benchmark, before and after the data was modelled,
+// with the model writing SQL itself or going through a semantic layer. Cited figures only.
+import FigFrame from '../FigFrame.astro';
+const ROWS = [
+  { model: 'Claude Sonnet 4.6', sql: [64.5, 90.0], sl: [72.7, 98.2] },
+  { model: 'GPT-5.3 Codex', sql: [64.5, 84.1], sl: [72.7, 100.0] },
+];
+const fmt = (v: number) => `${v.toFixed(1)}%`;
+---
+<FigFrame n={4} name="evidence" title="Accuracy on an enterprise benchmark, before and after modelling the data" sources={['dbt-sl-benchmark-2026', 'sequeda-kg-benchmark']}>
+  <div class="ev" data-s="raw">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Data state">
+        <button type="button" data-s="raw" aria-pressed="true">Raw tables</button>
+        <button type="button" data-s="mod" aria-pressed="false">After modelling</button>
+      </div>
+      <div class="legend"><span class="k k-sql">AI writes SQL on the tables</span><span class="k k-sl">AI asks a semantic layer</span></div>
+    </div>
+    <div class="rows">
+      {ROWS.map((r) => (
+        <div class="grp">
+          <span class="mdl">{r.model} <span>· 2026</span></span>
+          {[['sql', r.sql], ['sl', r.sl]].map(([k, v]) => (
+            <div class={`bar b-${k}`} style={`--a:${(v as number[])[0]};--b:${(v as number[])[1]}`}>
+              <span class="tk"><i></i></span>
+              <span class="val" data-a={(v as number[])[0]} data-b={(v as number[])[1]}>{fmt((v as number[])[0])}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+      <div class="grp then">
+        <span class="mdl">GPT-4 <span>· 2023 · straight on the database, then over a knowledge graph</span></span>
+        <div class="bar b-sql" style="--a:16;--b:16"><span class="tk"><i></i></span><span class="val">16%</span></div>
+        <div class="bar b-sl" style="--a:54;--b:54"><span class="tk"><i></i></span><span class="val">54%</span></div>
+      </div>
+    </div>
+    <div class="fails">
+      <p class="f f-bad"><span class="lbl">When SQL generation fails</span>It returns a plausible number that is wrong.</p>
+      <p class="f f-ok"><span class="lbl">When the semantic layer fails</span>It returns an error, and nobody is misled.</p>
+    </div>
+    <table class="sr">
+      <caption>Answer accuracy (percentage of questions answered correctly)</caption>
+      <thead><tr><th>Model</th><th>Approach</th><th>Raw tables</th><th>After modelling</th></tr></thead>
+      <tbody>
+        {ROWS.flatMap((r) => [
+          <tr><td>{r.model}</td><td>Writes SQL</td><td>{fmt(r.sql[0])}</td><td>{fmt(r.sql[1])}</td></tr>,
+          <tr><td>{r.model}</td><td>Semantic layer</td><td>{fmt(r.sl[0])}</td><td>{fmt(r.sl[1])}</td></tr>,
+        ])}
+        <tr><td>GPT-4 (2023)</td><td>Straight on SQL</td><td>16%</td><td>n/a</td></tr>
+        <tr><td>GPT-4 (2023)</td><td>Over a knowledge graph</td><td>54%</td><td>n/a</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Fragment slot="note">2026: dbt Labs’ re-run of an insurance benchmark, 11 questions each run 20 times; a vendor-run test. “After modelling” adds three modelled tables, and the SQL-writing run was given them too. 2023: GPT-4 on an insurance company’s SQL database.</Fragment>
+</FigFrame>
+
+<style>
+  .ev { display: grid; gap: 18px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 500 12px/1.3 var(--mono); color: var(--mute); }
+  .k { display: inline-flex; align-items: center; gap: 7px; }
+  .k::before { content: ''; width: 14px; height: 8px; border-radius: 3px; background: var(--soft); }
+  .k-sl::before { background: var(--ac); }
+  .rows { display: grid; gap: 18px; }
+  .grp { display: grid; gap: 7px; }
+  .then { padding-top: 16px; border-top: 1px dashed var(--line-2); }
+  .mdl { font-size: 14px; font-weight: 650; color: var(--ink); }
+  .mdl span { font: 500 11.5px var(--mono); color: var(--soft); }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 12px; }
+  .tk { height: 14px; border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .tk i { display: block; height: 100%; width: calc(var(--w) * 1%); border-radius: 4px; background: var(--soft); transition: width 1s var(--ease); }
+  .b-sl .tk i { background: var(--ac); }
+  .val { font: 500 14px/1 var(--mono); color: var(--ink); text-align: right; }
+  .b-sl .val { color: var(--ac-ink); }
+  .ev[data-s='raw'] .bar { --w: var(--a); }
+  .ev[data-s='mod'] .bar { --w: var(--b); }
+  :global(.js .xf:not(.in)) .ev .tk i { width: 0; }
+  .fails { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .f { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+  .f-bad { box-shadow: inset 3px 0 0 var(--co); }
+  .f-ok { box-shadow: inset 3px 0 0 var(--ac); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :global(html.blueprint) .ev .tk i { background: rgba(255, 255, 255, 0.45); }
+  :global(html.blueprint) .ev .b-sl .tk i { background: #fff; }
+  :global(html.blueprint) .ev .k::before { background: rgba(255, 255, 255, 0.45); }
+  :global(html.blueprint) .ev .k-sl::before { background: #fff; }
+  @media (max-width: 640px) { .fails { grid-template-columns: minmax(0, 1fr); } .bar { grid-template-columns: minmax(0, 1fr) 56px; } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (v: number) => `${v.toFixed(1)}%`;
+  document.querySelectorAll<HTMLElement>('.ev').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const vals = [...root.querySelectorAll<HTMLElement>('.val[data-a]')];
+    const set = (s: string) => {
+      if (root.dataset.s === s) return;
+      root.dataset.s = s;
+      seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+      vals.forEach((el) => {
+        const from = parseFloat(el.textContent!);
+        const to = parseFloat(s === 'mod' ? el.dataset.b! : el.dataset.a!);
+        if (reduce) { el.textContent = fmt(to); return; }
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const p = Math.min(1, (t - t0) / 900);
+          const e = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(from + (to - from) * e);
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    };
+    seg.forEach((b) => b.addEventListener('click', () => set(b.dataset.s!)));
+  });
+</script>

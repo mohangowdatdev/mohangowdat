@@ -1,0 +1,38 @@
+/* ── Essay figures (src/components/figures). Drawn like plates in a technical report:
+      a ruled caption, a gridded drawing area, a note with sources. Paper and blueprint. ── */
+.xf { position: relative; margin: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); font-size: 15px; line-height: 1.5; color: var(--ink-2); overflow: clip; }
+.prose > .xf { margin-top: 2.2em; margin-bottom: 2.2em; }
+.xf-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.xf-k { font: 500 11px/1.3 var(--mono); color: var(--ac); text-transform: uppercase; letter-spacing: 0.07em; }
+.xf-h b { font-size: 15.5px; line-height: 1.35; color: var(--ink); letter-spacing: -0.01em; font-weight: 650; }
+.xf-tag { margin-left: auto; font: 500 10.5px/1 var(--mono); color: var(--soft); border: 1px dashed var(--line-2); border-radius: 999px; padding: 4px 9px; text-transform: uppercase; letter-spacing: 0.05em; }
+.xf-b { padding: 22px 20px 24px; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; background-position: -1px -1px; }
+.xf-n { padding: 12px 20px 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.55; color: var(--soft); }
+.xf-n { display: grid; gap: 6px; }
+.xf-src span { margin-right: 8px; font: 500 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.prose .xf-src a { color: var(--mute); text-decoration-color: var(--line-2); text-decoration-thickness: 1px; }
+.prose .xf-src a:hover { color: var(--ac-ink); text-decoration-color: var(--ac); }
+.prose .xf ul, .prose .xf ol { padding: 0; margin: 0; list-style: none; }
+.prose .xf li + li { margin-top: 0; }
+.prose .xf li::marker { content: none; }
+.xf .lbl { display: block; font: 500 10.5px/1.35 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+
+/* Controls: a segmented switch and a ghost button, 44px tall. */
+.xf .seg { display: inline-flex; flex-wrap: wrap; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg); }
+.xf .seg button { min-height: 38px; padding: 0 15px; border: 0; border-radius: 999px; background: transparent; font: 500 13.5px/1 var(--sans); color: var(--mute); transition: background-color 0.3s var(--ease), color 0.3s var(--ease); }
+.xf .seg button:hover { color: var(--ink); }
+.xf .seg button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.xf .xbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--paper); font: 500 13.5px/1 var(--sans); color: var(--ink); transition: border-color 0.3s var(--ease), color 0.3s var(--ease); }
+.xf .xbtn:hover { border-color: var(--ac); color: var(--ac-ink); }
+.xf .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+html:not(.js) .xf .ctl { display: none; }
+
+html.blueprint .xf, html.blueprint .xf-tag, html.blueprint .xf .seg, html.blueprint .xf .xbtn { border-style: dashed; }
+html.blueprint .xf .seg button[aria-pressed='true'] { color: #1b3bd6; }
+@media print { .xf { break-inside: avoid; } .xf .ctl { display: none; } }
+@media (max-width: 640px) {
+  .xf-h { padding: 12px 16px; }
+  .xf-b { padding: 18px 14px 20px; }
+  .xf-n { padding: 12px 16px 14px; }
+  .xf-tag { margin-left: 0; }
+}

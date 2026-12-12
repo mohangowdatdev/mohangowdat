@@ -66,6 +66,7 @@ The user especially likes **blueprint mode** (`html.blueprint`, toggled by the K
 - **Astro 7**, static output (`output: 'static'`, `build.format: 'file'`, `trailingSlash: 'never'`). Every page is fully server-rendered HTML; JavaScript only enhances (the `js` class on `<html>` gates animations). There is no client framework.
 - Self-hosted fonts via `@fontsource` (Schibsted Grotesk, Newsreader italic, Geist Mono).
 - Content collection `notes` (Markdown in `src/content/notes/`, schema in `src/content.config.ts`).
+- Essay figures: an essay places an interactive figure with `<div data-fig="name"></div>` on a line of its own; `notes/[slug].astro` splits the rendered HTML at those markers and renders the component registered under that name in `src/components/figures/Figure.astro`. Each figure sits on `FigFrame.astro` (Fig. number, title, note, sources from `sources.ts`), is server-rendered and readable without JavaScript, respects reduced motion and is checked in paper and blueprint modes. Illustrative numbers carry the Illustrative tag.
 - OG images rendered at build time with Satori + resvg (`src/pages/og/[...slug].png.ts`).
 - `@astrojs/sitemap`, `@astrojs/rss`. JSON-LD graph in `src/layouts/Base.astro` + `src/lib/schema.ts`.
 - **Cloudflare Worker + D1** for one endpoint: `POST /api/subscribe`.
@@ -91,7 +92,7 @@ src/
   content/notes/*.md       essays (frontmatter: summary, decision, keyTakeaways, sources)
   lib/                     readiness.ts (scoring, tested), schema.ts (JSON-LD), art.ts (illustrations), llms.ts, portrait.ts, text.ts
   layouts/                 Base.astro (head, SEO, JSON-LD, nav, footer, ⌘K), Doc.astro (TOC + progress)
-  components/              shared pieces; components/home/ holds the home-page sections
+  components/              shared pieces; components/home/ holds the home-page sections; components/figures/ the essay figures
   scripts/                 site.ts (reveals, easter eggs, copy/print), toast.ts
   styles/global.css        tokens, base, utilities, print styles
   pages/                   routes (below), plus rss.xml, robots.txt, llms.txt, llms-full.txt, og/*.png

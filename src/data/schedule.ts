@@ -1,6 +1,5 @@
 /** The public essay schedule: one every two weeks. Published essays live in src/content/notes. */
 export const SCHEDULE = [
-  { title: 'Don’t roll out Copilot until your semantic model is fixed', cluster: 'Context layers', due: '2026-12-19', thesis: 2 },
   { title: 'Agents don’t fail on reasoning; they fail on context', cluster: 'Context layers', due: '2027-01-02', thesis: 5 },
   { title: 'Every AI dollar needs a cost owner', cluster: 'Cost control', due: '2027-01-16', thesis: 6 },
   { title: 'One copy of the data, many engines: Iceberg, Delta, Fabric and Snowflake', cluster: 'Platforms', due: '2027-01-30', thesis: 8 },

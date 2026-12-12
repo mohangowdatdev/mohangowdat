@@ -10,6 +10,7 @@ import { ids } from '@/lib/schema';
 import { readingTime } from '@/lib/text';
 import Cover from '@/components/Cover.astro';
 import Avatar from '@/components/Avatar.astro';
+import Figure from '@/components/figures/Figure.astro';
 import { SCENE_FOR_CLUSTER } from '@/lib/art';
 
 export async function getStaticPaths() {
@@ -22,6 +23,10 @@ const { Content, headings } = await render(n);
 const d = n.data;
 const url = `${SITE.url}/notes/${n.id}`;
 const mins = readingTime(n.body ?? '');
+// Essays can place interactive figures with <div data-fig="name"></div> on a line of its own.
+// Split the rendered HTML at those markers and render the figure components in their place.
+const FIG = /<div data-fig="([a-z0-9-]+)"><\/div>/;
+const parts = n.rendered?.html && FIG.test(n.rendered.html) ? n.rendered.html.split(new RegExp(FIG.source, 'g')) : null;
 const thesis = d.thesis ? THESES.find((t) => t.n === d.thesis) : undefined;
 const AREA_FOR: Record<string, string> = { 'AI-ready data': 'ai-ready-data', Platforms: 'ai-ready-data', 'Context layers': 'context-layer', 'Cost control': 'data-ai-cost-control', Governance: 'ai-governance' };
 const area = AREAS.find((a) => a.slug === AREA_FOR[d.cluster]);
@@ -87,7 +92,7 @@ const schema = [{
         <ul class="takeaways">{d.keyTakeaways.map((k) => <li>{k}</li>)}</ul>
         <p class="dec"><span class="mono">The decision</span>{d.decision}</p>
       </div>
-      <article class="prose" id="essay"><Content /></article>
+      <article class="prose" id="essay">{parts ? parts.map((p, i) => (i % 2 ? <Figure name={p} /> : <Fragment set:html={p} />)) : <Content />}</article>
       {d.sources.length > 0 && (
         <section class="srcs" id="sources" aria-labelledby="src-h">
           <h2 id="src-h" class="kicker">Sources</h2>

@@ -37,9 +37,10 @@ export const THESES: Thesis[] = [
     argument:
       'Microsoft surfaces Fabric data inside Copilot, building on Power BI semantic models. That turns a private weakness into a public one: three definitions of revenue used to confuse an analyst; now they confuse the whole company, in natural language, with confidence. Fixing definitions before the rollout is cheaper than rebuilding trust after it.',
     falsifier: 'Copilot adoption that holds up on estates with duplicated, ownerless metrics.',
-    status: 'In draft',
+    note: 'fix-your-semantic-model-before-copilot',
+    status: 'Published',
     area: 'context-layer',
-    sources: ['msft-fabcon-2026', 'futurum-semantic'],
+    sources: ['ms-copilot-pbi-fabric', 'msft-fabcon-2026', 'futurum-semantic'],
   },
   {
     n: 3,

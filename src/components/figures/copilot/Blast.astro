@@ -1,0 +1,126 @@
+---
+// Fig. 3: how far one weak definition travels. In the report era it reaches the people who use
+// one report; with Copilot it reaches everyone who asks. Drawn as a field of people.
+import FigFrame from '../FigFrame.astro';
+
+type Node = { x: number; y: number; d: number; near: boolean };
+// A jittered grid of people around the definition, with a clear patch in the middle.
+// Two drawings: wide for desktop, taller for phones so each figure stays legible.
+const field = (W: number, H: number, cols: number, rows: number, seed: number) => {
+  const CX = W / 2, CY = H / 2;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const nodes: Node[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = 30 + (c * (W - 60)) / (cols - 1) + (rnd() - 0.5) * (W / cols) * 0.5;
+      const y = 26 + (r * (H - 52)) / (rows - 1) + (rnd() - 0.5) * (H / rows) * 0.4;
+      const dist = Math.hypot(x - CX, (y - CY) * (W > H ? 1.6 : 1));
+      if (dist < 64) continue;
+      nodes.push({ x: +x.toFixed(1), y: +y.toFixed(1), d: dist, near: false });
+    }
+  }
+  const maxD = Math.max(...nodes.map((n) => n.d));
+  nodes.forEach((n) => (n.d = +(n.d / maxD).toFixed(3)));
+  [...nodes].sort((a, b) => a.d - b.d).slice(0, 6).forEach((n) => (n.near = true));
+  return { W, H, CX, CY, nodes };
+};
+const VIEWS = [
+  { cls: 'v-w', ...field(640, 250, 15, 6, 7) },
+  { cls: 'v-m', ...field(340, 380, 8, 10, 11) },
+];
+---
+<FigFrame n={3} name="blast" title="How far one weak definition travels" illustrative>
+  <div class="bl" data-era="report">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Era">
+        <button type="button" data-e="report" aria-pressed="true">Report era</button>
+        <button type="button" data-e="copilot" aria-pressed="false">Copilot era</button>
+      </div>
+      <span class="count"><span class="c-r"><b>6 people</b> see it</span><span class="c-c"><b>Everyone who asks</b> sees it</span></span>
+    </div>
+    {VIEWS.map(({ cls, W, H, CX, CY, nodes }) => (
+      <svg class={cls} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A field of ${nodes.length} people around one weak definition. With reports, six people who use one report see it. With Copilot, everyone who asks sees it.`}>
+        <g class="rings">
+          {[0, 1, 2].map((i) => <circle class="ring" cx={CX} cy={CY} r={Math.max(W, H) * 0.5} style={`--k:${i}`} />)}
+        </g>
+        <g class="links">
+          {nodes.filter((n) => n.near).map((n) => <line x1={CX} y1={CY} x2={n.x} y2={n.y} />)}
+        </g>
+        {nodes.map((n) => (
+          <g class:list={['p', { near: n.near }]} style={`--d:${n.d}`}>
+            <circle cx={n.x} cy={n.y - 4} r="3.2" />
+            <path d={`M${n.x - 5.5} ${n.y + 8} q 5.5 -8 11 0`} />
+          </g>
+        ))}
+        <g class="core">
+          <rect x={CX - 17} y={CY - 17} width="34" height="34" rx="6" transform={`rotate(45 ${CX} ${CY})`} />
+          <text x={CX} y={CY + 4} text-anchor="middle">GM%</text>
+        </g>
+        <g class="rep">
+          <rect x={CX - 30} y={CY + 30} width="60" height="20" rx="4" />
+          <text x={CX} y={CY + 44} text-anchor="middle">Report</text>
+        </g>
+      </svg>
+    ))}
+    <div class="read">
+      <p class="r-r"><span class="lbl">Report era</span>The weak definition reaches the few people who use one report. They know its quirks and quietly adjust.</p>
+      <p class="r-c"><span class="lbl">Copilot era</span>It reaches everyone with a licence who asks about margin, in a fluent sentence with no caveat. Nobody knows to adjust.</p>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative. One person per figure; the ratio, not the count, is the point.</Fragment>
+</FigFrame>
+
+<style>
+  .bl { display: grid; gap: 16px; }
+  .count { font: 500 12.5px/1.3 var(--mono); color: var(--soft); }
+  .count b { font-weight: 600; color: var(--co-ink); }
+  .c-c { display: none; }
+  .bl[data-era='copilot'] .c-r { display: none; }
+  .bl[data-era='copilot'] .c-c { display: inline; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .v-m { display: none; }
+  .p circle, .p path { fill: none; stroke: var(--soft); stroke-width: 1.3; stroke-linecap: round; transition: stroke 0.35s var(--ease), fill 0.35s var(--ease); }
+  .p circle { fill: var(--paper); }
+  .bl[data-era='report'] .p.near circle, .bl[data-era='copilot'] .p circle { fill: var(--co); stroke: var(--co); }
+  .bl[data-era='report'] .p.near path, .bl[data-era='copilot'] .p path { stroke: var(--co); stroke-width: 1.8; }
+  .bl[data-era='copilot'] .p circle, .bl[data-era='copilot'] .p path { transition-delay: calc(var(--d) * 1.1s); }
+  .links line { stroke: var(--co); stroke-width: 1.2; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; transition: opacity 0.4s var(--ease); }
+  .bl[data-era='copilot'] .links { opacity: 0; }
+  .core rect { fill: var(--paper); stroke: var(--co); stroke-width: 1.6; }
+  .core text, .rep text { font: 500 10px var(--mono); fill: var(--co-ink); }
+  .rep rect { fill: var(--paper); stroke: var(--line-2); stroke-width: 1.2; transition: opacity 0.4s; }
+  .rep text { fill: var(--mute); }
+  .bl[data-era='copilot'] .rep { opacity: 0; transition: opacity 0.4s; }
+  .ring { fill: none; stroke: var(--co); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.06); vector-effect: non-scaling-stroke; }
+  .bl[data-era='copilot'] .ring { animation: bl-ring 1.8s var(--ease-2) both; animation-delay: calc(var(--k) * 0.35s); }
+  @keyframes bl-ring { 0% { opacity: 0.7; transform: scale(0.06); } 100% { opacity: 0; transform: scale(1); } }
+  .read { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .read p { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); font-size: 14px; line-height: 1.5; color: var(--ink-2); transition: border-color 0.4s, opacity 0.4s; }
+  :global(.js) .bl[data-era='report'] .r-c, :global(.js) .bl[data-era='copilot'] .r-r { opacity: 0.45; }
+  :global(.js) .bl[data-era='copilot'] .r-c { border-color: var(--co); }
+  :global(.js) .bl[data-era='report'] .r-r { border-color: var(--line-2); }
+  :global(html:not(.js)) .bl .p circle { fill: var(--co); stroke: var(--co); }
+  @media (max-width: 640px) { .read { grid-template-columns: minmax(0, 1fr); } .v-w { display: none; } .v-m { display: block; max-width: 360px; margin: 0 auto; } }
+  @media (prefers-reduced-motion: reduce) { .bl .ring { display: none; } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('.bl').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    let touched = false;
+    const set = (e: string) => {
+      root.dataset.era = e;
+      seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.e === e)));
+    };
+    seg.forEach((b) => b.addEventListener('click', () => { touched = true; set(b.dataset.e!); }));
+    if (reduce) return;
+    // Seen for the first time: hold the report era for a beat, then let it spread.
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => { if (!touched) set('copilot'); }, 1600);
+    }, { threshold: 0.6 });
+    io.observe(root);
+  });
+</script>

@@ -4,6 +4,7 @@ export const readingTime = (md: string) => Math.max(1, Math.round(md.split(/\s+/
 /** Plain text from Markdown, for llms-full.txt and feeds. */
 export const mdToText = (md: string) =>
   md
+    .replace(/^<div data-fig="[^"]+"><\/div>$/gm, '')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
     .replace(/[*_`]/g, '')
     .replace(/\n{3,}/g, '\n\n')

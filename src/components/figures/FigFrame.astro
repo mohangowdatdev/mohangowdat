@@ -1,0 +1,21 @@
+---
+// The plate every essay figure sits on: a ruled caption, a gridded drawing area and a note
+// with its sources. Figures are server-rendered and readable without JavaScript.
+import '@/styles/figures.css';
+import { SOURCES, type SourceId } from '@/data/sources';
+interface Props { n: number; name: string; title: string; illustrative?: boolean; sources?: SourceId[] }
+const { n, name, title, illustrative = false, sources = [] } = Astro.props;
+const note = Astro.slots.has('note');
+---
+<figure class="xf rv" data-fig={name} id={`fig-${n}`}>
+  <figcaption class="xf-h"><span class="xf-k">Fig. {n}</span><b>{title}</b>{illustrative && <span class="xf-tag">Illustrative</span>}</figcaption>
+  <div class="xf-b"><slot /></div>
+  {(note || sources.length > 0) && (
+    <div class="xf-n">
+      {note && <p><slot name="note" /></p>}
+      {sources.length > 0 && (
+        <p class="xf-src"><span>Sources</span>{sources.map((id, i) => <Fragment>{i > 0 && '; '}<a href={SOURCES[id].url} target="_blank" rel="noopener">{SOURCES[id].publisher}, “{SOURCES[id].title}”, {SOURCES[id].date}</a></Fragment>)}</p>
+      )}
+    </div>
+  )}
+</figure>

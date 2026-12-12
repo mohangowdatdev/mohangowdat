@@ -1,0 +1,14 @@
+---
+// Places an essay figure by name. A note marks the spot in its Markdown with
+// <div data-fig="name"></div>; the notes page swaps the marker for the component.
+import ModelReads from './copilot/ModelReads.astro';
+import ThreeAnswers from './copilot/ThreeAnswers.astro';
+import Blast from './copilot/Blast.astro';
+import Evidence from './copilot/Evidence.astro';
+import Gate from './copilot/Gate.astro';
+interface Props { name: string }
+const FIGS = { 'model-reads': ModelReads, 'three-answers': ThreeAnswers, blast: Blast, evidence: Evidence, gate: Gate } as const;
+const F = FIGS[Astro.props.name as keyof typeof FIGS];
+if (!F) throw new Error(`Unknown essay figure: ${Astro.props.name}`);
+---
+<F />

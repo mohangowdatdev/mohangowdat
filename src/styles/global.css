@@ -242,6 +242,7 @@ details.more[open] > summary::before { content: '−'; }
 html.blueprint {
   --bg: #1b3bd6; --paper: #1d40e0; --ink: #ffffff; --ink-2: #e6ebff; --mute: #c6d0ff; --soft: #aebcff;
   --line: rgba(255, 255, 255, 0.28); --line-2: rgba(255, 255, 255, 0.45); --ac: #ffffff; --ac-ink: #ffffff; --ac-2: rgba(255, 255, 255, 0.12); --ac-3: rgba(255, 255, 255, 0.4);
+  --co-ink: #ffc2a3; --co-2: rgba(232, 89, 12, 0.28);
   --grid: rgba(255, 255, 255, 0.09); --shadow: none; --shadow-lg: none; --dk: #142ea8; --dk-2: #1736c2; --dk-line: rgba(255, 255, 255, 0.25);
 }
 html.blueprint body { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
