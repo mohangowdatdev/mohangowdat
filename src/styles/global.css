@@ -12,8 +12,6 @@
 @import '@fontsource/schibsted-grotesk/latin-800.css';
 @import '@fontsource/newsreader/latin-400-italic.css';
 @import '@fontsource/newsreader/latin-500-italic.css';
-@import '@fontsource/instrument-serif/latin-400.css';
-@import '@fontsource/instrument-serif/latin-400-italic.css';
 @import '@fontsource/geist-mono/latin-400.css';
 @import '@fontsource/geist-mono/latin-500.css';
 
@@ -48,7 +46,6 @@
   --ease-2: cubic-bezier(0.2, 0.7, 0.2, 1);
   --sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --display: 'Instrument Serif', 'Newsreader', Georgia, serif;
   --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --wrap: 1240px;
   --gut: max(5vw, 20px);
@@ -110,9 +107,11 @@ abbr[title] { text-decoration: underline dotted var(--line-2); text-underline-of
 
 /* ── Type ───────────────────────────────────────────────────────────────── */
 .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; }
-/* Wordmark: the name in the nav and footer, set like the title block on a drawing. */
-.wm { font-family: var(--display); font-weight: 400; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
-.wm i { font-style: italic; }
+/* Wordmark (Wordmark.astro): the name over a mono role line, in the nav and footer. Size it with font-size on .wm. */
+.wm { display: inline-flex; flex-direction: column; gap: 0.28em; line-height: 1; white-space: nowrap; }
+.wm-n { font-family: var(--sans); font-weight: 800; letter-spacing: -0.045em; }
+/* The role line takes the accent (cobalt on paper, white in blueprint); set --wm-acc where the background changes. */
+.wm-r { font-family: var(--mono); font-weight: 500; font-size: 0.46em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--wm-acc, var(--ac)); padding-left: 0.08em; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .ac { color: var(--ac); }
 .mute { color: var(--mute); }

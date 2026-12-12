@@ -1,17 +1,18 @@
 ---
 import { NAV, SITE } from '@/data/site';
 import Mark from './Mark.astro';
+import Wordmark from './Wordmark.astro';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const active = (href: string) => path === href || path.startsWith(href + '/');
 ---
-<header class="nav" id="nav" data-tone="light">
+<header class="nav" id="nav" data-tone="light" data-home={path === '/' ? '' : undefined}>
   <div class="glass">
     <a class="me" href="/" aria-label={`${SITE.name}, home`} id="brand">
       <span class="ring-wrap">
         <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="2" /><circle id="pr" cx="18" cy="18" r="16" fill="none" stroke="var(--ga)" stroke-width="2" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 18 18)" /></svg>
         <Mark size={20} />
       </span>
-      <span class="nm wm">Mohan Gowda <i>T</i></span>
+      <span class="nm"><Wordmark /></span>
     </a>
     <nav class="lk" aria-label="Primary">
       <span class="blob" id="blob" aria-hidden="true"></span>
@@ -40,7 +41,16 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
     backdrop-filter: blur(20px) saturate(190%); -webkit-backdrop-filter: blur(20px) saturate(190%); color: var(--gi);
     transition: background 0.7s var(--ease-2), border-color 0.7s, box-shadow 0.7s, color 0.7s, height 0.4s; }
   .nav.sm .glass { height: 52px; }
-  .nm { font-size: 22px; }
+  .nm { font-size: 20px; --wm-acc: var(--ga); transition: opacity 0.35s var(--ease); }
+  /* Home only: the name waits in the hero card and docks here once you scroll past it (StackHero adds .named). */
+  :global(.js) .nav[data-home]:not(.named) .nm { opacity: 0; }
+  .nav[data-home] .nm { transition: none; }
+  /* The typed-in name (StackHero builds the letters): hidden letters keep their width; a thin cobalt caret leads. */
+  .nav[data-home] .nm :global(.ch:not(.on)) { opacity: 0; }
+  .nm :global(.caret) { display: inline-block; width: 2px; height: 1em; margin: 0 -2px 0 1px; vertical-align: -0.12em; background: var(--ac); animation: caret 0.9s steps(1) infinite; }
+  .nm :global(.wm-r .caret) { height: 1.1em; }
+  @keyframes caret { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .nav[data-home]:not(.named) .nm { opacity: 1; } }
   .me { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.015em; padding: 4px 10px 4px 4px; border-radius: 14px; min-height: 44px; }
   .ring-wrap { position: relative; width: 36px; height: 36px; display: grid; place-items: center; flex: none; color: var(--gi); }
   .ring { position: absolute; inset: 0; width: 36px; height: 36px; }
@@ -71,7 +81,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
   .sheet.op { display: flex; animation: drop 0.35s var(--ease); }
   @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
   @media (max-width: 1020px) { .lk, .sb { display: none; } .mb { display: inline-grid; } }
-  @media (max-width: 420px) { .kbd-btn kbd { display: none; } .me .nm { font-size: 19px; } }
+  @media (max-width: 420px) { .kbd-btn kbd { display: none; } .me .nm { font-size: 18px; } }
 </style>
 
 <script>

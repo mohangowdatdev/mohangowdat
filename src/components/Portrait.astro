@@ -1,13 +1,13 @@
 ---
 import { Image } from 'astro:assets';
 import { portrait } from '@/lib/portrait';
-interface Props { class?: string; caption?: boolean; eager?: boolean }
-const { class: cls = '', caption = true, eager = false } = Astro.props;
+interface Props { class?: string; caption?: boolean; eager?: boolean; sizes?: string }
+const { class: cls = '', caption = true, eager = false, sizes = '(max-width: 900px) 86vw, 440px' } = Astro.props;
 ---
 <figure class={`portrait ${cls}`} data-portrait>
   <div class="frame">
     {portrait ? (
-      <Image src={portrait} alt="Mohan Gowda T at his desk, smiling, chin resting on his hand" widths={[400, 640, 880, 1200]} sizes="(max-width: 900px) 86vw, 440px" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} quality={82} class="img" />
+      <Image src={portrait} alt="Mohan Gowda T at his desk, smiling, chin resting on his hand" widths={[400, 640, 880, 1200]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} quality={82} class="img" />
       <span class="tone" aria-hidden="true"></span>
     ) : (
       <div class="ph" role="img" aria-label="Portrait of Mohan Gowda T (photo coming soon)">
@@ -55,7 +55,10 @@ const { class: cls = '', caption = true, eager = false } = Astro.props;
   .portrait:hover .tick, .portrait.warm .tick { border-color: #fff; opacity: 0.9; }
   .tick { transition: border-color 0.6s, opacity 0.6s; }
   @media (prefers-reduced-motion: reduce) { .frame :global(.img), .tone { transition: none; } }
-  :global(html.blueprint) .frame :global(.img) { filter: grayscale(1) contrast(1.2); }
+  /* Blueprint: the photo is screened onto deep blue, so it reads as white linework on the sheet rather than a white box. */
+  :global(html.blueprint) .frame { background: var(--dk); }
+  :global(html.blueprint) .frame :global(.img) { filter: grayscale(1) contrast(1.25) brightness(0.95); }
+  :global(html.blueprint) .tone { display: none; }
   .tick { position: absolute; width: 16px; height: 16px; border-color: var(--ac); border-style: solid; border-width: 0; opacity: 0.8; }
   .tl { left: 12px; top: 12px; border-left-width: 1.5px; border-top-width: 1.5px; }
   .tr { right: 12px; top: 12px; border-right-width: 1.5px; border-top-width: 1.5px; }

@@ -1,13 +1,19 @@
 ---
 import { LAYERS } from '@/data/layer';
 import { SITE } from '@/data/site';
+import Portrait from '@/components/Portrait.astro';
+import Avatar from '@/components/Avatar.astro';
+import Wordmark from '@/components/Wordmark.astro';
+// Six thin plates, bottom to top, the context layer (index 4) in cobalt: the stack in miniature on the card.
+const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy - 6} 39 ${cy} 22 ${cy + 6}Z`; };
 ---
 <section id="top" class="hero" data-tone="light" aria-labelledby="hero-h">
   <div class="pin" id="stack">
-    <div class="stick">
+    <div class="stick" id="stick">
       <div class="hbg" aria-hidden="true"></div>
       <div class="wrap hgrid">
         <div class="htxt">
+          <div class="idm"><span id="idav"><Avatar size={40} /></span><span class="mname"><Wordmark /></span></div>
           <div class="intro" id="intro">
             <span class="avail"><i aria-hidden="true"></i>{SITE.advisory} · Writing now</span>
             <h1 class="hero-h" id="hero-h">I build the data and context layer <span class="serif">enterprise AI runs on.</span></h1>
@@ -32,38 +38,60 @@ import { SITE } from '@/data/site';
             {LAYERS.map((l, i) => <button type="button" data-i={i} aria-label={`Layer ${i + 1}: ${l.name}`}><span>{l.name}</span></button>)}
           </div>
         </div>
-        <div class="stage" aria-hidden="true">
-          <div class="iso" id="iso">
-            {LAYERS.map((l, i) => (
-              <div class={`pl${i === 4 ? ' ctx' : ''}`}>
-                <span class="nm">{l.name}</span>
-                <span class="ix mono">L{i + 1}</span>
-                <div class="dc">{l.tools.slice(0, 4).map((t) => <span>{t}</span>)}</div>
-              </div>
-            ))}
-            <i class="dt" style="left:16%;top:24%;animation-delay:0s"></i>
-            <i class="dt" style="left:62%;top:34%;animation-delay:1.25s"></i>
-            <i class="dt ink" style="left:36%;top:70%;animation-delay:2.5s"></i>
-            <i class="dt" style="left:80%;top:78%;animation-delay:3.75s"></i>
+        <div class="right">
+          <div class="stage" id="stage" aria-hidden="true">
+            <div class="iso" id="iso">
+              {LAYERS.map((l, i) => (
+                <div class={`pl${i === 4 ? ' ctx' : ''}`}>
+                  <span class="nm">{l.name}</span>
+                  <span class="ix mono">L{i + 1}</span>
+                  <div class="dc">{l.tools.slice(0, 4).map((t) => <span>{t}</span>)}</div>
+                </div>
+              ))}
+              <i class="dt" style="left:16%;top:24%;animation-delay:0s"></i>
+              <i class="dt" style="left:62%;top:34%;animation-delay:1.25s"></i>
+              <i class="dt ink" style="left:36%;top:70%;animation-delay:2.5s"></i>
+              <i class="dt" style="left:80%;top:78%;animation-delay:3.75s"></i>
+            </div>
+            <div class="meta mono"><span>fig. 0 · exploded view, medallion lakehouse</span><span id="gapv">layer gap 46px</span></div>
           </div>
-          <div class="meta mono"><span>fig. 0 · exploded view, medallion lakehouse</span><span id="gapv">layer gap 46px</span></div>
+          <aside class="idcard" id="card" aria-label={`${SITE.name} at a glance`}>
+            <span class="cbg" id="cbg" aria-hidden="true"></span>
+            <div class="cfade" id="cph"><div class="cph"><Portrait caption={false} sizes="340px" /></div></div>
+            <span class="cfade cname" id="cnm"><Wordmark /></span>
+            <div class="cfade" id="crest">
+              <dl class="crows">
+                <div><dt class="mono">Based</dt><dd>{SITE.city} · IST</dd></div>
+                <div><dt class="mono">Now</dt><dd>Data estate, FTSE-listed group</dd></div>
+                <div><dt class="mono">Platforms</dt><dd>Fabric · Databricks · Azure</dd></div>
+                <div><dt class="mono">Replies</dt><dd>Within two working days</dd></div>
+              </dl>
+              <div class="seed">
+                <svg id="seed" viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+                  {LAYERS.map((_, i) => <path d={mini(i)} fill={i === 4 ? 'var(--ac)' : 'var(--paper)'} stroke={i === 4 ? 'var(--ac)' : 'currentColor'} stroke-opacity={i === 4 ? 1 : 0.45} stroke-width="1.3" stroke-linejoin="round" />)}
+                </svg>
+                <div><b>The layer, in six parts</b><span class="mono">Sources → Copilot and agents</span></div>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
-      <div class="scrollhint" id="hint"><i aria-hidden="true"></i>Scroll to take the stack apart</div>
+      <div class="scrollhint" id="hint"><i aria-hidden="true"></i>Scroll to open the stack</div>
     </div>
   </div>
 </section>
 
 <style>
-  .pin { position: relative; height: 470vh; background: #f7f8fc; }
+  .pin { position: relative; height: 480vh; background: #f7f8fc; }
   .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   .hbg { position: absolute; inset: 0; pointer-events: none; }
   .hbg::before { content: ''; position: absolute; inset: 0; background: radial-gradient(55% 60% at 74% 52%, rgba(47, 91, 255, 0.13), rgba(47, 91, 255, 0) 70%), radial-gradient(40% 40% at 10% 90%, rgba(47, 91, 255, 0.05), transparent 70%); }
   .hbg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(47, 91, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(47, 91, 255, 0.07) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(80% 80% at 60% 50%, #000 20%, transparent 80%); -webkit-mask-image: radial-gradient(80% 80% at 60% 50%, #000 20%, transparent 80%); }
   :global(html.blueprint) .pin { background: var(--bg); }
   .hgrid { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-top: 96px; padding-bottom: 40px; }
-  .htxt { display: grid; grid-template-rows: auto auto; align-content: center; }
-  .intro, .caps { grid-area: 1 / 1; }
+  .htxt { display: grid; grid-template-rows: auto auto auto; align-content: center; }
+  .idm { display: none; grid-row: 1; }
+  .intro, .caps { grid-area: 2 / 1; }
   .avail { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mute); margin-bottom: 24px; padding: 7px 14px 7px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); width: max-content; max-width: 100%; }
   .avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 4px var(--ac-2); animation: pu 2.4s infinite; }
   @keyframes pu { 50% { box-shadow: 0 0 0 7px rgba(47, 91, 255, 0); } }
@@ -83,12 +111,34 @@ import { SITE } from '@/data/site';
   .cap .voice { margin-top: 20px; font-size: 21px; color: var(--mute); padding-left: 14px; border-left: 2px solid var(--ac); }
   :global(.js) .caps { pointer-events: none; }
   :global(html:not(.js)) .caps { display: none; }
-  .rail { grid-row: 2; display: flex; gap: 6px; margin-top: 36px; }
+  .rail { grid-row: 3; display: flex; gap: 6px; margin-top: 36px; }
   .rail button { flex: 1; border: 0; background: none; padding: 12px 0 2px; text-align: left; font-size: 12px; font-weight: 500; color: var(--soft); border-top: 2px solid #dde1ec; transition: color 0.3s, border-color 0.3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 44px; }
   .rail button:hover { color: var(--ink); }
   .rail button.on { color: var(--ink); border-color: var(--ac); }
   .rail button.done { border-color: var(--ac-3); }
-  .stage { position: relative; height: min(80vh, 700px); }
+
+  /* Right column: the card sits over the stage; scrolling hands over from one to the other. */
+  .right { position: relative; height: min(80vh, 700px); display: grid; place-items: center; }
+  .stage { position: absolute; inset: 0; will-change: transform, opacity; }
+  :global(.js) .stage { opacity: 0; }
+  :global(html:not(.js)) .stage { display: none; }
+
+  .idcard { position: relative; z-index: 2; width: min(340px, 100%); padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .cbg { position: absolute; inset: 0; border-radius: 26px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(20, 30, 80, 0.45); will-change: transform, opacity; }
+  .cfade { position: relative; will-change: transform, opacity; }
+  .cph { border-radius: 16px; overflow: hidden; height: clamp(150px, 27vh, 250px); }
+  .cph :global(.frame) { border-radius: 16px; box-shadow: none; border: 0; }
+  .cname { display: block; font-size: 30px; margin: 2px 4px 0; }
+  .crows { margin: 0 4px; border-top: 1px solid var(--line); }
+  .crows div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .crows dt { font-size: 10.5px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.08em; padding-top: 2px; }
+  .crows dd { margin: 0; text-align: right; color: var(--ink-2); }
+  .seed { display: flex; align-items: center; gap: 12px; margin: 12px 4px 0; color: var(--ink); }
+  .seed svg { flex: none; }
+  .seed b { display: block; font-size: 13.5px; letter-spacing: -0.01em; }
+  .seed .mono { font-size: 11px; color: var(--soft); }
+  :global(html.blueprint) .cbg { background: transparent; border: 1.5px dashed rgba(255, 255, 255, 0.6); box-shadow: none; }
+
   .iso { position: absolute; left: 50%; top: 64%; width: min(330px, 62vw); aspect-ratio: 1; transform: translate(-50%, -50%) rotateX(57deg) rotateZ(var(--rz, -42deg)); transform-style: preserve-3d; }
   .pl { position: absolute; inset: 0; border-radius: 24px; border: 1px solid #d9def0; background-color: #fff;
     background-image: linear-gradient(rgba(47, 91, 255, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(47, 91, 255, 0.08) 1px, transparent 1px); background-size: 10% 10%;
@@ -112,14 +162,21 @@ import { SITE } from '@/data/site';
   @keyframes rise { 0% { transform: translateZ(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateZ(var(--top, 300px)); opacity: 0; } }
   .meta { position: absolute; right: 0; bottom: 4%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .meta span { font-size: 11.5px; color: var(--mute); background: rgba(255, 255, 255, 0.75); border: 1px solid var(--line); padding: 5px 10px; border-radius: 8px; backdrop-filter: blur(6px); }
+  :global(html.blueprint) .meta span { background: transparent; border-style: dashed; color: var(--ink-2); backdrop-filter: none; }
   .scrollhint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft); transition: opacity 0.4s; }
   .scrollhint i { width: 20px; height: 32px; border-radius: 12px; border: 1.5px solid #c3c8d8; position: relative; }
   .scrollhint i::after { content: ''; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--ac); animation: sc 1.8s infinite; }
   @keyframes sc { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
+  @media (max-height: 760px) and (min-width: 901px) { .crows div:nth-child(4) { display: none; } .cph { height: clamp(130px, 22vh, 200px); } }
   @media (max-width: 900px) {
     .pin { height: 420vh; }
-    .hgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 42% 58%; gap: 0; padding-top: 80px; padding-bottom: 16px; align-items: stretch; }
-    .stage { height: 100%; order: -1; }
+    .hgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 38% 62%; gap: 0; padding-top: 80px; padding-bottom: 16px; align-items: stretch; }
+    .right { height: 100%; order: -1; }
+    .idcard { display: none; }
+    :global(.js) .stage { opacity: 1; }
+    :global(html:not(.js)) .stage { display: block; }
+    .idm { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .idm .mname { font-size: 19px; }
     .iso { top: 60%; width: min(200px, 52vw); }
     .pl .nm { font-size: 15px; } .pl .ix { display: none; }
     .pl .dc span { font-size: 9.5px; padding: 3px 6px; }
@@ -138,32 +195,104 @@ import { SITE } from '@/data/site';
 <script>
   const stack = document.getElementById('stack')!;
   const iso = document.getElementById('iso')!;
+  const stage = document.getElementById('stage')!;
   const intro = document.getElementById('intro')!;
+  const cbg = document.getElementById('cbg')!;
+  const fades = [document.getElementById('cph')!, document.getElementById('cnm')!, document.getElementById('crest')!];
+  const idm = document.querySelector<HTMLElement>('.idm')!;
+  const card = document.getElementById('card')!;
+  const seed = document.getElementById('seed')!;
+  const nav = document.getElementById('nav');
+  const navName = nav?.querySelector<HTMLElement>('.nm .wm') ?? null;
   const caps = [...document.querySelectorAll<HTMLElement>('#caps .cap')];
   const railB = [...document.querySelectorAll<HTMLButtonElement>('#rail button')];
   const planes = [...iso.querySelectorAll<HTMLElement>('.pl')];
   const gapv = document.getElementById('gapv')!;
   const hint = document.getElementById('hint')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = planes.length, INTRO = 0.1, K = reduce ? 1 : 0.12;
+  // INTRO: the share of the scroll spent on the handover (card to stack, name to nav) before the layers start.
+  // Kept short, and Sources is captioned as soon as the hero copy has gone, so there is no empty stretch to scroll through.
+  const N = planes.length, INTRO = 0.08, K = reduce ? 1 : 0.12;
   const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   let p = 0, cur = -2, running = false;
+
+  const measure = () => {
+    stage.style.transform = ''; fades.forEach((f) => (f.style.transform = ''));
+    // The stack grows out of the mini stack on the card.
+    const st = stage.getBoundingClientRect(), sd = seed.getBoundingClientRect();
+    if (st.width) stage.style.transformOrigin = `${sd.left + sd.width / 2 - st.left}px ${sd.top + sd.height / 2 - st.top}px`;
+  };
 
   const target = () => { const r = stack.getBoundingClientRect(); const t = r.height - innerHeight; return t > 0 ? clamp(-r.top / t, 0, 1) : 0; };
 
+  // The nav's name, typed in letter by letter with a caret when the card has gone (home only).
+  // Each letter keeps its space while hidden, so nothing in the nav shifts. Reduced motion: the name is simply there.
+  const caret = document.createElement('span');
+  caret.className = 'caret'; caret.setAttribute('aria-hidden', 'true');
+  const chars: HTMLElement[] = [];
+  if (navName && !reduce) {
+    navName.querySelectorAll<HTMLElement>('.wm-n, .wm-r').forEach((line) => {
+      const text = line.textContent ?? '';
+      line.textContent = '';
+      for (const c of text) { const ch = document.createElement('span'); ch.className = 'ch'; ch.textContent = c; line.append(ch); chars.push(ch); }
+    });
+  }
+  const nameLen = navName?.querySelector('.wm-n')?.textContent?.length ?? 0;
+  let docked = false, timer = 0, first = true;
+  function dock(on: boolean) {
+    const wasFirst = first; first = false;
+    if (on === docked) return;
+    docked = on;
+    nav?.classList.toggle('named', on);
+    clearTimeout(timer);
+    if (!chars.length) return;
+    // Loaded already past the hero: show the name as it is, no typing.
+    if (on && wasFirst) { chars.forEach((c) => c.classList.add('on')); return; }
+    if (!on) { chars.forEach((c) => c.classList.remove('on')); caret.remove(); return; }
+    let i = 0;
+    const tick = () => {
+      chars[i].classList.add('on'); chars[i].after(caret);
+      i++;
+      // Name at a typing pace, a short beat, then the role line quickly; the caret blinks and goes.
+      if (i < chars.length) timer = window.setTimeout(tick, i === nameLen ? 220 : i < nameLen ? 55 + Math.random() * 40 : 18);
+      else timer = window.setTimeout(() => caret.remove(), 1600);
+    };
+    tick();
+  }
+
   function render(v: number) {
-    const mob = innerWidth < 900, base = mob ? 22 : 46, spread = mob ? 12 : 34;
-    const gap = base + clamp((v - 0.02) / 0.45, 0, 1) * spread;
+    const mob = innerWidth < 900, base0 = mob ? 22 : 46, spread = mob ? 12 : 34;
+    const h = clamp(v / INTRO, 0, 1), e = ease(h);
+
+    // 1. The name leaves with the card; once the card is gone, the nav types it in.
+    dock(h >= 0.7);
+
+    // 2. The card steps back while the stack grows out of its mini stack.
+    if (!mob) {
+      const co = clamp(1 - h / 0.7, 0, 1);
+      const cs = reduce ? 1 : 1 - 0.06 * e;
+      cbg.style.opacity = String(co); cbg.style.transform = `scale(${cs})`;
+      fades.forEach((f) => { f.style.opacity = String(co); f.style.transform = reduce ? '' : `translateY(${(e * 10).toFixed(1)}px) scale(${cs})`; });
+      card.style.visibility = h >= 1 ? 'hidden' : 'visible';
+      const so = clamp((h - 0.35) / 0.65, 0, 1);
+      stage.style.opacity = String(so);
+      stage.style.transform = reduce ? '' : `scale(${(0.18 + 0.82 * ease(so)).toFixed(4)})`;
+    }
+
+    // 3. The six layers, as before: plates stay together until the handover ends, then come apart.
+    const gap = base0 + clamp((v - INTRO) / 0.4, 0, 1) * spread;
     planes.forEach((pl, i) => (pl.style.transform = `translateZ(${i * gap}px)`));
     iso.style.setProperty('--rz', (-42 + v * 12).toFixed(2) + 'deg');
     iso.style.setProperty('--top', 5 * gap + 20 + 'px');
     gapv.textContent = 'layer gap ' + Math.round(gap) + 'px';
-    const io = clamp(1 - v / INTRO, 0, 1);
+    const io = clamp(1 - h / 0.45, 0, 1);
     intro.style.opacity = String(io);
-    intro.style.transform = `translateY(${((1 - io) * -24).toFixed(1)}px)`;
+    intro.style.transform = reduce ? '' : `translateY(${((1 - io) * -24).toFixed(1)}px)`;
     intro.style.visibility = io < 0.02 ? 'hidden' : 'visible';
+    idm.style.opacity = String(io);
     hint.style.opacity = v > 0.02 ? '0' : '1';
-    const li = v < INTRO ? -1 : Math.min(N - 1, Math.floor((v - INTRO) / ((1 - INTRO) / N)));
+    const li = v < INTRO * 0.45 ? -1 : Math.max(0, Math.min(N - 1, Math.floor((v - INTRO) / ((1 - INTRO) / N))));
     if (li !== cur) {
       cur = li;
       planes.forEach((pl, k) => { pl.classList.toggle('on', k === li); pl.classList.toggle('dim', li >= 0 && k > li); });
@@ -181,8 +310,10 @@ import { SITE } from '@/data/site';
   }
   const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
   addEventListener('scroll', kick, { passive: true });
-  addEventListener('resize', kick);
-  p = target(); render(p);
+  addEventListener('resize', () => { measure(); render(p); kick(); });
+  measure(); p = target(); render(p);
+  // Fonts change the layout of the card: measure again once they are ready.
+  document.fonts?.ready.then(() => { measure(); render(p); });
 
   railB.forEach((b) => b.addEventListener('click', () => {
     const i = Number(b.dataset.i), total = stack.offsetHeight - innerHeight;
