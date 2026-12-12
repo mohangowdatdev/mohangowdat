@@ -98,6 +98,7 @@ src/
 public/                    favicons, manifest, humans.txt, _redirects (old URLs -> new), _headers
 worker/index.ts            /api/subscribe; worker/migrations/ holds D1 migrations (never edit applied ones)
 tests/                     node --test suites
+docs/agency-prep/logo/     the layer stack mark, kept for the future agency: SVG/PNG variants, construction, usage (README)
 ```
 
 Routes: `/`, `/practice`, `/practice/<slug>` (5), `/thesis`, `/work`, `/notes`, `/notes/<slug>`, `/readiness`, `/glossary`, `/resume`, `/about`, `/contact`, `404`. Old SPA paths (`/expertise`, `/works`, `/systems`, `/how-i-think`, `/leadership`, `/exploring`, `/blog/*`) 301 via `public/_redirects`.
