@@ -1,6 +1,6 @@
 # Layer stack mark: kept for the agency
 
-The mark in the nav, footer and favicon of mohangowdat.com: three isometric plates, stacked and slightly apart, with the top plate in cobalt. It reads as a company logo rather than a personal one, so it is set aside here as the starting point for the agency's identity.
+The mark that was in the nav, footer and favicon of mohangowdat.com until 12 December 2026: three isometric plates, stacked and slightly apart, with the top plate in cobalt. It reads as a company logo rather than a personal one, so it is set aside here as the starting point for the agency's identity.
 
 ![The mark](mark.svg)
 
@@ -23,7 +23,7 @@ The plates are the layers of a data estate, read from the bottom up: raw data, t
 | Middle plate | Paper fill, ink tint 60% (the fill hides the bottom plate behind it) |
 | Top plate | Cobalt fill and stroke |
 
-The site component (`src/components/Mark.astro`) draws the tints with `stroke-opacity`, which is fine at 20 to 34 px. The master files here use solid tints instead, so the strokes don't darken where they cross at large sizes.
+The site component used to draw the tints with `stroke-opacity`, which was fine at 20 to 34 px. The master files here use solid tints instead, so the strokes don't darken where they cross at large sizes.
 
 ## Colour
 
@@ -47,7 +47,7 @@ The site component (`src/components/Mark.astro`) draws the tints with `stroke-op
 | [mark-outline.svg](mark-outline.svg) | Line only, top plate stroked in cobalt (iteration) |
 | [mark-exploded.svg](mark-exploded.svg) | Plates pulled further apart (iteration, for large display use) |
 | [app-icon.svg](app-icon.svg) | Cobalt tile, white stack, 22.5% corner radius |
-| [favicon-adaptive.svg](favicon-adaptive.svg) | The live favicon: switches line colour in dark mode |
+| [favicon-adaptive.svg](favicon-adaptive.svg) | The site's favicon until 12 December 2026: switches line colour in dark mode |
 | [construction.svg](construction.svg) | The drawing above |
 | `png/` | 1024 px exports of mark, on-dark, mono-ink, blueprint and app icon; app icon at 180 px; mark at 64 px; construction drawing |
 
@@ -60,6 +60,6 @@ The site component (`src/components/Mark.astro`) draws the tints with `stroke-op
 
 ## Status and history
 
-- Drawn in December 2026 for the Astro rebuild of mohangowdat.com (commit `2dcc79e`). It is the site's mark today: nav, footer, favicon, app icons and OG cards.
-- Set aside on 12 December 2026 for the future agency. If the personal site moves to a personal mark, this one comes off the site so the two don't blur.
+- Drawn in December 2026 for the Astro rebuild of mohangowdat.com (commit `2dcc79e`).
+- Set aside on 12 December 2026 for the future agency and taken off the personal site the same day, replaced by Lineage M ([`docs/brand/lineage-m`](../../brand/lineage-m/README.md)) so the two don't blur. The OG cards still draw a plate stack, but as an illustration of the layer, not as a logo.
 - **Not registered.** Stacked-layer icons are a common motif in data and cloud branding. Before it becomes the agency's public logo, run a trademark search (UK IPO, EUIPO, USPTO and India's IP office) in the classes you would trade in, and get the final artwork drawn or checked by a designer.

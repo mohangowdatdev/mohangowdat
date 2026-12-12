@@ -10,7 +10,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
     <a class="me" href="/" aria-label={`${SITE.name}, home`} id="brand">
       <span class="ring-wrap">
         <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="2" /><circle id="pr" cx="18" cy="18" r="16" fill="none" stroke="var(--ga)" stroke-width="2" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 18 18)" /></svg>
-        <Mark size={20} />
+        <Mark size={22} />
       </span>
       <span class="nm"><Wordmark /></span>
     </a>
@@ -54,7 +54,6 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
   .me { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.015em; padding: 4px 10px 4px 4px; border-radius: 14px; min-height: 44px; }
   .ring-wrap { position: relative; width: 36px; height: 36px; display: grid; place-items: center; flex: none; color: var(--gi); }
   .ring { position: absolute; inset: 0; width: 36px; height: 36px; }
-  .ring-wrap :global(.mark) { --paper: transparent; }
   .lk { position: relative; display: flex; gap: 2px; font-size: 14px; font-weight: 500; }
   .lk a { position: relative; z-index: 1; padding: 10px 13px; border-radius: 12px; color: var(--gm); transition: color 0.3s; }
   .lk a.on, .lk a:hover { color: var(--gi); }
