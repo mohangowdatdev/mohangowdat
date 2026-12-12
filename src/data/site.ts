@@ -2,7 +2,7 @@ export const SITE = {
   url: 'https://mohangowdat.com',
   name: 'Mohan Gowda T',
   shortName: 'MGT',
-  role: 'Senior Data Engineer',
+  role: 'Data and AI architect',
   tagline: 'The data and context layer enterprise AI runs on.',
   position: 'I build the data and context layer enterprise AI runs on: governed, affordable and production-grade.',
   wayIn:

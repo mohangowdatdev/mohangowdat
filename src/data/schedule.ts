@@ -14,7 +14,7 @@ export const SCHEDULE = [
 export const HOME_FAQ = [
   {
     q: 'Who is Mohan Gowda T?',
-    a: 'Mohan Gowda T is a senior data engineer based in Bangalore, India, who builds the data and context layer enterprise AI runs on. He leads technical delivery on an Azure medallion lakehouse for a FTSE-listed group and writes about AI-ready data, context layers, data and AI cost control and AI governance.',
+    a: 'Mohan Gowda T is a data and AI architect based in Bangalore, India, who builds the data and context layer enterprise AI runs on. He leads the teams that design and build it, currently on the data estate for a FTSE-listed group, and writes about AI-ready data, context layers, data and AI cost control and AI governance.',
   },
   {
     q: 'What is the data and context layer?',

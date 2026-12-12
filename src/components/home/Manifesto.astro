@@ -9,7 +9,7 @@ const words = text.split(' ').map((w) => ({ w: w.replace(/~/g, ''), em: /^~.*~$/
     <div class="wrap mf">
       <div class="shead" style="margin:0"><span class="ix">01</span><b id="mf-h">Position</b><span class="meta">Why this work, why now</span></div>
       <p class="mfp" id="mfp">{words.map((x) => <><span class={`w${x.em ? ' em' : ''}`}>{x.w}</span>{' '}</>)}</p>
-      <div class="by"><Avatar size={36} /><span>{SITE.name} · Senior data engineer, {SITE.city}</span><a class="link" href="/thesis">The full argument →</a></div>
+      <div class="by"><Avatar size={36} /><span>{SITE.name} · {SITE.role}, {SITE.city}</span><a class="link" href="/thesis">The full argument →</a></div>
     </div>
   </div>
 </section>

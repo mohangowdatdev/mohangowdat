@@ -6,12 +6,11 @@ export const EMPLOYER = 'Data and AI consultancy, Bangalore';
 
 export const HEADLINE = {
   summary:
-    'Senior data engineer who leads technical delivery on an enterprise Azure lakehouse for a FTSE-listed group. Intern to senior in eighteen months. I build the data and context layer enterprise AI runs on: metadata-driven platforms, governed semantic models, agent access to enterprise data, cost attribution and governance evidence.',
+    'Senior data engineer who leads technical delivery on an enterprise Azure lakehouse for a FTSE-listed group. I build the data and context layer enterprise AI runs on: metadata-driven platforms, governed semantic models, agent access to enterprise data, cost attribution and governance evidence.',
   figures: [
-    { value: '18 mo', label: 'intern to senior' },
     { value: '30+', label: 'production pipelines led' },
     { value: '80M+', label: 'rows per ETL cycle' },
-    { value: '5', label: 'engineers led' },
+    { value: '15+', label: 'operating companies unified' },
     { value: '60+', label: 'technical interviews run' },
   ],
 };
@@ -24,7 +23,7 @@ export const EXPERIENCE = [
     start: '2026-02',
     note: 'Technical lead on an Azure medallion lakehouse for a FTSE-listed group.',
     points: [
-      'Lead a team of five engineers owning the full platform lifecycle: architecture, governance, CI/CD and code standards.',
+      'Lead the engineering team owning the full platform lifecycle: architecture, governance, CI/CD and code standards.',
       'Architected multi-ERP data unification processing 80M+ rows per ETL cycle across 15+ operating companies in EMEA.',
       'Designed and run 30+ metadata-driven Data Factory pipelines with parameterised, per-source configuration.',
       'Established CI/CD across nine environments with promotion gates and release governance.',

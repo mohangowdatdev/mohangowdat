@@ -41,7 +41,7 @@ Copy rules (non-negotiable):
 - Every external figure is cited and dated through `src/data/sources.ts` (publisher, title, date, URL). Never put a number on the page without a source id or a status label.
 - Status labels: Live / In progress / Planned (work), Published / In draft / Planned (theses).
 - Advisory is presented as open now (`SITE.advisory`: "Open for advisory work"). Never add a future launch date back. Offers are fixed-fee, never hourly, with no public prices.
-- Approved personal facts (about page only): triathlon and Hyrox training, learning guitar and singing, frequent travel, H.O.V.E.R (a gesture-controlled mouse built in college), and an ambition to speak on a TED stage. Don't invent anything else personal.
+- Approved personal facts (about page only): triathlon and Hyrox training (gym at 6am five days a week; a marathon and, one day, an Ironman as goals), learning guitar and singing (desk soundtrack: lo-fi, metal, silence), frequent travel (wish list: Ladakh by motorcycle, Northern Lights in Iceland, Great Ocean Road, Tokyo), H.O.V.E.R (a gesture-controlled mouse built in college) and taking gadgets apart as a kid, FocusGlass (a free focus timer he built, focus.mohangowdat.com), reading systems thinking and philosophy, South Indian filter coffee and biryani opinions, and an ambition to speak on a TED stage. Added 2026-12-10 from the production about page. Deliberately left out: ADHD, burnout, Instagram, the mini-games and self-deprecating jokes. Don't invent anything else personal.
 
 ## Design direction
 

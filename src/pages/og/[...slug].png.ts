@@ -29,7 +29,7 @@ export const getStaticPaths = (async () => {
     ['practice', { eyebrow: 'Practice', title: 'One layer.', serif: 'Five ways in.', foot: SITE.advisory }],
     ['work', { eyebrow: 'Work', title: 'Built, running,', serif: 'and labelled honestly.', foot: 'Live · In progress · Planned' }],
     ['notes', { eyebrow: 'Notes', title: 'An essay every two weeks.', serif: 'Each ends with a decision.' }],
-    ['resume', { eyebrow: 'Résumé', title: SITE.name, serif: SITE.role, foot: 'Experience · Skills by layer · Certifications' }],
+    ['resume', { eyebrow: 'Résumé', title: SITE.name, serif: 'Senior Data Engineer', foot: 'Experience · Skills by layer · Certifications' }],
     ['about', { eyebrow: 'About', title: 'The person you speak to', serif: 'is the person who does the work.', photo: true }],
     ['contact', { eyebrow: 'Contact', title: 'Write to me.', serif: 'I read everything.', foot: SITE.email }],
     ['readiness', { eyebrow: 'Free tool · 4 minutes', title: 'Where would your AI stall?', serif: 'Score six signals.', foot: 'Quality · Lineage · Definitions · Access · Cost · Evidence' }],

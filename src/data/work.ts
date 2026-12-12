@@ -3,9 +3,9 @@ export type BuildStatus = 'Live' | 'In progress' | 'Planned';
 export const FLAGSHIP = {
   status: 'Live' as BuildStatus,
   title: 'An Azure medallion lakehouse for a FTSE-listed group',
-  role: 'Technical lead, team lead and Scrum Master',
+  role: 'Architecture and delivery lead',
   summary:
-    'Technical lead from ingestion to reporting on an enterprise lakehouse spanning operating companies across EMEA, with metadata-driven pipelines doing the heavy lifting, so a small team runs a large estate without drowning in it.',
+    'Leading architecture and delivery from ingestion to reporting on an enterprise lakehouse spanning operating companies across EMEA, with metadata-driven pipelines doing the heavy lifting, so a small team runs a large estate without drowning in it.',
   stack: ['Azure Data Factory', 'Databricks', 'Synapse', 'Power BI', 'PySpark', 'Delta Lake', 'Azure DevOps'],
   figures: [
     { value: 30, suffix: '+', label: 'production pipelines, metadata-driven' },
@@ -17,7 +17,7 @@ export const FLAGSHIP = {
     { name: 'Ingest', detail: 'One framework, configured per source: 450 to 500 tables a day from multiple ERPs.' },
     { name: 'Refine', detail: 'Bronze, silver and gold on Delta, with change-data-feed incremental processing.' },
     { name: 'Serve', detail: 'Fact and dimension models in Synapse and Power BI for cross-company reporting.' },
-    { name: 'Run', detail: 'CI/CD across nine environments, release governance, and a team of five.' },
+    { name: 'Run', detail: 'CI/CD across nine environments, release governance, and onboarding new sources and operating companies.' },
   ],
   lessons: [
     'Metadata beats code: the framework, not the pipeline count, is what lets a small team scale.',

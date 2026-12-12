@@ -19,7 +19,7 @@ const NOW = [
   { k: 'Writing', v: 'An essay every two weeks, on the published schedule, starting with the eight theses.' },
   { k: 'Building', v: 'Earlybird, an LLM-parsed job-intelligence pipeline, and the first reference build: a Synapse-to-Fabric migration accelerator.' },
   { k: 'Studying', v: 'Microsoft Fabric certifications first, then Databricks and FinOps, in the order on the résumé.' },
-  { k: 'Leading', v: 'Delivery on an enterprise lakehouse for a FTSE-listed group, as team lead and Scrum Master.' },
+  { k: 'Leading', v: 'The data estate for a FTSE-listed group: architecture, delivery, and onboarding new sources and operating companies onto the platform.' },
 ];
 const TALKS = [
   'Your AI project didn’t stall at the model: what AI-ready data actually means',
@@ -31,7 +31,7 @@ const TALKS = [
 ---
 <Base
   title="About Mohan Gowda T"
-  description="Mohan Gowda T, a senior data engineer in Bangalore, builds the data and context layer enterprise AI runs on. Background, principles, current work and talks."
+  description="Mohan Gowda T, based in Bangalore, leads the teams that build the data and context layer enterprise AI runs on. Background, principles, current work and talks."
   path="/about"
   type="profile"
   pageType="AboutPage"
@@ -42,7 +42,7 @@ const TALKS = [
     <div class="ah">
       <div>
         <h1 class="h1">The person you speak to <span class="serif">is the person who does the work.</span></h1>
-        <p class="lede-lg">I’m Mohan Gowda T, a senior data engineer in Bangalore. I build the data and context layer enterprise AI runs on, and I write about it in public.</p>
+        <p class="lede-lg">I’m Mohan Gowda T, based in Bangalore. I lead the teams that design and build the data and context layer enterprise AI runs on, and I write about it in public.</p>
       </div>
       <div class="pw"><Portrait eager /></div>
     </div>
@@ -54,9 +54,10 @@ const TALKS = [
         <SectionHead ix="01" title="Background" meta={`${SITE.city} · ${SITE.timezone}`} />
       </div>
       <div class="prose rv">
-        <p>I lead technical delivery on an Azure medallion lakehouse for a FTSE-listed group, as team lead and Scrum Master. The platform unifies data from multiple ERPs across operating companies in EMEA, and it runs on metadata-driven pipelines, so a small team can operate a large estate without drowning in it.</p>
-        <p>I started as the sole engineer on the pilot that became that programme, and went from intern to senior in eighteen months, mostly by doing the next job before it had my name on it. Along the way I have run more than sixty technical interviews and learned that the hard part of data platforms is rarely volume. It is agreeing what a customer, a product and a month mean.</p>
+        <p>Right now I am leading the build of the data estate for a FTSE-listed group: an Azure medallion lakehouse that unifies data from multiple ERPs across operating companies in EMEA. It runs on metadata-driven pipelines, so a small team can operate a large estate without drowning in it.</p>
+        <p>The lesson from that work is that the hard part of data platforms is rarely volume. It is agreeing what a customer, a product and a month mean, and writing it down so the next team, and the next AI system, inherits the same answer.</p>
         <p>That is why I work where I do: on the layer between enterprise data and the AI that depends on it. Models are rented by the hour. Clean, governed data with agreed meaning is not. When an AI project stalls, it almost always stalls there.</p>
+        <blockquote>The best engineers remember what it felt like not to understand something. That memory is what makes leading a team, and handing a platform over, actually work.</blockquote>
         <p>I also take on advisory work for heads of data, CTOs and CFOs who want that layer fixed by someone who has built one: fixed scope, fixed fee, and the person you speak to does the work. The thinking behind it is published here: the <a href="/thesis">thesis</a>, the <a href="/notes">essays</a> and the <a href="/work">reference builds</a>.</p>
       </div>
     </div>
@@ -98,6 +99,7 @@ const TALKS = [
       <div class="off">
         <details class="o rv">
           <summary><b>Triathlon and Hyrox</b><span>Training. Boxing, running, swimming, calisthenics.</span></summary>
+          <p class="fine">Gym at 6am, five days a week. Next on the list: a full marathon, then, one day, an Ironman.</p>
           <div class="split mono" aria-label="Olympic-distance triathlon">
             <span><i style="--w:8%"></i>Swim 1.5 km</span><span><i style="--w:72%"></i>Bike 40 km</span><span><i style="--w:20%"></i>Run 10 km</span>
           </div>
@@ -105,15 +107,27 @@ const TALKS = [
         </details>
         <details class="o rv rv-d1">
           <summary><b>Guitar and singing</b><span>Learning both, at the same time, on purpose.</span></summary>
-          <p class="fine">Currently at the stage where the neighbours are very supportive.</p>
+          <p class="fine">Currently at the stage where the neighbours are very supportive. At the desk: lo-fi for focus, metal for debugging, silence for architecture.</p>
         </details>
         <details class="o rv rv-d2">
           <summary><b>Travel</b><span>A trip every six weeks or so.</span></summary>
-          <p class="fine">Somewhere new, roughly every six weeks.</p>
+          <p class="fine">Somewhere new, roughly every six weeks. Still on the list: Ladakh by motorcycle, the Northern Lights in Iceland, the Great Ocean Road, and ramen in a Tokyo alley at 2am.</p>
         </details>
         <details class="o rv">
           <summary><b>H.O.V.E.R</b><span>A gesture-controlled virtual mouse, built in college.</span></summary>
-          <p class="fine">Webcam in, cursor out: hand gestures tracked and turned into pointer movement.</p>
+          <p class="fine">Webcam in, cursor out: hand gestures tracked and turned into pointer movement. Before that, I was the kid who took apart every remote, alarm clock and radio in the house. The curiosity graduated from hardware to systems.</p>
+        </details>
+        <details class="o rv rv-d1">
+          <summary><b>FocusGlass</b><span>A free focus timer I built for myself.</span></summary>
+          <p class="fine">Every focus app I tried was bloated or wanted a subscription for a 25-minute timer, so I built a minimal one over a weekend: Pomodoro sessions, ambient sound, task tracking. It is free and stays free. <a class="link" href="https://focus.mohangowdat.com" target="_blank" rel="noopener">focus.mohangowdat.com</a></p>
+        </details>
+        <details class="o rv rv-d2">
+          <summary><b>Reading</b><span>Systems thinking, and some philosophy.</span></summary>
+          <p class="fine">Mostly systems thinking, which turns out to be data architecture with better metaphors. Occasionally philosophy I only half understand.</p>
+        </details>
+        <details class="o rv">
+          <summary><b>Filter coffee</b><span>The South Indian kind.</span></summary>
+          <p class="fine">Bangalore, usually within two metres of a filter coffee. Will also argue about biryani with the same intensity as system design.</p>
         </details>
         <details class="o rv rv-d1">
           <summary><b>A stage, one day</b><span>Writing first, then talks, then the big ones.</span></summary>

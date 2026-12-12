@@ -55,7 +55,7 @@ const totalSkills = SKILLS.reduce((n, s) => n + s.items.length, 0);
 
   <section class="sec mist" id="experience" data-tone="light">
     <div class="wrap">
-      <SectionHead ix="01" title="Experience" meta="Intern to senior in eighteen months" />
+      <SectionHead ix="01" title="Experience" meta="Most recent first" />
       <ol class="xp">
         {EXPERIENCE.map((x, i) => (
           <li class="job rv">
@@ -129,7 +129,7 @@ const totalSkills = SKILLS.reduce((n, s) => n + s.items.length, 0);
   .contact dt { font: 500 11.5px/1.7 var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
   .contact dd { margin: 0; } .contact dd a { color: var(--ac-ink); }
   .contact .acts { display: flex; gap: 8px; border: 0; padding-top: 16px; grid-template-columns: none; }
-  .figs { margin: 44px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .figs { margin: 44px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
   .figs div { padding: 20px 18px 0; border-left: 1px solid var(--line); }
   .figs div:first-child { border-left: 0; padding-left: 0; }
   .figs dt { font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; letter-spacing: -0.05em; }
