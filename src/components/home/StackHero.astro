@@ -1,10 +1,13 @@
 ---
-import { LAYERS } from '@/data/layer';
+import { LAYERS, SIGNALS } from '@/data/layer';
+import Cite from '@/components/Cite.astro';
 import { SITE } from '@/data/site';
 import Portrait from '@/components/Portrait.astro';
 import Avatar from '@/components/Avatar.astro';
 import Wordmark from '@/components/Wordmark.astro';
 // Six thin plates, bottom to top, the context layer (index 4) in cobalt: the stack in miniature on the card.
+const SIG = Object.fromEntries(SIGNALS.map((g) => [g.key, g.name]));
+const nn = (i: number) => String(i + 1).padStart(2, '0');
 const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy - 6} 39 ${cy} 22 ${cy + 6}Z`; };
 ---
 <section id="top" class="hero" data-tone="light" aria-labelledby="hero-h">
@@ -25,17 +28,35 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
           </div>
           <ol class="caps" id="caps" aria-label="The layers under enterprise AI, bottom to top">
             {LAYERS.map((l, i) => (
-              <li class="cap" data-i={i}>
-                <span class="lnum mono">Layer {i + 1} of {LAYERS.length}</span>
-                <h2>{l.name}</h2>
-                <p>{l.line}</p>
-                <ul class="tools" aria-label={`${l.name} tools`}>{l.tools.map((t) => <li>{t}</li>)}</ul>
-                <p class="voice serif">{l.voice}</p>
+              <li class={`cap${l.tier ? ` ${l.tier}` : ''}`} data-i={i}>
+                <div class="cin">
+                  <p class="lnum mono"><span class="ln"><b>{nn(i)}</b> / {nn(LAYERS.length - 1)}</span><span class="role">{l.role}</span>{l.tag && <span class="tag">{l.tag}</span>}</p>
+                  <h2>{l.name}</h2>
+                  {l.statement && <p class="stmt serif">{l.statement}</p>}
+                  <p class="line">{l.line}</p>
+                  <ul class="pts">{l.points.map((pt) => <li>{pt}</li>)}</ul>
+                  {l.build && <p class="build">{l.build}</p>}
+                  {l.stats && (
+                    <div class="stats">
+                      {l.stats.map((st) => <div class="st"><b>{st.figure}</b><span>{st.claim}. <Cite id={st.source} inline /></span></div>)}
+                    </div>
+                  )}
+                  <dl class="spec">
+                    <div><dt class="mono">Carries</dt><dd>{l.signals.map((k) => <span class="sig">{SIG[k]}</span>)}</dd></div>
+                    <div class="runs"><dt class="mono">Runs on</dt><dd>{l.tools.map((t) => <span class="tl">{t}</span>)}</dd></div>
+                  </dl>
+                  {!l.statement && <p class="voice serif">{l.voice}</p>}
+                </div>
               </li>
             ))}
           </ol>
           <div class="rail" id="rail" role="group" aria-label="Jump to a layer">
-            {LAYERS.map((l, i) => <button type="button" data-i={i} aria-label={`Layer ${i + 1}: ${l.name}`}><span>{l.name}</span></button>)}
+            {LAYERS.map((l, i) => (
+              <button type="button" class={l.tier === 'core' ? 'core' : undefined} data-i={i} data-w={l.weight ?? 1} aria-label={`Layer ${i + 1}: ${l.name}`}>
+                <i class="tr" aria-hidden="true"><i class="fl"></i></i>
+                <span class="rn mono">{nn(i)}</span><span class="rl">{l.short}</span>
+              </button>
+            ))}
           </div>
         </div>
         <div class="right">
@@ -82,14 +103,16 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
 </section>
 
 <style>
-  .pin { position: relative; height: 480vh; background: #f7f8fc; }
+  .pin { position: relative; height: 560vh; background: #f7f8fc; }
   .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   .hbg { position: absolute; inset: 0; pointer-events: none; }
   .hbg::before { content: ''; position: absolute; inset: 0; background: radial-gradient(55% 60% at 74% 52%, rgba(47, 91, 255, 0.13), rgba(47, 91, 255, 0) 70%), radial-gradient(40% 40% at 10% 90%, rgba(47, 91, 255, 0.05), transparent 70%); }
   .hbg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(47, 91, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(47, 91, 255, 0.07) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(80% 80% at 60% 50%, #000 20%, transparent 80%); -webkit-mask-image: radial-gradient(80% 80% at 60% 50%, #000 20%, transparent 80%); }
   :global(html.blueprint) .pin { background: var(--bg); }
-  .hgrid { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-top: 96px; padding-bottom: 40px; }
-  .htxt { display: grid; grid-template-rows: auto auto auto; align-content: center; }
+  .hgrid { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: stretch; padding-top: 96px; padding-bottom: 28px; }
+  /* Captions are centred in the free space and the rail is pinned to the bottom, whatever the caption's length. */
+  .htxt { display: grid; height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .intro, .caps { align-self: center; }
   .idm { display: none; grid-row: 1; }
   .intro, .caps { grid-area: 2 / 1; }
   .avail { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mute); margin-bottom: 24px; padding: 7px 14px 7px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); width: max-content; max-width: 100%; }
@@ -100,25 +123,78 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   .hsub { margin-top: 24px; max-width: 520px; font-size: 18px; color: var(--ink-2); }
   .hcta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
   .caps { list-style: none; margin: 0; padding: 0; display: grid; }
-  .cap { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease), visibility 0.5s; }
-  .cap.on { opacity: 1; visibility: visible; transform: none; }
-  .lnum { font-size: 12.5px; font-weight: 500; color: var(--ac); display: flex; align-items: center; gap: 10px; }
-  .lnum::after { content: ''; flex: 0 0 60px; height: 1px; background: var(--ac-3); }
-  .cap h2 { font-size: clamp(38px, 4.4vw, 64px); line-height: 1; margin: 12px 0 16px; }
-  .cap p { max-width: 480px; font-size: 18px; color: var(--ink-2); }
-  .tools { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .tools li { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 9px; background: var(--paper); border: 1px solid var(--line); }
-  .cap .voice { margin-top: 20px; font-size: 21px; color: var(--mute); padding-left: 14px; border-left: 2px solid var(--ac); }
+  .cap { grid-area: 1 / 1; visibility: hidden; transition: visibility 0s 0.45s; }
+  .cap.on { visibility: visible; transition: none; }
+  /* Each part of a caption arrives in turn: a quick cascade rather than one block fade. */
+  .cin > * { opacity: 0; transform: translateY(10px); transition: opacity 0.35s var(--ease), transform 0.5s var(--ease); }
+  .cap.on .cin > * { opacity: 1; transform: none; }
+  .cap.on .cin > :nth-child(2) { transition-delay: 0.04s; } .cap.on .cin > :nth-child(3) { transition-delay: 0.08s; }
+  .cap.on .cin > :nth-child(4) { transition-delay: 0.12s; } .cap.on .cin > :nth-child(5) { transition-delay: 0.16s; }
+  .cap.on .cin > :nth-child(6) { transition-delay: 0.2s; } .cap.on .cin > :nth-child(7) { transition-delay: 0.24s; }
+  .cap.on .cin > :nth-child(n + 8) { transition-delay: 0.28s; }
+  .lnum { font-size: 12.5px; font-weight: 500; color: var(--ac); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .lnum .ln { color: var(--soft); } .lnum .ln b { color: var(--ac); font-weight: 600; }
+  .lnum .role { text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 10px; }
+  .lnum .role::before { content: ''; width: 28px; height: 1px; background: var(--ac-3); }
+  .tag { font-size: 11px; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--ac-3); color: var(--ac); background: var(--paper); }
+  .cap h2 { font-size: clamp(38px, 4.4vw, 64px); line-height: 1; margin: 12px 0 14px; }
+  .line { max-width: 500px; font-size: 17.5px; color: var(--ink-2); }
+  .pts { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 7px; max-width: 520px; }
+  .pts li { position: relative; padding-left: 22px; font-size: 15px; color: var(--ink-2); line-height: 1.45; }
+  /* Each point is a node on the line, like the mark. */
+  .pts li::before { content: ''; position: absolute; left: 2px; top: 0.5em; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ac); }
+  .spec { margin: 18px 0 0; display: grid; gap: 8px; max-width: 540px; }
+  .spec div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
+  .spec dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); padding-top: 6px; }
+  .spec dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .sig { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; padding: 4px 10px 4px 8px; border-radius: 99px; color: var(--ac); background: var(--ac-2); }
+  .sig::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tl { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); }
+  .cap .voice { margin-top: 18px; font-size: 20px; color: var(--mute); padding-left: 14px; border-left: 2px solid var(--ac); }
+  /* The context layer: framed like the key detail on a drawing, with its figures. */
+  .core .cin { position: relative; padding: 22px 24px 22px; margin-left: -24px; border-radius: 22px; border: 1px solid var(--ac-3);
+    background: linear-gradient(160deg, rgba(47, 91, 255, 0.09), rgba(47, 91, 255, 0.02) 60%), var(--paper);
+    box-shadow: 0 40px 90px -50px rgba(47, 91, 255, 0.55); }
+  .core .cin::before, .core .cin::after { content: ''; position: absolute; width: 14px; height: 14px; border: 0 solid var(--ac); }
+  .core .cin::before { left: -1px; top: -1px; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 22px; }
+  .core .cin::after { right: -1px; bottom: -1px; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 22px; }
+  .core .tag { background: var(--ac); color: #fff; border-color: var(--ac); }
+  .core h2 { color: var(--ac); }
+  .stmt { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; color: var(--ink); margin: -4px 0 12px; }
+  .build { margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 16px; max-width: 560px; }
+  .st { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+  .st b { font-size: 30px; line-height: 1; letter-spacing: -0.04em; color: var(--ac); }
+  .st span { font-size: 12.5px; color: var(--mute); line-height: 1.4; }
+  .st :global(.cite-inline) { color: var(--soft); white-space: nowrap; }
+  .future .stats { grid-template-columns: minmax(0, 420px); }
   :global(.js) .caps { pointer-events: none; }
+  :global(.js) .cap.on :global(a) { pointer-events: auto; }
   :global(html:not(.js)) .caps { display: none; }
-  .rail { grid-row: 3; display: flex; gap: 6px; margin-top: 36px; }
-  .rail button { flex: 1; border: 0; background: none; padding: 12px 0 2px; text-align: left; font-size: 12px; font-weight: 500; color: var(--soft); border-top: 2px solid #dde1ec; transition: color 0.3s, border-color 0.3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 44px; }
-  .rail button:hover { color: var(--ink); }
-  .rail button.on { color: var(--ink); border-color: var(--ac); }
-  .rail button.done { border-color: var(--ac-3); }
+  :global(html.blueprint) .core .cin { background: rgba(255, 255, 255, 0.06); border-style: dashed; border-color: rgba(255, 255, 255, 0.6); box-shadow: none; }
+  :global(html.blueprint) .core .cin::before, :global(html.blueprint) .core .cin::after { border-color: #fff; }
+  :global(html.blueprint) .core .tag { background: #fff; color: #1b3bd6; }
+  :global(html.blueprint) .st, :global(html.blueprint) .tl { background: transparent; border-style: dashed; }
+  :global(html.blueprint) .sig { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+  /* The rail: one segment per layer; the active one fills as you scroll through it (at its own pace, by weight). */
+  .rail { grid-row: 3; display: flex; gap: 8px; margin-top: 20px; max-width: 600px; }
+  .rail button { flex: 1 1 0; min-width: 0; border: 0; background: none; padding: 0 0 4px; text-align: left; color: var(--soft); min-height: 44px; display: grid; grid-template-columns: auto 1fr; column-gap: 7px; align-content: start; cursor: pointer; }
+  .rail .tr { grid-column: 1 / -1; position: relative; height: 3px; border-radius: 3px; background: #dde1ec; overflow: hidden; margin-bottom: 10px; }
+  .rail .fl { position: absolute; inset: 0; background: var(--ac); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); border-radius: 3px; }
+  .rail .rn { font-size: 11px; color: var(--soft); padding-top: 1px; transition: color 0.3s; }
+  .rail .rl { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s; }
+  .rail button:hover .rl, .rail button.on .rl { color: var(--ink); }
+  .rail button.on .rn, .rail button.done .rn { color: var(--ac); }
+  .rail button.on .rl { font-weight: 700; }
+  .rail button.done .fl { opacity: 0.45; }
+  .rail .core .tr { height: 5px; margin-top: -2px; background: rgba(47, 91, 255, 0.18); }
+  .rail .core .rl { color: var(--ac); font-weight: 700; }
+  .rail button:focus-visible { outline: 2px solid var(--ac); outline-offset: 4px; border-radius: 4px; }
+  :global(html.blueprint) .rail .tr { background: rgba(255, 255, 255, 0.25); }
 
   /* Right column: the card sits over the stage; scrolling hands over from one to the other. */
-  .right { position: relative; height: min(80vh, 700px); display: grid; place-items: center; }
+  .right { position: relative; align-self: center; height: min(80vh, 700px); display: grid; place-items: center; }
   .stage { position: absolute; inset: 0; will-change: transform, opacity; }
   :global(.js) .stage { opacity: 0; }
   :global(html:not(.js)) .stage { display: none; }
@@ -153,6 +229,9 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   .pl.on .ix { color: rgba(255, 255, 255, 0.7); }
   .pl.on .dc span { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.35); color: #fff; box-shadow: none; }
   .pl.dim { opacity: 0.26; background-color: #f4f6fd; }
+  .pl.ctx.on { box-shadow: 0 0 0 6px rgba(47, 91, 255, 0.16), 0 0 0 14px rgba(47, 91, 255, 0.07), 0 50px 100px -20px rgba(47, 91, 255, 0.8); animation: halo 2.8s ease-in-out infinite; }
+  @keyframes halo { 50% { box-shadow: 0 0 0 10px rgba(47, 91, 255, 0.12), 0 0 0 24px rgba(47, 91, 255, 0.04), 0 50px 100px -20px rgba(47, 91, 255, 0.8); } }
+  @media (prefers-reduced-motion: reduce) { .pl.ctx.on { animation: none; } .cin > * { transition: none; } }
   .pl.dim .dc, .pl.dim .nm, .pl.dim .ix { opacity: 0; }
   :global(html.blueprint) .pl { background-color: transparent; border: 1.5px dashed rgba(255,255,255,.7); box-shadow: none; }
   :global(html.blueprint) .pl .nm, :global(html.blueprint) .pl .ix { color: #fff; }
@@ -163,33 +242,48 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   .meta { position: absolute; right: 0; bottom: 4%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .meta span { font-size: 11.5px; color: var(--mute); background: rgba(255, 255, 255, 0.75); border: 1px solid var(--line); padding: 5px 10px; border-radius: 8px; backdrop-filter: blur(6px); }
   :global(html.blueprint) .meta span { background: transparent; border-style: dashed; color: var(--ink-2); backdrop-filter: none; }
-  .scrollhint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft); transition: opacity 0.4s; }
+  .scrollhint { position: absolute; left: 73%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft); transition: opacity 0.4s; }
   .scrollhint i { width: 20px; height: 32px; border-radius: 12px; border: 1.5px solid #c3c8d8; position: relative; }
   .scrollhint i::after { content: ''; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--ac); animation: sc 1.8s infinite; }
   @keyframes sc { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
   @media (max-height: 760px) and (min-width: 901px) { .crows div:nth-child(4) { display: none; } .cph { height: clamp(130px, 22vh, 200px); } }
   @media (max-width: 900px) {
-    .pin { height: 420vh; }
-    .hgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 38% 62%; gap: 0; padding-top: 80px; padding-bottom: 16px; align-items: stretch; }
+    .pin { height: 500vh; }
+    .hgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34% 66%; gap: 0; padding-top: 80px; padding-bottom: 16px; align-items: stretch; }
     .right { height: 100%; order: -1; }
     .idcard { display: none; }
     :global(.js) .stage { opacity: 1; }
     :global(html:not(.js)) .stage { display: block; }
     .idm { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .idm .mname { font-size: 19px; }
-    .iso { top: 60%; width: min(200px, 52vw); }
+    .iso { top: 62%; width: min(184px, 48vw); }
     .pl .nm { font-size: 15px; } .pl .ix { display: none; }
     .pl .dc span { font-size: 9.5px; padding: 3px 6px; }
-    .htxt { align-content: start; padding-top: 8px; }
+    /* Captions take the free space; the rail stays pinned to the bottom whatever the caption's length. */
+    .htxt { align-content: start; padding-top: 8px; height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .caps { min-height: 0; }
     .hero-h { font-size: clamp(32px, 8.6vw, 46px); }
     .hsub { font-size: 15.5px; margin-top: 12px; }
     .avail { margin-bottom: 12px; font-size: 12px; }
     .hcta { margin-top: 16px; } .hcta .btn { min-height: 46px; font-size: 14px; padding: 0 16px; }
-    .cap h2 { font-size: clamp(30px, 8vw, 40px); margin: 8px 0 10px; } .cap p { font-size: 15.5px; } .cap .voice { font-size: 17px; margin-top: 12px; } .tools { margin-top: 12px; }
-    .rail { margin-top: 16px; } .rail button span { display: none; } .rail button { padding-top: 6px; }
+    .cap h2 { font-size: clamp(30px, 8.4vw, 40px); margin: 8px 0 8px; }
+    .line { font-size: 15px; } .pts { margin-top: 10px; gap: 5px; } .pts li { font-size: 14px; }
+    .spec { margin-top: 12px; } .spec .runs { display: none; } .spec div { grid-template-columns: 56px 1fr; } .sig { font-size: 11.5px; }
+    .cap .voice { display: none; }
+    .core .cin { margin-left: 0; padding: 14px 14px 14px; border-radius: 18px; }
+    .core .line, .core .build, .core .spec, .core .pts li:nth-child(3), .core .role { display: none; }
+    .core h2 { margin: 6px 0 6px; }
+    .stmt { font-size: 20px; margin: -2px 0 8px; }
+    .stats { gap: 8px; margin-top: 10px; grid-template-columns: 1fr 1fr; } .future .stats { grid-template-columns: 1fr; }
+    .st { padding: 9px 11px; } .st b { font-size: 22px; } .st span { font-size: 11.5px; }
+    .rail { margin-top: 10px; gap: 5px; max-width: none; align-self: end; } .rail .rl { display: none; } .rail .tr { margin-bottom: 6px; }
+    .rail button.on .rn { font-weight: 700; }
     .meta, .scrollhint { display: none; }
   }
-  @media (max-width: 900px) and (max-height: 700px) { .hsub, .cap .voice { display: none; } }
+  @media (max-width: 900px) and (max-height: 760px) { .hsub, .pts li:nth-child(3), .core .stmt { display: none; } }
+  /* Short laptop screens: keep the caption inside the frame. */
+  @media (min-width: 901px) and (max-height: 820px) { .cap .voice, .core .line { display: none; } .cap h2 { margin: 8px 0 10px; } .pts { margin-top: 12px; } .spec { margin-top: 12px; } }
+  @media (min-width: 901px) and (max-height: 700px) { .pts li:nth-child(3), .spec .runs, .build { display: none; } }
 </style>
 
 <script>
@@ -213,6 +307,11 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   // INTRO: the share of the scroll spent on the handover (card to stack, name to nav) before the layers start.
   // Kept short, and Sources is captioned as soon as the hero copy has gone, so there is no empty stretch to scroll through.
   const N = planes.length, INTRO = 0.08, K = reduce ? 1 : 0.12;
+  // Layers get unequal shares of the scroll (the context layer gets the most): cumulative weights, 0..total.
+  const W = railB.map((b) => Number(b.dataset.w) || 1), TOTAL = W.reduce((a, b) => a + b, 0);
+  const CUM = W.map((_, i) => W.slice(0, i).reduce((a, b) => a + b, 0));
+  const fills = railB.map((b) => b.querySelector<HTMLElement>('.fl')!);
+  const lastF = W.map(() => -1);
   const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   let p = 0, cur = -2, running = false;
@@ -262,7 +361,7 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   }
 
   function render(v: number) {
-    const mob = innerWidth < 900, base0 = mob ? 22 : 46, spread = mob ? 12 : 34;
+    const mob = innerWidth < 900, base0 = mob ? 22 : 46, spread = mob ? 5 : 34;
     const h = clamp(v / INTRO, 0, 1), e = ease(h);
 
     // 1. The name leaves with the card; once the card is gone, the nav types it in.
@@ -292,7 +391,15 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
     intro.style.visibility = io < 0.02 ? 'hidden' : 'visible';
     idm.style.opacity = String(io);
     hint.style.opacity = v > 0.02 ? '0' : '1';
-    const li = v < INTRO * 0.45 ? -1 : Math.max(0, Math.min(N - 1, Math.floor((v - INTRO) / ((1 - INTRO) / N))));
+    // Which layer, and how far through it: x runs 0..TOTAL across the six layers.
+    const x = clamp((v - INTRO) / (1 - INTRO), 0, 1) * TOTAL;
+    let li = v < INTRO * 0.45 ? -1 : 0;
+    if (li === 0) while (li < N - 1 && x >= CUM[li + 1]) li++;
+    const within = li < 0 ? 0 : clamp((x - CUM[li]) / W[li], 0, 1);
+    fills.forEach((fl, k) => {
+      const f = li < 0 || k > li ? 0 : k < li ? 1 : Math.max(0.04, within);
+      if (Math.abs(f - lastF[k]) > 0.002) { lastF[k] = f; fl.style.setProperty('--f', f.toFixed(3)); }
+    });
     if (li !== cur) {
       cur = li;
       planes.forEach((pl, k) => { pl.classList.toggle('on', k === li); pl.classList.toggle('dim', li >= 0 && k > li); });
@@ -317,7 +424,8 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
 
   railB.forEach((b) => b.addEventListener('click', () => {
     const i = Number(b.dataset.i), total = stack.offsetHeight - innerHeight;
-    const top = stack.getBoundingClientRect().top + scrollY + (INTRO + (i + 0.5) * ((1 - INTRO) / N)) * total;
+    // Land a third of the way into the layer, so its caption is settled.
+    const top = stack.getBoundingClientRect().top + scrollY + (INTRO + ((CUM[i] + W[i] * 0.34) / TOTAL) * (1 - INTRO)) * total;
     scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   }));
 </script>
