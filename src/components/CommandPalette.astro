@@ -30,11 +30,14 @@ const cmds: Cmd[] = [
   <div class="box">
     <div class="in">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m11 11 3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
-      <input id="cmdk-q" type="text" placeholder="Search pages, notes, terms, or try a command…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" />
-      <kbd class="mono">esc</kbd>
+      <input id="cmdk-q" type="search" placeholder="Search pages, notes, terms, or try a command…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" aria-label="Search the site" />
+      <button type="button" class="x" id="cmdk-x" aria-label="Close search">
+        <kbd class="mono on-keys">esc</kbd>
+        <svg class="on-touch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+      </button>
     </div>
     <ul id="cmdk-list" role="listbox" aria-label="Results"></ul>
-    <div class="ft mono"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span class="hint">psst: there are commands not listed here</span></div>
+    <div class="ft mono on-keys"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span class="hint">psst: there are commands not listed here</span></div>
   </div>
   <script type="application/json" id="cmdk-data" set:html={JSON.stringify(cmds)} />
 </dialog>
@@ -45,11 +48,20 @@ const cmds: Cmd[] = [
   .cmdk[open] .box { animation: pop 0.28s var(--ease); }
   @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
   .box { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 40px 100px -30px rgba(10, 16, 50, 0.55); overflow: hidden; display: flex; flex-direction: column; max-height: min(560px, 80vh); }
-  .in { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--soft); }
-  .in input { flex: 1; border: 0; outline: 0; background: transparent; height: 58px; font-size: 17px; color: var(--ink); }
-  .in input::placeholder { color: var(--soft); }
+  .in { display: flex; align-items: center; gap: 12px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--line); color: var(--soft); }
+  .in > svg { flex: none; }
+  /* 17px keeps iOS from zooming the page when the field takes focus. */
+  .in input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 58px; font-size: 17px; color: var(--ink); -webkit-appearance: none; appearance: none; border-radius: 0; }
+  .in input::-webkit-search-cancel-button, .in input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+  .in input::placeholder { color: var(--soft); text-overflow: ellipsis; }
+  .x { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--mute); }
+  .x:hover { color: var(--ink); background: var(--ac-2); }
+  .x .on-touch { display: none; }
+  @media (hover: none) and (pointer: coarse) { .x .on-touch { display: block; } }
   kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); color: var(--mute); }
-  ul { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; }
+  ul { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* The page behind stays put while the menu is open. */
+  :global(html:has(.cmdk[open])) { overflow: hidden; }
   :global(.cmdk li.g) { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); padding: 14px 10px 6px; }
   :global(.cmdk li.it) { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 46px; padding: 0 12px; border-radius: 12px; cursor: pointer; font-size: 15px; }
   :global(.cmdk li.it span:last-child) { font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
@@ -61,6 +73,17 @@ const cmds: Cmd[] = [
   .ft kbd { margin-right: 4px; }
   .ft .hint { margin-left: auto; opacity: 0.7; }
   @media (max-width: 560px) { .ft .hint { display: none; } }
+  /* Phones: a sheet from the top that always ends above the on-screen keyboard (--vvh is the visible height, set in the script). */
+  @media (max-width: 640px) {
+    .cmdk { width: calc(100% - 16px); max-width: none; margin: max(8px, env(safe-area-inset-top)) auto auto; max-height: none; }
+    .box { height: min(560px, calc(var(--vvh, 100dvh) - 16px)); max-height: none; border-radius: 18px; }
+    .in { padding-left: 14px; gap: 10px; }
+    .in input { height: 54px; }
+    :global(.cmdk li.it) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 9px 12px; min-height: 48px; font-size: 15.5px; line-height: 1.35; }
+    :global(.cmdk li.it span:last-child) { max-width: 100%; font-size: 12.5px; }
+    :global(.cmdk li.it span:empty) { display: none; }
+    :global(.cmdk li.g) { padding: 12px 12px 4px; }
+  }
 </style>
 
 <script>
@@ -136,7 +159,16 @@ const cmds: Cmd[] = [
     if (c.action === 'print') setTimeout(() => print(), 100);
   }
 
-  const open = () => { if (dlg.open) return; q.value = ''; sel = 0; render(); dlg.showModal(); q.focus(); };
+  // Phones: the sheet's height follows the visible viewport, so the results stay above the on-screen keyboard.
+  const vv = window.visualViewport;
+  const fitVV = () => { if (vv) dlg.style.setProperty('--vvh', `${Math.round(vv.height)}px`); };
+  vv?.addEventListener('resize', () => { if (dlg.open) fitVV(); });
+  const narrow = matchMedia('(max-width: 640px)');
+  const placeholder = () => { q.placeholder = narrow.matches ? 'Search pages, notes and terms' : 'Search pages, notes, terms, or try a command…'; };
+  placeholder(); narrow.addEventListener('change', placeholder);
+
+  const open = () => { if (dlg.open) return; q.value = ''; sel = 0; render(); fitVV(); dlg.showModal(); q.focus(); };
+  document.getElementById('cmdk-x')!.addEventListener('click', () => dlg.close());
   document.querySelectorAll('[data-cmdk-open]').forEach((b) => b.addEventListener('click', open));
   addEventListener('keydown', (e) => {
     const typing = (e.target as HTMLElement)?.matches?.('input, textarea, select, [contenteditable]');

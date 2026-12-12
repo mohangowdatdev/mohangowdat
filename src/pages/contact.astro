@@ -26,7 +26,7 @@ const TOPICS = [
   <PageHead eyebrow={`Contact · ${SITE.advisory}`} crumbs={[{ name: 'Contact' }]}>
     <h1 class="h1">Start a conversation. <span class="serif">I read everything.</span></h1>
     <p class="lede-lg">Pick what it’s about, say what you need, and it lands in my inbox. Every serious note gets a reply from me, usually within two working days.</p>
-    <p class="alt">Prefer email? <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a> <button type="button" class="cp" data-copy={SITE.email} data-copy-msg="Email address copied.">Copy</button></p>
+    <p class="alt">Prefer email? <span class="em"><a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a> <button type="button" class="cp" data-copy={SITE.email} data-copy-msg="Email address copied.">Copy</button></span></p>
   </PageHead>
 
   <section class="sec paper" id="form" data-tone="light">
@@ -111,8 +111,10 @@ const TOPICS = [
 </Base>
 
 <style>
+  .alt .em { display: inline-flex; align-items: center; gap: 10px; }
   .alt { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 15.5px; color: var(--mute); }
   .cp { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; font: 500 12px var(--mono); color: var(--mute); padding: 4px 9px; min-height: 30px; cursor: pointer; }
+  @media (pointer: coarse) { .cp { min-height: 44px; min-width: 56px; } }
   .cp:hover { border-color: var(--ac-3); color: var(--ac); }
   .cf { position: relative; max-width: 1040px; }
   .bar { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; margin-bottom: 36px; }

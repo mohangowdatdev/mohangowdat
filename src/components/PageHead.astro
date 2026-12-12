@@ -15,7 +15,7 @@ const { eyebrow, crumbs = [], tone = 'mist' } = Astro.props;
 </header>
 
 <style>
-  .ph { position: relative; padding: 148px 0 clamp(56px, 7vw, 96px); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .ph { position: relative; padding: clamp(112px, 12vw, 148px) 0 clamp(56px, 7vw, 96px); border-bottom: 1px solid var(--line); overflow: hidden; }
   .ph.mist { background-color: var(--bg); } .ph.paper { background-color: var(--paper); }
   .glow { position: absolute; inset: 0; background: radial-gradient(45% 60% at 85% 20%, rgba(47, 91, 255, 0.1), transparent 70%); pointer-events: none; }
   .wrap { position: relative; }

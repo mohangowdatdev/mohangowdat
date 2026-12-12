@@ -54,6 +54,7 @@ const total = EVIDENCE.length + 2;
   .risk .bar i { background: linear-gradient(90deg, #e8590c, #ff9a62); }
   .src { font-size: 13px; color: #8a8fa3; display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; min-height: 28px; align-items: center; transition: color 0.2s; }
   .src:hover { color: #fff; }
+  @media (pointer: coarse) { .src { min-height: 44px; margin-top: 6px; } }
   .ec.end { background: var(--ac); border-color: var(--ac); }
   .so { font-size: 13px; font-weight: 600; color: #e3e8ff; }
   .ec.end h3 { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.08; margin-top: auto; }

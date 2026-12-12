@@ -73,7 +73,7 @@ const schema = [{
       <h1 class="h1">{d.title}</h1>
       <div class="by">
         <Avatar size={36} />
-        <span><a href="/about">{SITE.name}</a> · <time datetime={isoDate(d.published)}>{fmtDate(d.published)}</time> · {mins} min read</span>
+        <span class="byl"><a href="/about">{SITE.name}</a> · <time datetime={isoDate(d.published)}>{fmtDate(d.published)}</time> · {mins} min read</span>
         <span class="rv-l mono">Last reviewed <time datetime={isoDate(d.reviewed)}>{fmtDate(d.reviewed, 'short')}</time></span>
       </div>
       <Cover scene={d.art ?? SCENE_FOR_CLUSTER[d.cluster]} seed={n.id} ratio="21 / 8" live caption={`Fig. 0 · ${d.cluster}`} class="ncover" />
@@ -117,12 +117,14 @@ const schema = [{
 </Base>
 
 <style>
-  .ah { padding: 140px 0 56px; border-bottom: 1px solid var(--line); background-color: var(--bg); }
+  .ah { padding: clamp(112px, 11vw, 140px) 0 56px; border-bottom: 1px solid var(--line); background-color: var(--bg); }
   .crumbs { font-size: 12px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
   .crumbs a:hover { color: var(--ac); }
   .ah h1 { margin-top: 18px; max-width: 1000px; font-size: clamp(36px, 4.8vw, 66px); }
   .by { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 28px; font-size: 14.5px; color: var(--mute); }
   .by a { color: var(--ink); font-weight: 600; }
+  /* The name and date wrap beside the avatar rather than dropping under it. */
+  .by .byl { flex: 1 1 200px; }
   .ah :global(.ncover) { margin-top: 44px; }
   @media (max-width: 640px) { .ah :global(.ncover .ill) { aspect-ratio: 4 / 3 !important; } }
   .rv-l { font-size: 12px; color: var(--soft); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }

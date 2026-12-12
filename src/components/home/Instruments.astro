@@ -119,7 +119,7 @@ const SLIDERS = [
   @media (max-width: 900px) { .c7, .c5, .c4, .c3 { grid-column: span 12; } }
 
   .mx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-  .mx button { border: 1px solid var(--line); background: var(--paper); min-height: 42px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .mx button { border: 1px solid var(--line); background: var(--paper); min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600; transition: all 0.2s; }
   .mx button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
   :global(html.blueprint) .mx button[aria-pressed='true'] { background: #fff; color: #1b3bd6; }
   .rec { margin-top: 14px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--paper); animation: fd 0.4s ease both; }
@@ -143,6 +143,12 @@ const SLIDERS = [
   input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ac); }
   input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); margin-top: -8px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
   input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+  /* Touch: a taller hit area and a thumb a finger can find. */
+  @media (pointer: coarse) {
+    input[type='range'] { height: 44px; margin: 0; }
+    input[type='range']::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; }
+    input[type='range']::-moz-range-thumb { width: 26px; height: 26px; }
+  }
   .out { background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   .kp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kp div { background: var(--paper); border-radius: 14px; padding: 12px 14px; }
@@ -229,7 +235,9 @@ const SLIDERS = [
   const draw = () => {
     const W = eng.clientWidth, H = eng.clientHeight;
     esvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    esvg.innerHTML = ens.map((b, i) => `<line x1="${+b.dataset.x! * W}" y1="${+b.dataset.y! * H}" x2="${W / 2}" y2="${H / 2}" stroke="${i === ei ? 'var(--ac)' : 'var(--line-2)'}" stroke-width="${i === ei ? 2 : 1.5}" class="${i === ei ? 'flow' : ''}"/>`).join('');
+    // Keep every engine inside the panel on narrow screens, and draw its line from where it actually sits.
+    const xs = ens.map((b) => { const h = b.offsetWidth / 2 + 10; const x = Math.max(h, Math.min(W - h, +b.dataset.x! * W)); b.style.left = `${x}px`; return x; });
+    esvg.innerHTML = ens.map((b, i) => `<line x1="${xs[i]}" y1="${+b.dataset.y! * H}" x2="${W / 2}" y2="${H / 2}" stroke="${i === ei ? 'var(--ac)' : 'var(--line-2)'}" stroke-width="${i === ei ? 2 : 1.5}" class="${i === ei ? 'flow' : ''}"/>`).join('');
   };
   ens.forEach((b, i) => b.addEventListener('click', () => { ei = i; ens.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); edesc.textContent = b.dataset.d!; draw(); }));
   new ResizeObserver(draw).observe(eng);

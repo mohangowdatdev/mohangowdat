@@ -278,7 +278,7 @@ import Cover from '@/components/Cover.astro';
 
 <style>
   :global(.tplate) { margin-bottom: 32px; }
-  .dochead { padding: 140px 0 64px; border-bottom: 1px solid var(--line); background-color: var(--bg); }
+  .dochead { padding: clamp(112px, 11vw, 140px) 0 64px; border-bottom: 1px solid var(--line); background-color: var(--bg); }
   .crumbs { font-size: 12px; color: var(--soft); display: flex; gap: 8px; margin-bottom: 36px; }
   .crumbs a:hover { color: var(--ac); }
   .dh { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 48px; align-items: end; }

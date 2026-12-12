@@ -36,3 +36,4 @@ html.blueprint .xf .seg button[aria-pressed='true'] { color: #1b3bd6; }
   .xf-n { padding: 12px 16px 14px; }
   .xf-tag { margin-left: 0; }
 }
+@media (pointer: coarse) { .xf .seg button { min-height: 44px; } }

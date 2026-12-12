@@ -16,12 +16,12 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
       <div class="hbg" aria-hidden="true"></div>
       <div class="wrap hgrid">
         <div class="htxt">
-          <div class="idm"><span id="idav"><Avatar size={40} /></span><span class="mname"><Wordmark /></span></div>
           <div class="intro" id="intro">
+            <div class="idm"><span id="idav"><Avatar size={40} /></span><span class="mname"><Wordmark /></span></div>
             <span class="avail"><i aria-hidden="true"></i>{SITE.advisory}</span>
             <h1 class="hero-h" id="hero-h">I build the data and context layer <span class="serif">enterprise AI runs on.</span></h1>
             <p class="hsub">Governed, affordable and production-grade. I make Microsoft data estates AI-ready, from Synapse-era pipelines to a Fabric or Databricks foundation that Copilot and agents can actually use.</p>
-            <div class="hcta">
+            <div class="hcta btns">
               <a class="btn" href="/readiness">Take the readiness check <span class="arr" aria-hidden="true">→</span></a>
               <a class="btn ghost" href="/thesis">Read the thesis</a>
             </div>
@@ -113,7 +113,9 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   /* Captions are centred in the free space and the rail is pinned to the bottom, whatever the caption's length. */
   .htxt { display: grid; height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
   .intro, .caps { align-self: center; }
-  .idm { display: none; grid-row: 1; }
+  .idm { display: none; }
+  /* Lines the fit pass (script) drops on short screens so a caption never runs into the rail. */
+  :global(.fit-x) { display: none !important; }
   .intro, .caps { grid-area: 2 / 1; }
   .avail { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mute); margin-bottom: 24px; padding: 7px 14px 7px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); width: max-content; max-width: 100%; }
   .avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 4px var(--ac-2); animation: pu 2.4s infinite; }
@@ -124,7 +126,7 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   .hcta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
   .caps { list-style: none; margin: 0; padding: 0; display: grid; }
   /* Captions are scrubbed by the scroll (see render): the current one slides up and out as the next rises in. No timers. */
-  .cap { grid-area: 1 / 1; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+  .cap { grid-area: 1 / 1; align-self: start; opacity: 0; visibility: hidden; will-change: opacity, transform; }
   .lnum { font-size: 12.5px; font-weight: 500; color: var(--ac); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .lnum .ln { color: var(--soft); } .lnum .ln b { color: var(--ac); font-weight: 600; }
   .lnum .role { text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 10px; }
@@ -232,25 +234,35 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   .scrollhint i::after { content: ''; position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--ac); animation: sc 1.8s infinite; }
   @keyframes sc { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
   @media (max-height: 760px) and (min-width: 901px) { .crows div:nth-child(4) { display: none; } .cph { height: clamp(130px, 22vh, 200px); } }
+  /* Phones and small tablets: the stack on top, the words below, the rail at the foot.
+     The text row is as tall as its tallest caption (they share one cell), so it never changes size as you scroll;
+     the stack takes whatever height is left and scales to it, so it never slides under the nav.
+     The scene is as tall as the visible viewport (dvh), so no blank band opens when the browser bars collapse. */
   @media (max-width: 900px) {
     .pin { height: 500vh; }
-    .hgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34% 66%; gap: 0; padding-top: 80px; padding-bottom: 16px; align-items: stretch; }
-    .right { height: 100%; order: -1; }
+    .stick { height: 100dvh; }
+    .hgrid { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0; padding-top: 84px; padding-bottom: max(12px, env(safe-area-inset-bottom)); align-items: stretch; }
+    .right { order: -1; height: auto; min-height: 0; align-self: stretch; }
     .idcard { display: none; }
     :global(.js) .stage { opacity: 1; }
     :global(html:not(.js)) .stage { display: block; }
+    .stage { container-type: size; }
+    .iso { --s: min(300px, 52vw); top: calc(50% + var(--s) * 0.3); width: var(--s); }
+    @supports (container-type: size) { .iso { --s: min(300px, 52vw, 64cqh); } }
+    .pl { border-radius: calc(var(--s) * 0.11); }
+    .pl .nm { font-size: max(11px, calc(var(--s) * 0.08)); } .pl .ix { display: none; }
+    .pl .dc { gap: calc(var(--s) * 0.025); }
+    .pl .dc span { font-size: max(8px, calc(var(--s) * 0.05)); padding: 0.3em 0.6em; border-radius: 0.7em; white-space: nowrap; }
+    /* A small stack carries fewer labels, so they never spill off the plate. */
+    @container (max-height: 300px) { .pl .dc span:nth-child(n + 3) { display: none; } }
+    .htxt { height: auto; min-height: 0; grid-template-rows: auto auto auto; padding-top: 4px; }
+    .intro, .caps { align-self: start; }
     .idm { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .idm .mname { font-size: 19px; }
-    .iso { top: 62%; width: min(184px, 48vw); }
-    .pl .nm { font-size: 15px; } .pl .ix { display: none; }
-    .pl .dc span { font-size: 9.5px; padding: 3px 6px; }
-    /* Captions take the free space; the rail stays pinned to the bottom whatever the caption's length. */
-    .htxt { align-content: start; padding-top: 8px; height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
-    .caps { min-height: 0; }
     .hero-h { font-size: clamp(32px, 8.6vw, 46px); }
     .hsub { font-size: 15.5px; margin-top: 12px; }
-    .avail { margin-bottom: 12px; font-size: 12px; }
-    .hcta { margin-top: 16px; } .hcta .btn { min-height: 46px; font-size: 14px; padding: 0 16px; }
+    .avail { margin-bottom: 14px; font-size: 12.5px; padding: 5px 12px 5px 9px; }
+    .hcta { margin-top: 18px; gap: 8px; } .hcta .btn { min-height: 48px; font-size: 14.5px; padding: 0 18px; }
     .cap h2 { font-size: clamp(30px, 8.4vw, 40px); margin: 8px 0 8px; }
     .line { font-size: 15px; } .pts { margin-top: 10px; gap: 5px; } .pts li { font-size: 14px; }
     .spec { margin-top: 12px; } .spec .runs { display: none; } .spec div { grid-template-columns: 56px 1fr; } .sig { font-size: 11.5px; }
@@ -258,13 +270,26 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
     .core .line, .core .build, .core .spec, .core .pts li:nth-child(3), .core .role { display: none; }
     .core h2 { margin: 6px 0 6px; }
     .stmt { font-size: 20px; margin: -2px 0 8px; }
-    .stats { gap: 8px; margin-top: 10px; grid-template-columns: 1fr 1fr; } .future .stats { grid-template-columns: 1fr; }
-    .st { padding: 9px 11px; } .st b { font-size: 22px; } .st span { font-size: 11.5px; }
-    .rail { margin-top: 10px; gap: 5px; max-width: none; align-self: end; } .rail .rl { display: none; } .rail .tr { margin-bottom: 6px; }
+    .stats { gap: 8px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } .future .stats { grid-template-columns: 1fr; }
+    .st { padding: 10px 12px; } .st b { font-size: 22px; } .st span { font-size: 12px; }
+    .rail { margin-top: 18px; gap: 5px; max-width: none; } .rail .rl { display: none; } .rail .tr { margin-bottom: 6px; }
+    .rail button { padding-bottom: 0; }
+    .rail .rn { font-size: 11.5px; }
     .rail button.on .rn { font-weight: 700; }
     .meta, .scrollhint { display: none; }
   }
-  @media (max-width: 900px) and (max-height: 760px) { .hsub, .pts li:nth-child(3), .core .stmt { display: none; } }
+  /* Phones held sideways: too short to stack, so the words sit left and the stack right, as on a laptop. */
+  @media (max-width: 900px) and (orientation: landscape) and (max-height: 560px) {
+    .hgrid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); grid-template-rows: minmax(0, 1fr); gap: 20px; padding-top: 76px; }
+    .right { order: 0; }
+    .htxt { align-self: center; padding-top: 0; }
+    .idm { display: none; }
+    .hero-h { font-size: clamp(28px, 4.6vw, 40px); }
+    .cap h2 { font-size: clamp(26px, 4.4vw, 36px); }
+    .rail { margin-top: 12px; }
+  }
+  /* Without JavaScript there are no captions: keep the hero copy to what fits. */
+  @media (max-width: 900px) and (max-height: 760px) { :global(html:not(.js)) .hsub { display: none; } }
   /* Short laptop screens: keep the caption inside the frame. */
   @media (min-width: 901px) and (max-height: 820px) { .cap .voice, .core .line { display: none; } .cap h2 { margin: 8px 0 10px; } .pts { margin-top: 12px; } .spec { margin-top: 12px; } }
   @media (min-width: 901px) and (max-height: 700px) { .pts li:nth-child(3), .spec .runs, .build { display: none; } }
@@ -302,7 +327,36 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   let p = 0, cur = -2, running = false;
 
+  // Phones: the stack's size comes from the space left above the words (CSS), and the plate spacing follows it.
+  let isoW = 184;
+  const stick = document.getElementById('stick')!;
+  const hgrid = stick.querySelector<HTMLElement>('.hgrid')!;
+  const htxt = stick.querySelector<HTMLElement>('.htxt')!;
+  // What a caption gives up first when the screen is short, least important first. The heading, the figures
+  // and the first point always stay; the hero keeps its name, headline and main button.
+  const DROP = ['.pts li:nth-child(3)', '.hsub', '.spec', '.pts li:nth-child(2)', '.build', '.hcta .ghost', '.line', '.stmt', '.avail', '.stats .st:nth-child(2)'];
+  const boxes = [intro, ...caps];
+  const shown = (el: Element) => el.getClientRects().length > 0;
+  const fit = () => {
+    boxes.forEach((b) => b.querySelectorAll('.fit-x').forEach((el) => el.classList.remove('fit-x')));
+    if (innerWidth >= 900) return;
+    const cs = getComputedStyle(hgrid);
+    const room = hgrid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // Stacked, the stack keeps at least this much height and the words get the rest; side by side, the words get it all.
+    const side = cs.gridTemplateColumns.trim().split(/\s+/).length > 1;
+    const budget = side ? room : room - Math.max(150, stick.clientHeight * 0.27);
+    for (let guard = 0; guard < 60 && htxt.offsetHeight > budget; guard++) {
+      const tall = boxes.reduce((a, b) => (b.offsetHeight > a.offsetHeight ? b : a));
+      let cut: Element | undefined;
+      for (const sel of DROP) { cut = [...tall.querySelectorAll(sel)].find((el) => shown(el)); if (cut) break; }
+      if (!cut) break;
+      cut.classList.add('fit-x');
+    }
+  };
+
   const measure = () => {
+    fit();
+    isoW = iso.offsetWidth || isoW;
     stage.style.transform = ''; fades.forEach((f) => (f.style.transform = ''));
     // The stack grows out of the mini stack on the card.
     const st = stage.getBoundingClientRect(), sd = seed.getBoundingClientRect();
@@ -347,7 +401,7 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   }
 
   function render(v: number) {
-    const mob = innerWidth < 900, base0 = mob ? 22 : 46, spread = mob ? 5 : 34;
+    const mob = innerWidth < 900, base0 = mob ? isoW * 0.12 : 46, spread = mob ? isoW * 0.03 : 34;
     const h = clamp(v / INTRO, 0, 1), e = ease(h);
 
     // 1. The name leaves with the card; once the card is gone, the nav types it in.

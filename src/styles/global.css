@@ -78,6 +78,8 @@ button { cursor: pointer; }
 ::selection { background: var(--ac); color: #fff; }
 :focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; border-radius: 8px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
+/* The hidden attribute always wins over a component's display rule (filters, toggles, the trace runs). */
+[hidden] { display: none !important; }
 abbr[title] { text-decoration: underline dotted var(--line-2); text-underline-offset: 3px; cursor: help; }
 
 /* ── View transitions between pages (no JS) ─────────────────────────────── */
@@ -160,10 +162,24 @@ abbr[title] { text-decoration: underline dotted var(--line-2); text-underline-of
 .btn:hover .arr { transform: translateX(3px); }
 .btn.ghost { background: var(--paper); color: var(--ink); border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--ac-3); box-shadow: var(--shadow); }
-.btn.sm { min-height: 42px; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+.btn.sm { min-height: 44px; padding: 0 16px; font-size: 14px; border-radius: 12px; }
 .tone-dark .btn.ghost, .tone-blue .btn.ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
+/* A row of buttons. On phones each one that wraps takes the full width, so a stack reads as one column. */
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) { .btns > .btn { flex: 1 1 auto; } }
+/* Keyboard hints only where there is a keyboard; touch screens get the plain word. */
+.on-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .on-keys { display: none !important; } .on-touch { display: inline; } }
 .link { color: var(--ac); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.35s var(--ease); }
 .link:hover { background-size: 100% 1px; }
+/* Touch: standalone links and citations get a finger-sized hit area; links inside running text keep the line. */
+@media (pointer: coarse) {
+  .link:not(p .link, li .link, dd .link, td .link) { min-height: 44px; }
+  .cite { min-height: 32px; }
+  /* Breadcrumbs (PageHead, thesis, essays): each crumb is a full-height target; the row keeps its place. */
+  nav.crumbs.mono { align-items: center; margin-top: -12px; margin-bottom: 24px; }
+  nav.crumbs.mono a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 6px 11px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .tone-dark .chip { background: var(--dk-2); border-color: var(--dk-line); color: #d6d9e6; }

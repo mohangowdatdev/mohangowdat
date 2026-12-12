@@ -28,7 +28,7 @@ const year = new Date().getUTCFullYear();
         <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         <a href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
         <a href={SITE.github} rel="me noopener" target="_blank">GitHub</a>
-        <button type="button" data-cmdk-open class="k">Press <kbd class="mono">⌘K</kbd></button>
+        <button type="button" data-cmdk-open class="k"><span class="on-keys">Press <kbd class="mono">⌘K</kbd></span><span class="on-touch">Search the site</span></button>
       </span>
     </div>
     <p class="fine note">Figures are cited and dated, and reviewed every December. Content last reviewed {fmtDate(SITE.reviewed)}. Examples marked illustrative are not client data.</p>
@@ -55,9 +55,11 @@ const year = new Date().getUTCFullYear();
   .links { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
   .links a { min-height: 32px; display: inline-flex; align-items: center; }
   .links a:hover { color: #fff; }
-  .k { background: none; border: 0; color: #7f859b; font-size: 13px; padding: 0; display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
+  .k { background: none; border: 0; color: #7f859b; font-size: 13px; padding: 0; display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
+  .k .on-keys { display: inline-flex; gap: 6px; align-items: center; }
   .k kbd { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--dk-2); border: 1px solid var(--dk-line); color: #c3c6d4; }
   .note { margin-top: 18px; color: #6c7288; max-width: 760px; }
+  @media (pointer: coarse) { .cols ul { gap: 0; } .cols a, .links a { min-height: 44px; } }
   @media (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 560px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
