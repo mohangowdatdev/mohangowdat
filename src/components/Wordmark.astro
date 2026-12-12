@@ -1,4 +1,7 @@
 ---
-// The name lockup used in the nav and footer: the name, set large, over a small mono role line.
+// The name lockup: the name, set large, over a small mono role line (footer and hero card).
+// The nav shows the name alone (role={false}).
+interface Props { role?: boolean }
+const { role = true } = Astro.props;
 ---
-<span class="wm"><span class="wm-n">Mohan Gowda T</span><span class="wm-r">Data &amp; AI architect</span></span>
+<span class="wm"><span class="wm-n">Mohan Gowda T</span>{role && <span class="wm-r">Data &amp; AI architect</span>}</span>
