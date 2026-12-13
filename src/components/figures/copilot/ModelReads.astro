@@ -115,7 +115,7 @@ const ROWS = [
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.mr').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-fig="model-reads"] .mr').forEach((root) => {
     const btns = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
     const set = (s: string) => {
       if (root.dataset.state === s) return;

@@ -1,0 +1,289 @@
+---
+// Fig. 1: one question, one agent, one plan, run twice: on the raw estate and through a context
+// layer. Each step scores the reasoning and the context separately. Illustrative trace.
+import FigFrame from '../FigFrame.astro';
+
+type Step = { kind: string; call: string; res: string; r: string; c: string; ok: boolean; hit: number[]; layer?: boolean };
+// Estate drawn in the schematic: index -> table name.
+const TABLES = ['fin.margin_v2', 'sales.gm', 'ops.gm_old', 'sbx.gm_test', 'crm.customers', 'gold.margin'];
+// Four look-alikes on the first row; the CRM and the governed table below, between them.
+const POS = [[46, 150], [122, 150], [198, 150], [274, 150], [84, 206], [236, 206]];
+const RAW: Step[] = [
+  { kind: 'Plan', call: 'plan(question)', res: 'Find the gross margin measure, filter to the DACH region, restrict to last quarter, then compute.', r: 'A sound plan', c: 'Nothing to look up yet', ok: true, hit: [] },
+  { kind: 'Tool call', call: 'search_catalog("gross margin")', res: 'Four matches: fin.margin_v2, sales.gm, ops.gm_old and sbx.gm_test. No descriptions, no owners. It picks fin.margin_v2 because finance sounds authoritative.', r: 'A reasonable pick', c: 'Four look-alikes, and nothing says which one finance reports', ok: false, hit: [0, 1, 2, 3] },
+  { kind: 'Tool call', call: 'describe_table("fin.margin_v2")', res: '38 columns: gm_amt, gm_pct, rgn_cd, cust_id, period_key and more. No region called DACH.', r: 'Looks for a region mapping', c: 'DACH lives in people’s heads, not in the data', ok: false, hit: [0] },
+  { kind: 'Tool call', call: 'run_sql(join crm.customers where country in DE, AT, CH)', res: 'Maps DACH through the CRM’s customer country. Finance books DACH by billing entity, and 6% of customer ids do not match between the two systems.', r: 'A sensible join', c: 'The customer is not the same customer in both systems', ok: false, hit: [0, 4] },
+  { kind: 'Tool call', call: 'run_sql(sum(gm_amt) / sum(rev_amt), last quarter)', res: 'Returns 41.8%. fin.margin_v2 last refreshed 41 days ago. Nothing the agent can see says so.', r: 'Correct arithmetic', c: 'No freshness or lineage signal', ok: false, hit: [0] },
+  { kind: 'Answer', call: 'respond()', res: 'Gross margin in DACH last quarter was 41.8%.', r: 'Fluent and confident', c: 'Finance reports 38.2%. The answer names no definition, no source and no date', ok: false, hit: [] },
+];
+const CTX: Step[] = [
+  { kind: 'Plan', call: 'plan(question)', res: 'Find the gross margin measure, filter to the DACH region, restrict to last quarter, then compute.', r: 'The same plan', c: 'Nothing to look up yet', ok: true, hit: [], layer: true },
+  { kind: 'Tool call', call: 'list_metrics("gross margin")', res: 'One governed metric: Gross margin, finance definition v3, owner CFO office, also known as GM and GM %. Invoice margin and production margin are separate metrics.', r: 'Same intent', c: 'One metric to choose, with an owner', ok: true, hit: [], layer: true },
+  { kind: 'Tool call', call: 'resolve_entity("DACH")', res: 'Region DACH: billing entities in Germany, Austria and Switzerland, conformed across the ERP and the CRM.', r: 'Same intent', c: 'The entity is defined once, for every system', ok: true, hit: [], layer: true },
+  { kind: 'Tool call', call: 'check_freshness("Gross margin")', res: 'Refreshed today at 06:10. 12 tests passed. Lineage: ERP ledger to silver.gl to gold.margin.', r: 'A new step it can now take', c: 'Freshness and lineage are visible', ok: true, hit: [5], layer: true },
+  { kind: 'Tool call', call: 'query_metric("Gross margin", region="DACH", period="last quarter")', res: 'Runs as the person asking. Their row-level security allows DACH. Returns 38.2%.', r: 'Same arithmetic, done by the layer', c: 'Access is inherited from the person asking', ok: true, hit: [5], layer: true },
+  { kind: 'Answer', call: 'respond()', res: 'Gross margin in DACH last quarter was 38.2%, on the finance definition (v3, owner CFO office). Data refreshed at 06:10 today.', r: 'Fluent and confident', c: 'Definition, owner and freshness cited', ok: true, hit: [], layer: true },
+];
+const RUNS = [
+  { m: 'raw', label: 'Raw estate', steps: RAW },
+  { m: 'ctx', label: 'Through a context layer', steps: CTX },
+];
+const N = RAW.length;
+---
+<FigFrame n={1} name="agent-trace" title="One question, one agent, run twice" illustrative>
+  <div class="at" data-mode="raw" data-step={N}>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="What the agent works on">
+        <button type="button" data-m="raw" aria-pressed="true">Raw estate</button>
+        <button type="button" data-m="ctx" aria-pressed="false">Through a context layer</button>
+      </div>
+      <div class="go">
+        <button type="button" class="xbtn back" aria-label="Previous step"><span aria-hidden="true">←</span></button>
+        <button type="button" class="xbtn next">Next step <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+
+    <div class="q">
+      <span class="lbl">A regional finance lead asks the agent</span>
+      <p class="qt">“What was gross margin in DACH last quarter?”</p>
+      <span class="pos mono" aria-live="polite"></span>
+    </div>
+
+    <div class="body">
+      <div class="runs">
+        {RUNS.map((run) => (
+          <ol class="trace" data-m={run.m} aria-label={`Agent trace: ${run.label}`}>
+            <span class="mh lbl">{run.label}</span>
+            {run.steps.map((s, i) => (
+              <li class:list={[{ final: s.kind === 'Answer', bad: !s.ok }]} data-i={i + 1} data-hit={s.hit.join(',')} data-layer={s.layer ? '1' : ''}>
+                <span class="no mono">{String(i + 1).padStart(2, '0')}</span>
+                <div class="st">
+                  <span class="kind">{s.kind}</span>
+                  <code class="call">{s.call}</code>
+                  <p class="res">{s.res}</p>
+                  <div class="vv">
+                    <span class="v v-r"><i aria-hidden="true">✓</i>Reasoning: {s.r}</span>
+                    <span class:list={['v', 'v-c', { x: !s.ok }]}><i aria-hidden="true">{s.ok ? '✓' : '×'}</i>Context: {s.c}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ))}
+      </div>
+
+      <aside class="side" aria-hidden="true">
+        <svg class="sch" viewBox="0 0 320 234">
+          <text class="est" x="10" y="132">Estate</text>
+          <g class="ag">
+            <circle cx="160" cy="26" r="16" />
+            <circle class="dot" cx="160" cy="26" r="5" />
+            <text x="186" y="30">Agent</text>
+          </g>
+          <g class="wires">
+            {POS.map(([x, y], j) => <path class="w" data-j={j} d={`M160 42 C 160 ${y - 60}, ${x} ${y - 70}, ${x} ${y - 13}`} />)}
+          </g>
+          <g class="layer">
+            <rect x="14" y="82" width="292" height="34" rx="6" />
+            <text class="l-on" x="160" y="103" text-anchor="middle">Context layer · metrics, entities, freshness, access</text>
+            <text class="l-off" x="160" y="103" text-anchor="middle">No context layer</text>
+          </g>
+          {TABLES.map((t, j) => {
+            const [x, y] = POS[j];
+            return (
+              <g class="tb" data-j={j}>
+                <rect x={x - 25} y={y - 13} width="50" height="22" rx="3" />
+                <line x1={x - 25} y1={y - 6} x2={x + 25} y2={y - 6} />
+                <text x={x} y={y + 21} text-anchor="middle">{t}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <div class="lanes">
+          {['r', 'c'].map((k) => (
+            <div class={`lane lane-${k}`}>
+              <span class="lbl">{k === 'r' ? 'Reasoning' : 'Context'}</span>
+              <div class="cells">{Array.from({ length: N }, (_, i) => <i data-i={i + 1}></i>)}</div>
+            </div>
+          ))}
+        </div>
+        <p class="tally"></p>
+      </aside>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative tables, figures and trace. The model, the plan and the arithmetic are identical in both runs. Only the context changes, and with it the answer.</Fragment>
+</FigFrame>
+
+<style>
+  .at { display: grid; gap: 16px; }
+  .go { display: flex; gap: 8px; }
+  .back { width: 44px; padding: 0; justify-content: center; }
+  .back:disabled, .next:disabled { opacity: 0.4; pointer-events: none; }
+  .q { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  .q .lbl { flex-basis: 100%; }
+  .qt { flex: 1 1 260px; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.3; color: var(--ink); }
+  .pos { font: 500 12px/1.3 var(--mono); color: var(--soft); }
+  .body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .runs { display: grid; gap: 18px; }
+
+  .trace { display: grid; gap: 8px; }
+  .mh { display: none; }
+  .trace li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: border-color 0.35s var(--ease), opacity 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+  .no { font-size: 12px; color: var(--soft); padding-top: 2px; }
+  .st { display: grid; gap: 6px; min-width: 0; }
+  .kind { font: 500 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ac-ink); }
+  .call { justify-self: start; font: 500 12.5px/1.45 var(--mono); color: var(--ink); overflow-wrap: anywhere; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
+  .res { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .vv { display: flex; flex-wrap: wrap; gap: 6px; }
+  .v { display: inline-flex; align-items: baseline; gap: 6px; font: 500 11.5px/1.35 var(--mono); padding: 5px 9px; border-radius: 10px; color: var(--ac-ink); background: var(--ac-2); }
+  .v i { font-style: normal; font-weight: 700; }
+  .v-c.x { color: var(--co-ink); background: var(--co-2); }
+  .final { background: var(--ink) !important; border-color: var(--ink) !important; }
+  .final .res { font-size: 16.5px; line-height: 1.45; color: var(--paper); font-weight: 500; }
+  .final .call, .final .no { color: var(--paper); opacity: 0.7; }
+  .final .call { background: transparent; border-color: rgba(255, 255, 255, 0.25); }
+  .final .kind { color: var(--paper); opacity: 0.75; }
+  .final .v { background: rgba(255, 255, 255, 0.12); color: #c9d3ff; }
+  .final .v-c.x { background: rgba(232, 89, 12, 0.22); color: #ffb48a; }
+
+  .side { position: sticky; top: 110px; display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  .sch { width: 100%; height: auto; overflow: visible; }
+  .sch text { font: 500 8.5px var(--mono); fill: var(--soft); }
+  .sch .est { text-transform: uppercase; letter-spacing: 0.08em; font-size: 8px; }
+  .ag circle { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.5; }
+  .ag .dot { fill: var(--ac); stroke: none; }
+  .ag text { font-size: 10px; fill: var(--ink-2); }
+  .w { fill: none; stroke: var(--line-2); stroke-width: 1.1; stroke-dasharray: 2 4; transition: stroke 0.3s, opacity 0.3s; }
+  .w.on { stroke: var(--co); stroke-width: 1.8; stroke-dasharray: none; }
+  .layer rect { fill: none; stroke: var(--line-2); stroke-width: 1.2; stroke-dasharray: 4 4; transition: fill 0.4s, stroke 0.4s; }
+  .layer .l-on { display: none; fill: var(--ac-ink); font-size: 8px; }
+  .tb rect { fill: var(--paper); stroke: var(--soft); stroke-width: 1.1; transition: fill 0.3s, stroke 0.3s; }
+  .tb line { stroke: var(--soft); stroke-width: 1; }
+  .tb.on rect { fill: var(--co-2); stroke: var(--co); stroke-width: 1.6; }
+  .tb.on text { fill: var(--co-ink); }
+  /* Through the context layer the wires run through the lit plate and land on the governed source. */
+  .at[data-mode='ctx'] .layer rect { fill: var(--ac-2); stroke: var(--ac); stroke-dasharray: none; }
+  .at[data-mode='ctx'] .layer .l-on { display: inline; }
+  .at[data-mode='ctx'] .layer .l-off { display: none; }
+  .at[data-mode='ctx'] .w.on { stroke: var(--ac); }
+  .at[data-mode='ctx'] .tb.on rect { fill: var(--ac-2); stroke: var(--ac); }
+  .at[data-mode='ctx'] .tb.on text { fill: var(--ac-ink); }
+  .at[data-mode='ctx'] .tb:not(.on) { opacity: 0.45; }
+  .at[data-mode='ctx'] .ag circle:first-child { stroke: var(--ac); }
+
+  .lanes { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .lane { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 10px; }
+  .cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .cells i { height: 16px; border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 0.3s var(--ease); }
+  .cells i.ok { background: var(--ac); box-shadow: none; }
+  .cells i.no { background: var(--co); box-shadow: none; }
+  .tally { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); min-height: 2.9em; }
+  .tally :global(b) { font: 600 12.5px var(--mono); }
+  .tally :global(b.ok) { color: var(--ac-ink); }
+  .tally :global(b.no) { color: var(--co-ink); }
+
+  /* JavaScript on: one run at a time, revealed step by step. */
+  :global(.js) .at .trace:not(.cur-run) { display: none; }
+  :global(.js) .at .trace li.fut { opacity: 0.35; }
+  :global(.js) .at .trace li.fut .res, :global(.js) .at .trace li.fut .vv { display: none; }
+  :global(.js) .at .trace li.fut.final { background: var(--paper) !important; border-color: var(--line) !important; }
+  :global(.js) .at .trace li.fut.final .call, :global(.js) .at .trace li.fut.final .no, :global(.js) .at .trace li.fut.final .kind { color: var(--soft); }
+  :global(.js) .at .trace li.cur { border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-2); animation: at-in 0.45s var(--ease); }
+  :global(.js) .at .trace li.cur.bad:not(.final) { border-color: var(--co); box-shadow: 0 0 0 3px var(--co-2); }
+  @keyframes at-in { from { transform: translateY(4px); } }
+
+  /* Without JavaScript: both runs in full, one after the other, and no drawing. */
+  :global(html:not(.js)) .at .mh { display: block; margin-bottom: 2px; }
+  :global(html:not(.js)) .at .side, :global(html:not(.js)) .at .pos { display: none; }
+  :global(html:not(.js)) .at .body { grid-template-columns: minmax(0, 1fr); }
+
+  :global(html.blueprint) .at .final { background: #fff !important; border-color: #fff !important; }
+  :global(html.blueprint) .at .final .call { border-color: rgba(27, 59, 214, 0.3); }
+  :global(html.blueprint) .at .final .res, :global(html.blueprint) .at .final .call, :global(html.blueprint) .at .final .no, :global(html.blueprint) .at .final .kind { color: #1b3bd6; }
+  :global(html.blueprint) .at .final .v { background: rgba(27, 59, 214, 0.1); color: #1b3bd6; }
+  :global(html.blueprint) .at .final .v-c.x { background: var(--co); color: #fff; }
+  :global(html.blueprint) .at .v-c.x { background: var(--co); color: #fff; }
+  :global(html.blueprint) .at .cells i.ok { background: #fff; }
+
+  @media (max-width: 820px) {
+    .body { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+    .sch { max-width: 380px; justify-self: center; }
+    /* On phones only the current step shows; the lanes keep the history. */
+    :global(.js) .at .trace li:not(.cur) { display: none; }
+  }
+  @media (max-width: 480px) { .lane { grid-template-columns: 70px minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .at .trace li.cur { animation: none; } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-fig="agent-trace"] .at').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const back = root.querySelector<HTMLButtonElement>('.back')!;
+    const next = root.querySelector<HTMLButtonElement>('.next')!;
+    const pos = root.querySelector<HTMLElement>('.pos')!;
+    const tally = root.querySelector<HTMLElement>('.tally')!;
+    const wires = [...root.querySelectorAll<SVGPathElement>('.w')];
+    const tables = [...root.querySelectorAll<SVGGElement>('.tb')];
+    const runs = [...root.querySelectorAll<HTMLOListElement>('.trace')];
+    const laneR = [...root.querySelectorAll<HTMLElement>('.lane-r i')];
+    const laneC = [...root.querySelectorAll<HTMLElement>('.lane-c i')];
+    let mode = 'raw';
+    let step = 1;
+    let timer = 0;
+    const run = () => runs.find((r) => r.dataset.m === mode)!;
+    const steps = () => [...run().querySelectorAll<HTMLLIElement>('li')];
+    const N = steps().length;
+
+    const draw = () => {
+      root.dataset.mode = mode;
+      root.dataset.step = String(step);
+      seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
+      runs.forEach((r) => r.classList.toggle('cur-run', r.dataset.m === mode));
+      const li = steps();
+      li.forEach((el, i) => {
+        el.classList.toggle('cur', i + 1 === step);
+        el.classList.toggle('fut', i + 1 > step);
+      });
+      const cur = li[step - 1];
+      const hit = cur.dataset.hit ? cur.dataset.hit.split(',').map(Number) : [];
+      wires.forEach((w, j) => w.classList.toggle('on', hit.includes(j)));
+      tables.forEach((t, j) => t.classList.toggle('on', hit.includes(j)));
+      let bad = 0;
+      li.forEach((el, i) => {
+        const shown = i + 1 <= step;
+        laneR[i].className = shown ? 'ok' : '';
+        laneC[i].className = shown ? (el.classList.contains('bad') ? 'no' : 'ok') : '';
+        if (shown && el.classList.contains('bad')) bad++;
+      });
+      pos.textContent = `Step ${step} of ${N}`;
+      tally.innerHTML = bad
+        ? `Reasoning sound at <b class="ok">${step} of ${step}</b> steps. Context missing at <b class="no">${bad}</b>.`
+        : `Reasoning sound at <b class="ok">${step} of ${step}</b> steps. Context in place at <b class="ok">${step} of ${step}</b>.`;
+      back.disabled = step === 1;
+      next.disabled = step === N;
+    };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    next.addEventListener('click', () => { stop(); if (step < N) { step++; draw(); } });
+    back.addEventListener('click', () => { stop(); if (step > 1) { step--; draw(); } });
+    seg.forEach((b) => b.addEventListener('click', () => {
+      stop();
+      mode = b.dataset.m!;
+      step = 1;
+      draw();
+      if (!reduce) timer = window.setInterval(() => { if (step >= N) return stop(); step++; draw(); }, 1700);
+    }));
+    draw();
+
+    // Seen for the first time: play the raw run through on its own, then leave it to the reader.
+    if (!reduce) {
+      const io = new IntersectionObserver((es) => {
+        if (!es[0].isIntersecting) return;
+        io.disconnect();
+        timer = window.setInterval(() => { if (step >= N) return stop(); step++; draw(); }, 1900);
+      }, { threshold: 0.45 });
+      io.observe(root);
+    }
+  });
+</script>

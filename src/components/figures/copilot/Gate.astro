@@ -109,7 +109,7 @@ const N = CHECKS.length;
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.gt').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-fig="gate"] .gt').forEach((root) => {
     const boxes = [...root.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
     const bars = [...root.querySelectorAll<HTMLElement>('.meter i')];
     const cnt = root.querySelector<HTMLElement>('.cnt')!;

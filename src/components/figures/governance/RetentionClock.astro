@@ -1,0 +1,169 @@
+---
+// Fig. 5: will the evidence still exist when someone asks? Retention of each store on a log
+// time axis, against the Act's floors (logs at least six months; documentation ten years).
+// Platform defaults are cited; the decision-log setting is the reader's choice.
+import FigFrame from '../FigFrame.astro';
+const MAX = 4383; // 12 years, in days
+const pos = (d: number) => +((Math.log(d) / Math.log(MAX)) * 100).toFixed(2);
+const TICKS = [[1, '1 day'], [7, '1 wk'], [30, '1 mo'], [183, '6 mo'], [365, '1 yr'], [1096, '3 yr'], [3653, '10 yr']] as const;
+const FLOORS = [
+  { d: 183, t: 'Logs: at least 6 months', a: 'Art. 19, 26(6)' },
+  { d: 3653, t: 'Documentation: 10 years', a: 'Art. 18' },
+];
+const ROWS = [
+  { k: 'log', t: 'Your decision log', s: 'Retention you set', d: 30, floor: 183, pick: true },
+  { k: 'dbx', t: 'Databricks audit and lineage system tables', s: '395 days by default; 30 to 3,650 days if an admin sets it', d: 395, floor: 183 },
+  { k: 'pv', t: 'Purview audit, Standard (Fabric and Microsoft 365 activity)', s: '180 days by default; up to 10 years with an add-on licence', d: 180, floor: 183 },
+  { k: 'pack', t: 'Evidence pack, sealed at each release', s: 'Ten years in storage that cannot be edited', d: 3653, floor: 3653 },
+];
+const PICKS = [[30, '30 days'], [183, '6 months'], [730, '2 years'], [3653, '10 years']] as const;
+const start = 365;
+---
+<FigFrame n={5} name="retention-clock" title="Will the evidence still exist when someone asks?" illustrative sources={['ai-act-art-19', 'ai-act-art-18', 'dbx-system-tables', 'purview-audit-retention']}>
+  <div class="rc" style={`--c:${pos(start)}`}>
+    <div class="ctl">
+      <label class="sl">
+        <span class="lbl">An authority asks about a decision made</span>
+        <b class="ago mono" aria-live="polite">1 year ago</b>
+        <input type="range" min="0" max="1000" value={Math.round((Math.log(start) / Math.log(MAX)) * 1000)} aria-label="How long ago the decision was made" />
+      </label>
+      <span class="tally mono" aria-live="polite"></span>
+    </div>
+    <div class="chart">
+      <div class="axis" aria-hidden="true">
+        <span class="al"></span>
+        <div class="at">{TICKS.map(([d, t]) => <span style={`left:${pos(d)}%`}>{t}</span>)}</div>
+      </div>
+      {ROWS.map((r) => (
+        <div class="row" data-k={r.k} data-d={r.d} data-floor={r.floor}>
+          <div class="rl">
+            <b>{r.t}</b>
+            <span class="rs">{r.s}</span>
+            {r.pick && (
+              <div class="pick" role="group" aria-label="Decision log retention">
+                {PICKS.map(([d, t]) => <button type="button" data-d={d} aria-pressed={d === r.d ? 'true' : 'false'}>{t}</button>)}
+              </div>
+            )}
+          </div>
+          <div class="tr">
+            {FLOORS.map((f) => <i class="fl" style={`left:${pos(f.d)}%`}></i>)}
+            <span class="bar" style={`width:${pos(r.d)}%`}><span class="end"></span></span>
+            <i class="cur"></i>
+            <span class="st mono"></span>
+          </div>
+        </div>
+      ))}
+      <div class="legend">
+        {FLOORS.map((f) => <span><i aria-hidden="true"></i>{f.t} <em>{f.a}</em></span>)}
+      </div>
+    </div>
+  </div>
+  <Fragment slot="note">Logarithmic time axis. Platform defaults as documented by Microsoft in 2026; the decision-log setting is illustrative and yours to choose. The Act’s six months is a floor: keep logs as long as the system’s purpose requires, and longer where sector law, such as financial services rules, says so. Not legal advice.</Fragment>
+</FigFrame>
+
+<style>
+  .rc { display: grid; gap: 16px; }
+  .sl { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 4px 12px; flex: 1 1 320px; }
+  .sl .lbl { grid-column: 1 / -1; }
+  .ago { font-size: 22px; letter-spacing: -0.03em; color: var(--ink); grid-column: 1; }
+  .sl input { grid-column: 1 / -1; width: 100%; min-height: 44px; accent-color: var(--ac); cursor: pointer; }
+  .tally { font-size: 12.5px; color: var(--soft); text-align: right; }
+  .tally :global(b) { color: var(--co-ink); font-weight: 600; }
+  .tally.ok :global(b) { color: var(--ac-ink); }
+
+  .chart { display: grid; gap: 8px; }
+  .axis, .row { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); gap: 16px; align-items: center; }
+  .at { position: relative; height: 18px; }
+  .at span { position: absolute; top: 0; transform: translateX(-50%); font: 500 10.5px var(--mono); color: var(--soft); white-space: nowrap; }
+  .at span:first-child { transform: none; }
+  .at span:last-child { transform: translateX(-100%); }
+  .row { padding: 12px 0; border-top: 1px solid var(--line); }
+  .rl b { display: block; font-size: 14px; line-height: 1.3; color: var(--ink); font-weight: 600; }
+  .rs { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--mute); }
+  .pick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .pick button { min-height: 32px; padding: 0 9px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--paper); font: 500 11.5px/1 var(--mono); color: var(--mute); }
+  .pick button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .tr { position: relative; height: 34px; border-radius: 8px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .bar { position: absolute; left: 0; top: 9px; bottom: 9px; border-radius: 4px; background: var(--ac-3); transition: width 0.6s var(--ease), background-color 0.3s; }
+  .end { position: absolute; right: -1px; top: -5px; bottom: -5px; width: 2px; background: var(--ac); }
+  .row.short .bar { background: var(--co-2); box-shadow: inset 0 0 0 1px var(--co); }
+  .row.short .end { background: var(--co); }
+  .fl { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1.5px dashed var(--ink-2); }
+  .cur { position: absolute; top: -8px; bottom: -8px; left: calc(var(--c) * 1%); width: 2px; margin-left: -1px; background: var(--ink); z-index: 1; }
+  .st { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; padding: 3px 7px; border-radius: 999px; background: var(--paper); z-index: 2; }
+  .st:empty { display: none; }
+  .row.has .st { color: var(--ac-ink); }
+  .row.gone .st { color: var(--soft); }
+  .row.lost .st { color: #fff; background: var(--co); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--mute); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 0; height: 14px; border-left: 1.5px dashed var(--ink-2); }
+  .legend em { font: 500 11px var(--mono); font-style: normal; color: var(--soft); }
+  :global(html:not(.js)) .rc .cur, :global(html:not(.js)) .rc .pick, :global(html:not(.js)) .rc .ctl { display: none; }
+  :global(html.blueprint) .rc .bar { background: rgba(255, 255, 255, 0.35); }
+  :global(html.blueprint) .rc .end { background: #fff; }
+  :global(html.blueprint) .rc .cur { background: #fff; }
+  :global(html.blueprint) .rc .fl, :global(html.blueprint) .rc .legend i { border-color: #fff; }
+  :global(html.blueprint) .rc .pick button[aria-pressed='true'] { color: #1b3bd6; }
+  :global(html.blueprint) .rc .row.short .bar { background: rgba(232, 89, 12, 0.45); }
+  @media (max-width: 720px) {
+    .axis, .row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .axis .al { display: none; }
+    .at span:nth-child(2), .at span:nth-child(5), .at span:nth-child(6) { display: none; }
+  }
+  @media (pointer: coarse) { .pick button { min-height: 44px; padding: 0 12px; } }
+  @media (prefers-reduced-motion: reduce) { .rc .bar { transition: none; } }
+</style>
+
+<script>
+  const MAX = 4383;
+  const fmt = (d: number) => {
+    if (d < 1.5) return '1 day ago';
+    if (d < 14) return `${Math.round(d)} days ago`;
+    if (d < 60) return `${Math.round(d / 7)} weeks ago`;
+    if (d < 365 * 1.5) { const m = Math.round(d / 30.4); return m >= 12 ? '1 year ago' : `${m} ${m === 1 ? 'month' : 'months'} ago`; }
+    const y = Math.round(d / 365.25);
+    return `${y} years ago`;
+  };
+  document.querySelectorAll<HTMLElement>('[data-fig="retention-clock"] .rc').forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>('input[type=range]')!;
+    const ago = root.querySelector<HTMLElement>('.ago')!;
+    const tally = root.querySelector<HTMLElement>('.tally')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('.row')];
+    const pos = (d: number) => (Math.log(d) / Math.log(MAX)) * 100;
+    const u = () => {
+      const p = +input.value / 1000;
+      const days = Math.max(1, Math.pow(MAX, p));
+      root.style.setProperty('--c', String(p * 100));
+      ago.textContent = fmt(days);
+      let have = 0;
+      let lost = 0;
+      rows.forEach((r) => {
+        const keep = +r.dataset.d!;
+        const floor = +r.dataset.floor!;
+        const st = r.querySelector<HTMLElement>('.st')!;
+        const there = keep >= days;
+        // Lost: gone, although the Act's floor says it should still exist.
+        const isLost = !there && days <= floor;
+        r.classList.toggle('short', keep < floor);
+        r.classList.toggle('has', there);
+        r.classList.toggle('gone', !there && !isLost);
+        r.classList.toggle('lost', isLost);
+        st.textContent = there ? 'still there' : isLost ? 'gone too early' : 'gone';
+        if (there) have++;
+        if (isLost) lost++;
+      });
+      tally.innerHTML = lost ? `<b>${lost} of ${rows.length}</b> deleted before the Act’s floor` : `<b>${have} of ${rows.length}</b> stores still hold it`;
+      tally.classList.toggle('ok', !lost);
+    };
+    input.addEventListener('input', u);
+    root.querySelectorAll<HTMLButtonElement>('.pick button').forEach((b) => b.addEventListener('click', () => {
+      const row = b.closest<HTMLElement>('.row')!;
+      row.dataset.d = b.dataset.d!;
+      row.querySelector<HTMLElement>('.bar')!.style.width = `${pos(+b.dataset.d!)}%`;
+      row.querySelectorAll('.pick button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      u();
+    }));
+    u();
+  });
+</script>

@@ -1,0 +1,195 @@
+---
+// Fig. 2: adding a source, two ways. Metadata-driven, the change is one row in a control table
+// that CI validates; hand-built, it is a new set of files the team owns for good. Illustrative.
+import FigFrame from '../FigFrame.astro';
+
+const BASE = [
+  { src: 'ERP-1', obj: 'SALES_ORDERS', load: 'delta', wm: 'LAST_UPDATED', own: 'Finance ops' },
+  { src: 'ERP-1', obj: 'CUSTOMERS', load: 'delta', wm: 'LAST_UPDATED', own: 'Finance ops' },
+  { src: 'ERP-2', obj: 'GL_JOURNALS', load: 'delta', wm: 'POSTED_AT', own: 'Group finance' },
+];
+const ADD = [
+  { src: 'CRM', obj: 'accounts', load: 'delta', wm: 'modified_on', own: 'Sales ops' },
+  { src: 'WMS', obj: 'shipments', load: 'delta', wm: 'shipped_at', own: 'Supply chain' },
+  { src: 'ERP-3', obj: 'AR_INVOICES', load: 'delta', wm: 'LAST_UPDATED', own: 'Finance ops' },
+  { src: 'HRIS', obj: 'headcount', load: 'full', wm: 'none', own: 'People team' },
+  { src: 'Supplier', obj: 'price_list.csv', load: 'full', wm: 'none', own: 'Procurement' },
+  { src: 'ERP-2', obj: 'AP_PAYMENTS', load: 'delta', wm: 'PAID_AT', own: 'Group finance' },
+];
+const slug = (r: { src: string; obj: string }) => `${r.src}_${r.obj}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_+$/, '');
+const FILES = [
+  { p: 'pipelines/pl_ingest_{s}.json', n: 184 },
+  { p: 'notebooks/bronze_{s}.py', n: 96 },
+  { p: 'notebooks/silver_{s}.py', n: 121 },
+  { p: 'triggers/trg_{s}_nightly.json', n: 22 },
+  { p: 'alerts/alert_{s}_failure.json', n: 18 },
+];
+const LINES = FILES.reduce((a, f) => a + f.n, 0);
+const first = ADD[0];
+---
+<FigFrame n={2} name="add-source" title="Adding a source: one row, or one more pipeline to own" illustrative>
+  <div class="madd" data-k="1" data-files={JSON.stringify(FILES)} data-add={JSON.stringify(ADD)}>
+    <div class="ctl">
+      <button type="button" class="xbtn add">Add a source <span aria-hidden="true">+</span></button>
+      <button type="button" class="xbtn rst">Reset</button>
+    </div>
+
+    <div class="cols">
+      <section class="pr pr-m" aria-label="Metadata-driven pull request">
+        <header class="prh">
+          <span class="lbl">Metadata-driven · the pull request</span>
+          <span class="stat"><b class="m-files">1 file</b> · <b class="m-rows">+1 row</b> · <b>0 lines of new code</b></span>
+        </header>
+        <div class="file">config/control_table.csv</div>
+        <div class="tbl" role="table" aria-label="Control table">
+          <div class="tr th" role="row"><span role="columnheader">source</span><span role="columnheader">object</span><span role="columnheader">load</span><span role="columnheader">watermark</span><span role="columnheader">owner</span></div>
+          {BASE.map((r) => <div class="tr" role="row"><span role="cell">{r.src}</span><span role="cell">{r.obj}</span><span role="cell">{r.load}</span><span role="cell">{r.wm}</span><span role="cell">{r.own}</span></div>)}
+          <div class="tr add" role="row"><span role="cell">{first.src}</span><span role="cell">{first.obj}</span><span role="cell">{first.load}</span><span role="cell">{first.wm}</span><span role="cell">{first.own}</span></div>
+        </div>
+        <ul class="ci" aria-label="Automatic checks">
+          <li>Row matches the schema</li>
+          <li>Owner named</li>
+          <li>Watermark column exists in source</li>
+          <li>Target name is unique</li>
+        </ul>
+        <p class="eff">Reviewed in minutes. Runs on the next schedule with the same logging, retries and replay as every other source.</p>
+      </section>
+
+      <section class="pr pr-h" aria-label="Hand-built pull request">
+        <header class="prh">
+          <span class="lbl">Hand-built · the pull request</span>
+          <span class="stat"><b class="h-files">{FILES.length} files</b> · <b class="h-lines">+{LINES} lines</b> of new code</span>
+        </header>
+        <ul class="tree">
+          {FILES.map((f) => <li><span class="fp">{f.p.replace('{s}', slug(first))}</span><span class="fn">+{f.n}</span></li>)}
+        </ul>
+        <ul class="risk">
+          <li>Retries, logging and replay: as this author wrote them</li>
+          <li>Tests: none in this change</li>
+          <li>Owner: whoever built it</li>
+        </ul>
+        <p class="eff">Reviewed line by line. Maintained for as long as the source exists, by whoever is still on the team.</p>
+      </section>
+    </div>
+
+    <div class="tally" aria-live="polite">
+      <span class="lbl">Running total</span>
+      <p><b class="t-n">1 source</b> added. Metadata-driven: <b class="t-m">1 file changed, 1 row</b>. Hand-built: <b class="t-h">{FILES.length} new files, {LINES.toLocaleString('en-GB')} lines</b> to own.</p>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative file names and line counts for a typical hand-built ingestion pipeline. The checks in the metadata-driven change run automatically in CI before anyone reviews it.</Fragment>
+</FigFrame>
+
+<style>
+  .madd { display: grid; gap: 16px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .pr { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  .pr-m { box-shadow: inset 0 3px 0 var(--ac); }
+  .pr-h { box-shadow: inset 0 3px 0 var(--co); }
+  .prh { display: grid; gap: 4px; }
+  .stat { font: 500 12.5px/1.4 var(--mono); color: var(--mute); }
+  .pr-m .stat b { color: var(--ac-ink); font-weight: 600; }
+  .pr-h .stat b { color: var(--co-ink); font-weight: 600; }
+  .file { font: 500 11.5px/1 var(--mono); color: var(--ink-2); padding: 8px 10px; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--bg); margin-bottom: -10px; }
+  .tbl { display: grid; border: 1px solid var(--line); border-radius: 0 0 10px 10px; overflow-x: auto; font: 500 11.5px/1.3 var(--mono); }
+  .tbl :global(.tr) { display: grid; grid-template-columns: 0.75fr 1.35fr 0.6fr 1.2fr 1.05fr; gap: 8px; padding: 7px 10px 7px 22px; border-top: 1px solid var(--line); color: var(--mute); position: relative; min-width: 400px; }
+  .tbl :global(.tr span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tbl :global(.th) { border-top: 0; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; }
+  .tbl :global(.tr.add) { color: var(--ac-ink); background: var(--ac-2); }
+  .tbl :global(.tr.add::before) { content: '+'; position: absolute; left: 8px; top: 7px; font-weight: 700; color: var(--ac); }
+  .tbl :global(.tr.add.new) { animation: as-in 0.6s var(--ease) both; }
+  @keyframes as-in { from { opacity: 0; transform: translateY(-6px); background: var(--ac-3); } }
+  .ci { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ci li { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 var(--mono); padding: 6px 9px; border-radius: 999px; color: var(--ac-ink); background: var(--ac-2); }
+  .ci li::before { content: ''; width: 8px; height: 5px; border-left: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg) translate(1px, -1px); }
+  .madd.checking .ci li { animation: as-ck 0.5s var(--ease) both; }
+  .madd.checking .ci li:nth-child(2) { animation-delay: 0.15s; }
+  .madd.checking .ci li:nth-child(3) { animation-delay: 0.3s; }
+  .madd.checking .ci li:nth-child(4) { animation-delay: 0.45s; }
+  @keyframes as-ck { from { opacity: 0.2; transform: scale(0.94); } }
+  .tree { display: grid; border: 1px solid var(--line); border-radius: 10px; font: 500 11.5px/1.3 var(--mono); max-height: 248px; overflow-y: auto; }
+  .tree :global(li) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .tree :global(li:first-child) { border-top: 0; }
+  .tree :global(.fp) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree :global(.fp::before) { content: '+ '; color: var(--co); font-weight: 700; }
+  .tree :global(.fn) { color: var(--co-ink); }
+  .tree :global(li.new) { animation: as-in 0.6s var(--ease) both; }
+  .risk { display: grid; gap: 5px; }
+  .risk li { position: relative; padding-left: 16px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .risk li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 7px; height: 7px; transform: rotate(45deg); border: 1.4px solid var(--co); }
+  .eff { font-size: 13px; line-height: 1.45; color: var(--mute); }
+  .tally { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; background: var(--ink); color: var(--paper); }
+  .tally .lbl { color: inherit; opacity: 0.65; }
+  .tally p { font-size: 15.5px; line-height: 1.5; }
+  .tally b { font-family: var(--mono); font-weight: 500; letter-spacing: -0.01em; }
+  .t-h { color: #ffb38a; }
+  .t-m { color: #a9bbff; }
+  .add[disabled] { opacity: 0.5; cursor: not-allowed; }
+  :global(html.blueprint) .madd .tally { color: #1b3bd6; }
+  :global(html.blueprint) .madd .t-h { color: #b8460a; }
+  :global(html.blueprint) .madd .t-m { color: #1b3bd6; }
+  :global(html.blueprint) .madd .tbl :global(.tr.add::before) { color: #fff; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .madd .tbl :global(.tr.add.new), .madd .tree :global(li.new), .madd.checking .ci li { animation: none; } }
+</style>
+
+<script>
+  type Row = { src: string; obj: string; load: string; wm: string; own: string };
+  const slug = (r: Row) => `${r.src}_${r.obj}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_+$/, '');
+  const fmt = (v: number) => v.toLocaleString('en-GB');
+  document.querySelectorAll<HTMLElement>('[data-fig="add-source"] .madd').forEach((root) => {
+    const ADD: Row[] = JSON.parse(root.dataset.add!);
+    const FILES: { p: string; n: number }[] = JSON.parse(root.dataset.files!);
+    const PER = FILES.reduce((a, f) => a + f.n, 0);
+    const tbl = root.querySelector<HTMLElement>('.tbl')!;
+    const tree = root.querySelector<HTMLElement>('.tree')!;
+    const add = root.querySelector<HTMLButtonElement>('.add')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    let k = 1;
+    const update = () => {
+      q('.m-rows').textContent = `+${k} ${k === 1 ? 'row' : 'rows'}`;
+      q('.h-files').textContent = `${k * FILES.length} files`;
+      q('.h-lines').textContent = `+${fmt(k * PER)} lines`;
+      q('.t-n').textContent = `${k} ${k === 1 ? 'source' : 'sources'}`;
+      q('.t-m').textContent = `1 file changed, ${k} ${k === 1 ? 'row' : 'rows'}`;
+      q('.t-h').textContent = `${k * FILES.length} new files, ${fmt(k * PER)} lines`;
+      add.disabled = k >= ADD.length;
+      add.firstChild!.textContent = k >= ADD.length ? 'All six added ' : 'Add a source ';
+    };
+    const push = (r: Row) => {
+      const row = document.createElement('div');
+      row.className = 'tr add new';
+      row.setAttribute('role', 'row');
+      [r.src, r.obj, r.load, r.wm, r.own].forEach((v) => {
+        const s = document.createElement('span');
+        s.setAttribute('role', 'cell');
+        s.textContent = v;
+        row.append(s);
+      });
+      tbl.append(row);
+      FILES.forEach((f) => {
+        const li = document.createElement('li');
+        li.className = 'new';
+        li.innerHTML = `<span class="fp"></span><span class="fn">+${f.n}</span>`;
+        li.querySelector('.fp')!.textContent = f.p.replace('{s}', slug(r));
+        tree.prepend(li);
+      });
+      root.classList.remove('checking');
+      void root.offsetWidth;
+      root.classList.add('checking');
+    };
+    add.addEventListener('click', () => {
+      if (k >= ADD.length) return;
+      push(ADD[k]);
+      k++;
+      update();
+    });
+    q('.rst').addEventListener('click', () => {
+      tbl.querySelectorAll('.tr.add').forEach((r, i) => { if (i > 0) r.remove(); });
+      [...tree.children].slice(0, tree.children.length - FILES.length).forEach((li) => li.remove());
+      k = 1;
+      update();
+    });
+    update();
+  });
+</script>

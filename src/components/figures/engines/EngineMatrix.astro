@@ -1,0 +1,215 @@
+---
+// Fig. 3: who reads and writes whose tables, as of December 2026. Each arrow runs from the engine
+// doing the reading or writing to the catalogue that owns the table. Cited, not illustrative.
+import FigFrame from '../FigFrame.astro';
+import { SOURCES, type SourceId } from '@/data/sources';
+
+type NodeId = 'F' | 'S' | 'D' | 'O';
+const NODES: Record<NodeId, { name: string; sub: string; x: number; y: number }> = {
+  F: { name: 'Microsoft Fabric', sub: 'OneLake', x: 92, y: 52 },
+  S: { name: 'Snowflake', sub: 'Horizon Catalog', x: 328, y: 52 },
+  D: { name: 'Databricks', sub: 'Unity Catalog', x: 328, y: 282 },
+  O: { name: 'Other Iceberg engines', sub: 'Spark · Trino · DuckDB', x: 92, y: 282 },
+};
+type Kind = 'read' | 'write' | 'access';
+type Item = { from: NodeId; to: NodeId; kind: Kind; status: 'GA' | 'Preview' | 'Beta'; date: string; what: string; via: string; src: SourceId };
+const ITEMS: Item[] = [
+  { from: 'F', to: 'S', kind: 'read', status: 'GA', date: 'Jan 2026', what: 'Fabric queries Snowflake-managed Iceberg tables', via: 'Connect a Snowflake database to Fabric; Fabric creates an item for its tables.', src: 'snowflake-fabric-ga' },
+  { from: 'S', to: 'F', kind: 'read', status: 'GA', date: 'Jan 2026', what: 'Snowflake queries OneLake tables', via: 'A REST catalog integration for OneLake table APIs.', src: 'snowflake-fabric-ga' },
+  { from: 'O', to: 'F', kind: 'read', status: 'GA', date: 'Sep 2025', what: 'Fabric engines read Iceberg tables in OneLake as Delta', via: 'OneLake metadata virtualisation writes a Delta log beside the Iceberg metadata, and the reverse for Delta tables.', src: 'ms-snowflake-openness-2025' },
+  { from: 'O', to: 'D', kind: 'write', status: 'GA', date: 'May 2026', what: 'Any Iceberg engine reads and writes managed Iceberg tables', via: 'Unity Catalog’s Iceberg REST Catalog, which hands out storage credentials that expire after an hour.', src: 'databricks-iceberg-v3-ga' },
+  { from: 'O', to: 'D', kind: 'read', status: 'GA', date: 'Sep 2026', what: 'Iceberg clients read Databricks Delta tables', via: 'Iceberg reads, formerly UniForm: Iceberg metadata generated beside the Delta log. Read only.', src: 'databricks-iceberg-reads' },
+  { from: 'D', to: 'O', kind: 'read', status: 'GA', date: 'May 2026', what: 'Databricks reads Iceberg tables other catalogues own', via: 'Foreign Iceberg tables in Unity Catalog, with credential vending. Read only in Databricks.', src: 'databricks-iceberg-v3-ga' },
+  { from: 'S', to: 'D', kind: 'write', status: 'GA', date: 'Apr 2026', what: 'Snowflake writes to Unity Catalog Iceberg tables on Azure', via: 'A catalog integration for Unity Catalog and an external volume on Azure storage.', src: 'snowflake-uc-azure-writes' },
+  { from: 'S', to: 'O', kind: 'write', status: 'GA', date: 'Oct 2025', what: 'Snowflake reads and writes tables in other Iceberg catalogues', via: 'Catalog-linked databases: INSERT, UPDATE, DELETE and MERGE on externally managed tables.', src: 'snowflake-cld-writes-ga' },
+  { from: 'O', to: 'S', kind: 'write', status: 'GA', date: 'Oct 2026', what: 'External engines read and write Iceberg tables through Horizon', via: 'The Horizon Iceberg REST Catalog API. Snowflake role-based access control applies.', src: 'snowflake-horizon-irc-ga' },
+  { from: 'O', to: 'S', kind: 'access', status: 'Preview', date: 'Oct 2026', what: 'Snowflake data protection policies apply to external engines', via: 'Access through Horizon to tables that carry a Snowflake data protection policy.', src: 'snowflake-horizon-irc-ga' },
+  { from: 'O', to: 'D', kind: 'access', status: 'Beta', date: 'May 2026', what: 'Unity Catalog attribute-based access control applies to external engines', via: 'Cross-engine attribute-based access control through the Iceberg REST Catalog.', src: 'databricks-iceberg-v3-ga' },
+];
+
+// Arrows: quadratic curves between node centres, fanned out when several share a pair,
+// trimmed to the node boxes so the arrowheads land on the edge.
+const HW = 78, HH = 27;
+const pairKey = (a: NodeId, b: NodeId) => [a, b].sort().join('');
+const groups: Record<string, number[]> = {};
+ITEMS.forEach((it, i) => (groups[pairKey(it.from, it.to)] ??= []).push(i));
+const trim = (px: number, py: number, dx: number, dy: number, pad: number) => {
+  const s = Math.min(HW / Math.abs(dx || 1e-6), HH / Math.abs(dy || 1e-6));
+  const L = Math.hypot(dx, dy);
+  return { x: px + dx * s + (dx / L) * pad, y: py + dy * s + (dy / L) * pad };
+};
+const EDGES = ITEMS.map((it, i) => {
+  const key = pairKey(it.from, it.to);
+  const g = groups[key];
+  const k = g.indexOf(i) - (g.length - 1) / 2;
+  const [A, B] = key.split('') as NodeId[];
+  const a = NODES[A], b = NODES[B];
+  const L = Math.hypot(b.x - a.x, b.y - a.y);
+  const nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L;
+  const p = NODES[it.from], q = NODES[it.to];
+  const off = k * 34;
+  const cx = (p.x + q.x) / 2 + nx * off, cy = (p.y + q.y) / 2 + ny * off;
+  const s = trim(p.x, p.y, cx - p.x, cy - p.y, 3);
+  const e = trim(q.x, q.y, cx - q.x, cy - q.y, 6);
+  const mx = 0.25 * s.x + 0.5 * cx + 0.25 * e.x, my = 0.25 * s.y + 0.5 * cy + 0.25 * e.y;
+  return { d: `M${s.x.toFixed(1)} ${s.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`, mx, my };
+});
+const count = (st: string) => ITEMS.filter((i) => i.status === st).length;
+---
+<FigFrame n={3} name="engine-matrix" title="Who reads and writes whose tables, as of December 2026" sources={[...new Set(ITEMS.map((i) => i.src))]}>
+  <div class="em" data-k="all">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-k="all" aria-pressed="true">All</button>
+        <button type="button" data-k="read" aria-pressed="false">Reads</button>
+        <button type="button" data-k="write" aria-pressed="false">Writes</button>
+        <button type="button" data-k="access" aria-pressed="false">Access rules</button>
+      </div>
+      <span class="tally mono"><b>{count('GA')}</b> generally available · <b class="pv">{count('Preview') + count('Beta')}</b> preview or beta</span>
+    </div>
+    <div class="grid">
+      <div class="map">
+        <svg viewBox="0 0 420 334" role="img" aria-label="Four platforms connected by arrows. Fabric and Snowflake read each other's tables. Other Iceberg engines read and write Databricks and Snowflake tables through their Iceberg REST catalogues. The access-rule arrows are still in preview or beta.">
+          <defs>
+            <marker id="em-ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-ga" /></marker>
+            <marker id="em-pv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-pv" /></marker>
+          </defs>
+          {EDGES.map((e, i) => {
+            const it = ITEMS[i];
+            const pv = it.status !== 'GA';
+            return (
+              <g class:list={['ed', { pv }]} data-i={i} data-k={it.kind}>
+                <path class="hit" d={e.d} />
+                <path class="ln" d={e.d} marker-end={`url(#${pv ? 'em-pv' : 'em-ga'})`} />
+                <circle cx={e.mx} cy={e.my} r="9" />
+                <text x={e.mx} y={e.my + 3.5} text-anchor="middle">{i + 1}</text>
+              </g>
+            );
+          })}
+          {(Object.keys(NODES) as NodeId[]).map((id) => {
+            const n = NODES[id];
+            return (
+              <g class="nd">
+                <rect x={n.x - HW} y={n.y - HH} width={HW * 2} height={HH * 2} rx="11" />
+                <text class="nn" x={n.x} y={n.y - 2} text-anchor="middle">{n.name}</text>
+                <text class="ns" x={n.x} y={n.y + 14} text-anchor="middle">{n.sub}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <p class="legend"><span class="l-ga">Generally available</span><span class="l-pv">Preview or beta</span><span class="l-dir">Arrow: from the engine to the catalogue that owns the table</span></p>
+      </div>
+      <ol class="list">
+        {ITEMS.map((it, i) => (
+          <li data-i={i} data-k={it.kind}>
+            <button type="button" aria-pressed="false">
+              <span class="no mono">{i + 1}</span>
+              <span class="tx">
+                <b>{it.what}</b>
+                <span class="via">{it.via}</span>
+              </span>
+            </button>
+            <span class="mt mono"><span class:list={['pill', { pv: it.status !== 'GA' }]}>{it.status}</span>{it.date} · {it.kind === 'access' ? 'Access rules' : it.kind === 'write' ? 'Read and write' : 'Read'} · <a href={SOURCES[it.src].url} target="_blank" rel="noopener">{SOURCES[it.src].publisher}</a></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <Fragment slot="note">Status as each vendor states it in its release notes or documentation, checked on 13 December 2026. General availability means supported for production; preview and beta can still change. Regions, clouds and editions vary; check the source before you design around a row.</Fragment>
+</FigFrame>
+
+<style>
+  .em { display: grid; gap: 16px; }
+  .tally { font-size: 12px; color: var(--soft); }
+  .tally b { color: var(--ac-ink); font-weight: 600; }
+  .tally b.pv { color: var(--co-ink); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .map { position: sticky; top: 110px; display: grid; gap: 10px; padding: 10px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .nd rect { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.3; }
+  .nn { font: 650 12px var(--sans); fill: var(--ink); letter-spacing: -0.01em; }
+  .ns { font: 500 9.5px var(--mono); fill: var(--soft); letter-spacing: 0.03em; }
+  .ed { cursor: pointer; transition: opacity 0.3s var(--ease); }
+  .ed .hit { fill: none; stroke: transparent; stroke-width: 14; }
+  .ed .ln { fill: none; stroke: var(--ac); stroke-width: 1.5; transition: stroke-width 0.25s; }
+  .ed.pv .ln { stroke: var(--co); stroke-dasharray: 4 3.5; }
+  .ed circle { fill: var(--paper); stroke: var(--ac); stroke-width: 1.2; transition: fill 0.25s; }
+  .ed.pv circle { stroke: var(--co); }
+  .ed text { font: 600 9.5px var(--mono); fill: var(--ac-ink); pointer-events: none; }
+  .ed.pv text { fill: var(--co-ink); }
+  .mk-ga { fill: var(--ac); }
+  .mk-pv { fill: var(--co); }
+  .ed.on .ln { stroke-width: 2.8; }
+  .ed.on circle { fill: var(--ac); }
+  .ed.on text { fill: #fff; }
+  .ed.pv.on circle { fill: var(--co); }
+  .em.focus .ed:not(.on) { opacity: 0.22; }
+  .ed.off { opacity: 0.12; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 500 11px/1.4 var(--mono); color: var(--soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .l-ga::before, .l-pv::before { content: ''; width: 18px; border-top: 2px solid var(--ac); }
+  .l-pv::before { border-top: 2px dashed var(--co); }
+
+  .list { display: grid; gap: 7px; }
+  .list li[hidden] { display: none; }
+  .list li { display: grid; gap: 4px; padding: 0 12px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: border-color 0.25s var(--ease), background-color 0.25s var(--ease); }
+  .list li:hover, .list li:has(button[aria-pressed='true']) { border-color: var(--ac); background: var(--ac-2); }
+  .list button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 10px 0 0; text-align: left; border: 0; background: transparent; color: var(--ink-2); }
+  .list button:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; border-radius: 8px; }
+  .no { width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 1.2px solid var(--line-2); display: grid; place-items: center; font-size: 11px; color: var(--ink-2); }
+  .tx { display: grid; gap: 3px; }
+  .tx b { font-size: 14.5px; line-height: 1.35; color: var(--ink); font-weight: 650; }
+  .via { font-size: 13px; line-height: 1.45; color: var(--mute); }
+  .mt { margin-left: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; color: var(--soft); }
+  .mt a { color: var(--mute); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
+  .mt a:hover { color: var(--ac-ink); }
+  .pill { padding: 3px 7px; border-radius: 999px; background: var(--ac-2); color: var(--ac-ink); font-weight: 600; letter-spacing: 0.04em; }
+  .pill.pv { background: var(--co-2); color: var(--co-ink); }
+
+  :global(html:not(.js)) .em .tally { display: none; }
+  :global(html.blueprint) .em .ed.on text { fill: #1b3bd6; }
+  :global(html.blueprint) .em .pill.pv { color: #fff; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .map { position: static; max-width: 460px; width: 100%; margin: 0 auto; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fig="engine-matrix"] .em').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const edges = [...root.querySelectorAll<SVGGElement>('.ed')];
+    const items = [...root.querySelectorAll<HTMLLIElement>('.list li')];
+    let sel = -1;
+    const show = (i: number) => {
+      root.classList.toggle('focus', i >= 0);
+      edges.forEach((e) => e.classList.toggle('on', +e.dataset.i! === i));
+    };
+    const pick = (i: number) => {
+      sel = sel === i ? -1 : i;
+      items.forEach((li) => li.querySelector('button')!.setAttribute('aria-pressed', String(+li.dataset.i! === sel)));
+      show(sel);
+    };
+    const filter = (k: string) => {
+      root.dataset.k = k;
+      seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+      const ok = (el: HTMLElement | SVGGElement) => k === 'all' || el.dataset.k === k;
+      items.forEach((li) => (li.hidden = !ok(li)));
+      edges.forEach((e) => e.classList.toggle('off', !ok(e)));
+      if (sel >= 0 && !ok(items[sel])) pick(sel);
+    };
+    seg.forEach((b) => b.addEventListener('click', () => filter(b.dataset.k!)));
+    items.forEach((li) => {
+      const i = +li.dataset.i!;
+      const b = li.querySelector('button')!;
+      b.addEventListener('click', () => pick(i));
+      li.addEventListener('mouseenter', () => { if (sel < 0) show(i); });
+      li.addEventListener('mouseleave', () => { if (sel < 0) show(-1); });
+    });
+    edges.forEach((e) => e.addEventListener('click', () => {
+      const i = +e.dataset.i!;
+      pick(i);
+      if (sel === i) items[i].scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
+  });
+</script>

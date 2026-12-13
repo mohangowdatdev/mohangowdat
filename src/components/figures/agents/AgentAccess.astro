@@ -1,0 +1,188 @@
+---
+// Fig. 4: two ways for an agent to reach the estate. A service account on raw tables gives every
+// person the account's reach; a governed interface runs as the person asking. Illustrative estate.
+import FigFrame from '../FigFrame.astro';
+const AREAS = ['Finance DACH', 'Finance UK', 'Finance Nordics', 'Sales DACH', 'Sales UK', 'Pricing', 'HR salaries', 'HR reviews', 'Customer contacts', 'Supplier contracts', 'Board pack', 'Payroll'];
+const WHO = [
+  { name: 'Regional finance lead, DACH', id: 'a.weber', allow: [0, 3, 5] },
+  { name: 'Sales representative, UK', id: 'j.patel', allow: [4, 5, 8] },
+  { name: 'Contract analyst, six-week project', id: 'ext.k.lund', allow: [4] },
+];
+---
+<FigFrame n={4} name="agent-access" title="Two routes to the same estate" illustrative sources={['owasp-excessive-agency', 'mcp-security-practices']}>
+  <div class="ax" data-mode="raw" data-who="0" data-allow={WHO.map((w) => w.allow.join(',')).join('|')}>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="How the agent reaches the data">
+        <button type="button" data-m="raw" aria-pressed="true">Service account</button>
+        <button type="button" data-m="gov" aria-pressed="false">Governed interface</button>
+      </div>
+      <div class="seg who" role="group" aria-label="Who is asking">
+        {WHO.map((w, i) => <button type="button" data-w={i} aria-pressed={i === 0 ? 'true' : 'false'}>{['Finance lead', 'Sales rep', 'Contractor'][i]}</button>)}
+      </div>
+    </div>
+
+    <div class="chain">
+      <div class="nd person">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4.5 4.5-6.5 8-6.5s6.5 2 8 6.5" /></svg>
+        <span class="lbl">Asking</span>
+        {WHO.map((w, i) => <b class="wn" data-w={i}>{w.name}</b>)}
+      </div>
+      <span class="cn" aria-hidden="true"><i></i></span>
+      <div class="nd agent">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle class="d" cx="12" cy="12" r="3" /></svg>
+        <span class="lbl">Agent</span>
+        <b>Same model, same prompt</b>
+      </div>
+      <span class="cn" aria-hidden="true"><i></i></span>
+      <div class="nd gw">
+        <span class="lbl m-raw">Service account</span>
+        <span class="lbl m-gov">MCP server over governed metrics</span>
+        <code class="m-raw">svc_agent_prod · read on every schema</code>
+        <code class="m-gov">token issued for this server · runs as the asker</code>
+        <ul class="tools">
+          <li class="m-raw">run_sql(any query)</li>
+          <li class="m-gov">list_metrics</li><li class="m-gov">query_metric</li><li class="m-gov">explain_metric</li>
+        </ul>
+      </div>
+    </div>
+    <span class="down" aria-hidden="true"><i></i></span>
+
+    <div class="estate">
+      <span class="lbl">The estate · 12 subject areas</span>
+      <ul class="areas">
+        {AREAS.map((a, i) => (
+          <li data-i={i}>
+            <span class="an">{a}</span>
+            <svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" /><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" /></svg>
+          </li>
+        ))}
+      </ul>
+      <div class="key mono"><span class="k k-ok">Reachable and allowed</span><span class="k k-x">Reachable, not allowed</span><span class="k k-no">Out of reach</span></div>
+    </div>
+
+    <div class="read" aria-live="polite">
+      <p class="reach"><b class="rn mono">12 of 12</b> <span class="rt">areas reachable through the agent, <b class="bad">9</b> of them beyond what this person may see.</span></p>
+      <p class="audit"><span class="lbl">Audit log</span><code class="al">svc_agent_prod  SELECT * FROM hr.salaries</code></p>
+    </div>
+    <div class="nojs">
+      <p><b>Service account.</b> Every person who talks to the agent reaches all twelve areas, whatever they are allowed to see, and the audit log records one identity for all of them.</p>
+      <p><b>Governed interface.</b> The agent runs as the person asking, through a few narrow tools over governed metrics. Each person reaches only their own areas, and the audit log names them.</p>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative estate and people. The governed route follows OWASP’s mitigations for excessive agency (minimum permissions, act in the user’s context, authorise in the downstream system) and the MCP security guidance (no token passthrough, least-privilege scopes).</Fragment>
+</FigFrame>
+
+<style>
+  .ax { display: grid; gap: 14px; }
+  .ax .who button { padding: 0 12px; }
+  .chain { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 0.8fr) 28px minmax(0, 1.25fr); align-items: stretch; }
+  .nd { display: grid; align-content: start; gap: 4px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--paper); min-width: 0; }
+  .nd > svg { width: 22px; height: 22px; fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .agent .d { fill: var(--ac); stroke: none; }
+  .nd b { font-size: 13.5px; line-height: 1.35; color: var(--ink); }
+  .wn { display: none; }
+  .ax[data-who='0'] .wn[data-w='0'], .ax[data-who='1'] .wn[data-w='1'], .ax[data-who='2'] .wn[data-w='2'] { display: block; }
+  .cn { position: relative; }
+  .cn i { position: absolute; left: 2px; right: 2px; top: 50%; height: 0; border-top: 1.5px solid var(--line-2); }
+  .cn i::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-left: 6px solid var(--line-2); }
+  .gw code { padding: 0; border: 0; background: none; font: 500 11.5px/1.45 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+  .tools { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .tools li { font: 500 11px/1 var(--mono); padding: 6px 8px; border-radius: 999px; }
+  .m-gov { display: none; }
+  .ax[data-mode='gov'] .m-gov { display: block; }
+  .ax[data-mode='gov'] .m-raw { display: none; }
+  .ax[data-mode='raw'] .gw { border-color: var(--co); box-shadow: inset 3px 0 0 var(--co); }
+  .ax[data-mode='raw'] .tools li { color: var(--co-ink); background: var(--co-2); }
+  .ax[data-mode='gov'] .gw { border-color: var(--ac); box-shadow: inset 3px 0 0 var(--ac); }
+  .ax[data-mode='gov'] .tools li { color: var(--ac-ink); background: var(--ac-2); }
+  .ax[data-mode='gov'] .cn i, .ax[data-mode='gov'] .down i { border-color: var(--ac); }
+  .ax[data-mode='gov'] .cn i::after { border-left-color: var(--ac); }
+  .down { position: relative; height: 22px; margin: -14px 0; }
+  .down i { position: absolute; left: 82%; top: 0; bottom: 0; border-left: 1.5px dashed var(--line-2); }
+  .ax[data-mode='raw'] .down i { border-left-color: var(--co); border-left-style: solid; }
+
+  .estate { position: relative; display: grid; gap: 10px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line-2); background: var(--paper); transition: border-color 0.4s, box-shadow 0.4s; }
+  .ax[data-mode='raw'] .estate { border-color: var(--co); box-shadow: 0 0 0 4px var(--co-2); }
+  .areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .areas li { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--line-2); background: var(--bg); font-size: 12.5px; line-height: 1.25; color: var(--soft); transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease); transition-delay: calc(var(--d, 0) * 1ms); }
+  .lk { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+  .areas li.ok { border-style: solid; border-color: var(--ac); background: var(--ac-2); color: var(--ac-ink); }
+  .areas li.x { border-style: solid; border-color: var(--co); background: var(--co-2); color: var(--co-ink); }
+  .areas li.ok .lk, .areas li.x .lk { visibility: hidden; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--mute); }
+  .k { display: inline-flex; align-items: center; gap: 6px; }
+  .k::before { content: ''; width: 12px; height: 9px; border-radius: 3px; }
+  .k-ok::before { background: var(--ac-2); box-shadow: inset 0 0 0 1px var(--ac); }
+  .k-x::before { background: var(--co-2); box-shadow: inset 0 0 0 1px var(--co); }
+  .k-no::before { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+  .read { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; background: var(--ink); color: var(--paper); }
+  .reach { font-size: 15px; line-height: 1.45; }
+  .rn { font-size: 15px; font-weight: 600; }
+  .read .bad { color: #ffb48a; }
+  .read .lbl { color: inherit; opacity: 0.6; display: inline; margin-right: 10px; }
+  .read .al { display: block; margin-top: 4px; padding: 0; border: 0; background: none; color: inherit; font: 500 12px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; opacity: 0.85; }
+  .nojs { display: none; }
+  :global(html:not(.js)) .ax .read { display: none; }
+  :global(html:not(.js)) .ax .nojs { display: grid; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  :global(html:not(.js)) .ax .areas li { border-style: solid; border-color: var(--co); background: var(--co-2); color: var(--co-ink); }
+  :global(html.blueprint) .ax .read { background: #fff; color: #1b3bd6; }
+  :global(html.blueprint) .ax .read .bad { color: var(--co); }
+  :global(html.blueprint) .ax .areas li.x { background: var(--co); color: #fff; }
+
+  @media (max-width: 760px) {
+    .chain { grid-template-columns: minmax(0, 1fr); }
+    .cn { height: 18px; }
+    .cn i { left: 50%; right: auto; top: 2px; bottom: 2px; height: auto; border-top: 0; border-left: 1.5px solid var(--line-2); }
+    .cn i::after { right: auto; top: auto; bottom: -2px; left: -5px; border: 4px solid transparent; border-top: 6px solid var(--line-2); }
+    .ax[data-mode='gov'] .cn i::after { border-top-color: var(--ac); border-left-color: transparent; }
+    .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .down i { left: 50%; }
+    .ax .ctl { align-items: stretch; }
+  }
+  @media (prefers-reduced-motion: reduce) { .areas li { transition: none; } }
+</style>
+
+<script>
+  const AREAS_N = 12;
+  document.querySelectorAll<HTMLElement>('[data-fig="agent-access"] .ax').forEach((root) => {
+    const modes = [...root.querySelectorAll<HTMLButtonElement>('.seg:not(.who) button')];
+    const whos = [...root.querySelectorAll<HTMLButtonElement>('.who button')];
+    const areas = [...root.querySelectorAll<HTMLLIElement>('.areas li')];
+    const names = areas.map((a) => a.querySelector('.an')!.textContent!.trim());
+    const allow = root.dataset.allow!.split('|').map((s) => s.split(',').map(Number));
+    const ids = ['a.weber', 'j.patel', 'ext.k.lund'];
+    const rn = root.querySelector<HTMLElement>('.rn')!;
+    const rt = root.querySelector<HTMLElement>('.rt')!;
+    const al = root.querySelector<HTMLElement>('.al')!;
+    let mode = 'raw';
+    let who = 0;
+    const u = () => {
+      root.dataset.mode = mode;
+      root.dataset.who = String(who);
+      modes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
+      whos.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.w) === who)));
+      const ok = allow[who];
+      areas.forEach((a, i) => {
+        const allowed = ok.includes(i);
+        const reach = mode === 'raw' || allowed;
+        a.style.setProperty('--d', String(i * 35));
+        a.classList.toggle('ok', reach && allowed);
+        a.classList.toggle('x', reach && !allowed);
+      });
+      const reach = mode === 'raw' ? AREAS_N : ok.length;
+      const over = mode === 'raw' ? AREAS_N - ok.length : 0;
+      rn.textContent = `${reach} of ${AREAS_N}`;
+      rt.innerHTML = over
+        ? `areas reachable through the agent, <b class="bad">${over}</b> of them beyond what this person may see.`
+        : `areas reachable through the agent: exactly what this person may see, enforced by the data platform, not by the prompt.`;
+      const first = names[ok[0]];
+      al.textContent = mode === 'raw'
+        ? 'svc_agent_prod   SELECT * FROM hr.salaries\nsvc_agent_prod   SELECT * FROM fin.margin_v2\n(one identity for everyone who asked)'
+        : `${ids[who]} via agent   query_metric(scope="${first}")\n${ids[who]} via agent   denied: HR salaries`;
+    };
+    modes.forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m!; u(); }));
+    whos.forEach((b) => b.addEventListener('click', () => { who = Number(b.dataset.w); u(); }));
+    u();
+  });
+</script>

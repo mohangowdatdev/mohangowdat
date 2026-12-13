@@ -1,0 +1,209 @@
+---
+// Fig. 3: build the context layer one part at a time. Each part lights a plate in the stack and
+// removes the failures it addresses. Without evaluation, nobody knows the score. Illustrative.
+import FigFrame from '../FigFrame.astro';
+const LAYERS = [
+  { k: 'Definitions', s: 'Definitions', t: 'One governed metric, an owner, a version' },
+  { k: 'Entities', s: 'Definitions', t: 'Customer, product, region conformed across systems' },
+  { k: 'Freshness and lineage', s: 'Lineage', t: 'Last refresh, tests passed, where it came from' },
+  { k: 'Access', s: 'Access', t: 'The agent inherits the asker’s permissions' },
+  { k: 'Interface', s: 'Access', t: 'A few narrow tools over governed metrics' },
+  { k: 'Evaluation', s: 'Evidence', t: 'Real questions with agreed answers, run on every change' },
+];
+// Each failure is removed by one layer; w is how many of 30 test questions it costs.
+const FAILS = [
+  { t: 'Picks one of four look-alike margin tables', by: 0, w: 5 },
+  { t: 'Maps DACH through the wrong system', by: 1, w: 4 },
+  { t: 'Answers from data six weeks old', by: 2, w: 3 },
+  { t: 'Cannot say where a number came from', by: 2, w: 1 },
+  { t: 'Shows a region the asker may not see', by: 3, w: 2 },
+  { t: 'Writes 140 lines of SQL nobody can check', by: 4, w: 3 },
+  { t: 'Chooses the wrong one of twelve similar tools', by: 4, w: 1 },
+  { t: 'Gets worse after a model upgrade, unnoticed', by: 5, w: 0 },
+];
+const BASE = 9;
+const TOTAL = 30;
+// Isometric plates, bottom to top, between the estate and the agent.
+const CX = 112, W = 96, H = 31, GAP = 24, Y0 = 214;
+const plate = (y: number) => `M${CX - W} ${y} L${CX} ${y - H} L${CX + W} ${y} L${CX} ${y + H} Z`;
+---
+<FigFrame n={3} name="agent-context-stack" title="Build the context layer, one part at a time" illustrative>
+  <div class="cs" style="--on:0">
+    <div class="ctl">
+      <span class="lbl">Switch on the parts of the context layer</span>
+      <div class="go">
+        <button type="button" class="xbtn all">All on</button>
+        <button type="button" class="xbtn none">Reset</button>
+      </div>
+    </div>
+    <div class="top">
+      <ul class="tg">
+        {LAYERS.map((l, i) => (
+          <li>
+            <button type="button" aria-pressed="false" data-i={i}>
+              <span class="sw" aria-hidden="true"><i></i></span>
+              <span class="tx"><b>{l.k}</b><span>{l.t}</span></span>
+              <span class="sg mono">{l.s}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <svg class="iso" viewBox="0 0 340 300" role="img" aria-label="An isometric stack of six plates between the data estate and an agent. Each part of the context layer you switch on lights one plate.">
+        <line class="spine" x1={CX} y1="34" x2={CX} y2={Y0 + 30} />
+        <g class="estate">
+          <path class="e-top" d={plate(Y0 + 40)} />
+          <path class="e-side" d={`M${CX - W} ${Y0 + 40} V${Y0 + 58} L${CX} ${Y0 + 92} V${Y0 + 74} Z`} />
+          <path class="e-side r" d={`M${CX + W} ${Y0 + 40} V${Y0 + 58} L${CX} ${Y0 + 92} V${Y0 + 74} Z`} />
+          <text x={CX} y={Y0 + 44} text-anchor="middle">The estate</text>
+        </g>
+        {LAYERS.map((l, i) => {
+          const y = Y0 - i * GAP;
+          return (
+            <g class="pl" data-i={i}>
+              <path d={plate(y)} />
+              <line class="ld" x1={CX + W} y1={y} x2={CX + W + 8} y2={y} />
+              <text x={CX + W + 12} y={y + 3} class="pt">{l.k}</text>
+            </g>
+          );
+        })}
+        <g class="ag">
+          <circle cx={CX} cy="22" r="13" />
+          <circle class="dot" cx={CX} cy="22" r="4.5" />
+          <text x={CX + 22} y="26">Agent</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="bottom">
+      <div class="score">
+        <span class="lbl">Test questions answered correctly</span>
+        <p class="big mono" aria-live="polite"><span class="n">{BASE}</span><span class="of"> of {TOTAL}</span></p>
+        <div class="meter" aria-hidden="true">{Array.from({ length: TOTAL }, (_, i) => <i data-i={i}></i>)}</div>
+        <p class="why">Without an evaluation set, this number exists but nobody knows it.</p>
+      </div>
+      <ul class="fails">
+        {FAILS.map((f) => (
+          <li data-by={f.by}>
+            <span class="mk" aria-hidden="true"></span>
+            <span class="ft">{f.t}</span>
+            <span class="fb mono">Removed by {LAYERS[f.by].k.toLowerCase()}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative: a test set of 30 real questions, and the questions each gap costs. Each layer maps to one of the six readiness signals. The last two questions stay with a person: no layer makes the data answer what it does not hold.</Fragment>
+</FigFrame>
+
+<style>
+  .cs { display: grid; gap: 18px; }
+  .go { display: flex; gap: 8px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; }
+  .tg { display: grid; gap: 7px; }
+  .tg button { width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease); }
+  .tg button:hover { border-color: var(--ac-3); }
+  .tg button[aria-pressed='true'] { border-color: var(--ac-3); background: var(--ac-2); }
+  .sw { position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--line-2); transition: background-color 0.3s; }
+  .sw i { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); transition: transform 0.3s var(--ease); }
+  [aria-pressed='true'] .sw { background: var(--ac); }
+  [aria-pressed='true'] .sw i { transform: translateX(14px); }
+  .tx { display: grid; gap: 1px; min-width: 0; }
+  .tx b { font-size: 14px; color: var(--ink); }
+  .tx span { font-size: 12.5px; line-height: 1.35; color: var(--mute); }
+  .sg { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+
+  .iso { width: 100%; height: auto; overflow: visible; }
+  .iso text { font: 500 9px var(--mono); fill: var(--soft); }
+  .spine { stroke: var(--line-2); stroke-width: 1.2; stroke-dasharray: 2 4; }
+  .estate path { fill: var(--bg); stroke: var(--soft); stroke-width: 1.2; stroke-linejoin: round; }
+  .estate .e-side { fill: var(--line); }
+  .estate .e-side.r { fill: var(--line-2); }
+  .pl path { fill: color-mix(in srgb, var(--paper) 70%, transparent); stroke: var(--line-2); stroke-width: 1.1; stroke-dasharray: 4 4; transition: fill 0.4s var(--ease), stroke 0.4s var(--ease), transform 0.5s var(--ease); }
+  .pl .ld { stroke: var(--line-2); stroke-width: 1; }
+  .pl.on .ld { stroke: var(--ac); }
+  .pl .pt { opacity: 0.55; transition: opacity 0.3s, fill 0.3s; }
+  .pl.on path { fill: color-mix(in srgb, var(--ac-2) 85%, transparent); stroke: var(--ac); stroke-dasharray: none; }
+  .pl.on .pt { opacity: 1; fill: var(--ac-ink); }
+  .ag circle { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.5; }
+  .ag .dot { fill: var(--ac); stroke: none; }
+  .ag text { font-size: 10px; fill: var(--ink-2); }
+  .cs.full .spine { stroke: var(--ac); stroke-dasharray: none; }
+  .cs.full .ag circle:first-child { stroke: var(--ac); }
+
+  .bottom { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; padding-top: 16px; border-top: 1px solid var(--line); }
+  .score { display: grid; gap: 8px; }
+  .big { font-size: 40px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+  .big .of { font-size: 16px; letter-spacing: 0; color: var(--soft); }
+  .cs.blind .big .n { color: var(--soft); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .meter { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; }
+  .meter i { height: 8px; border-radius: 2px; background: var(--co-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--co) 35%, transparent); transition: background-color 0.3s var(--ease); }
+  .meter i.ok { background: var(--ac); box-shadow: none; }
+  .cs.blind .meter i.ok { background: var(--ac-3); }
+  .why { font-size: 13px; line-height: 1.45; color: var(--co-ink); }
+  .cs:not(.blind) .why { color: var(--ac-ink); }
+  .fails { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .fails li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 2px 8px; align-items: start; padding: 8px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--co) 40%, transparent); background: var(--paper); transition: border-color 0.3s, opacity 0.3s; }
+  .mk { width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--co); transition: background-color 0.3s; }
+  .ft { font-size: 13px; line-height: 1.4; color: var(--ink); transition: color 0.3s; }
+  .fb { grid-column: 2; font-size: 10.5px; color: var(--soft); }
+  .fails li.gone { border-color: var(--line); }
+  .fails li.gone .mk { background: var(--ac); }
+  .fails li.gone .ft { color: var(--soft); text-decoration: line-through; text-decoration-color: var(--ac-3); }
+  .fails li.gone .fb { color: var(--ac-ink); }
+
+  :global(html:not(.js)) .cs .ctl, :global(html:not(.js)) .cs .score { display: none; }
+  :global(html:not(.js)) .cs .sw { display: none; }
+  :global(html:not(.js)) .cs .bottom { grid-template-columns: minmax(0, 1fr); }
+  :global(html.blueprint) .cs .pl path { fill: rgba(29, 64, 224, 0.7); }
+  :global(html.blueprint) .cs .pl.on path { fill: rgba(255, 255, 255, 0.22); }
+  :global(html.blueprint) .cs .estate .e-side { fill: rgba(255, 255, 255, 0.14); }
+  :global(html.blueprint) .cs .estate .e-side.r { fill: rgba(255, 255, 255, 0.24); }
+  :global(html.blueprint) .cs .meter i.ok { background: #fff; }
+  :global(html.blueprint) .cs .why { color: #fff; }
+  :global(html.blueprint) .cs [aria-pressed='true'] .sw i { background: #1b3bd6; }
+
+  @media (max-width: 820px) {
+    .top { grid-template-columns: minmax(0, 1fr); }
+    .iso { order: -1; max-width: 340px; justify-self: center; }
+    .bottom { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) { .fails { grid-template-columns: minmax(0, 1fr); } .sg, .tx span { display: none; } .tg button { min-height: 46px; } .tg button { grid-template-columns: 34px minmax(0, 1fr); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fig="agent-context-stack"] .cs').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('.tg button')];
+    const plates = [...root.querySelectorAll<SVGGElement>('.pl')];
+    const fails = [...root.querySelectorAll<HTMLLIElement>('.fails li')];
+    const cells = [...root.querySelectorAll<HTMLElement>('.meter i')];
+    const n = root.querySelector<HTMLElement>('.big .n')!;
+    const why = root.querySelector<HTMLElement>('.why')!;
+    // Questions each failure costs, in the same order as the list (mirrors FAILS.w).
+    const COST = [5, 4, 3, 1, 2, 3, 1, 0];
+    const BASE = 9;
+    const u = () => {
+      const on = btns.map((b) => b.getAttribute('aria-pressed') === 'true');
+      plates.forEach((p, i) => p.classList.toggle('on', on[i]));
+      let score = BASE;
+      fails.forEach((f, i) => {
+        const gone = on[Number(f.dataset.by)];
+        f.classList.toggle('gone', gone);
+        if (gone) score += COST[i];
+      });
+      cells.forEach((c, i) => c.classList.toggle('ok', i < score));
+      const blind = !on[5];
+      root.classList.toggle('blind', blind);
+      root.classList.toggle('full', on.every(Boolean));
+      n.textContent = String(score);
+      why.textContent = blind
+        ? 'Without an evaluation set, this number exists but nobody knows it, and nobody sees it fall after an upgrade.'
+        : on.every(Boolean)
+          ? 'All six in place. The score is measured on every change, and the two questions left go to a person.'
+          : 'Measured on every change. Each gap left open shows up as questions answered wrongly.';
+    };
+    btns.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); u(); }));
+    root.querySelector('.all')!.addEventListener('click', () => { btns.forEach((b) => b.setAttribute('aria-pressed', 'true')); u(); });
+    root.querySelector('.none')!.addEventListener('click', () => { btns.forEach((b) => b.setAttribute('aria-pressed', 'false')); u(); });
+    u();
+  });
+</script>

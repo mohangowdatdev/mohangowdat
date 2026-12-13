@@ -1,0 +1,205 @@
+---
+// Fig. 2: why agents change the shape of the bill. Questions a day, model calls per question,
+// tokens per call and a price per million tokens the reader sets. The loop drawing grows with
+// the number of calls. Illustrative: the price is a parameter, not a vendor price.
+import FigFrame from '../FigFrame.astro';
+const D = { q: 2000, calls: 8, tok: 6000, price: 5 };
+const monthly = (calls: number) => (D.q * calls * D.tok * D.price * 30) / 1e6;
+const fmt = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e5 ? `$${Math.round(v / 1000)}k` : v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${Math.round(v)}`);
+const CX = 182, CY = 104, R = 62;
+const ring = (n: number) => Array.from({ length: n }, (_, i) => {
+  const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+  return { x: +(CX + R * Math.cos(a)).toFixed(1), y: +(CY + R * Math.sin(a)).toFixed(1) };
+});
+const INPUTS = [
+  { k: 'q', label: 'Questions a day', min: 100, max: 10000, step: 100, v: D.q },
+  { k: 'calls', label: 'Model calls per question', min: 1, max: 25, step: 1, v: D.calls, hint: '1 is a chat answer; an agent plans, retrieves, calls tools and checks' },
+  { k: 'tok', label: 'Tokens per call, in and out', min: 1000, max: 30000, step: 500, v: D.tok, hint: 'Agents re-send a growing context on every call' },
+  { k: 'price', label: 'Price per million tokens', min: 0.5, max: 25, step: 0.5, v: D.price, hint: 'Blended input and output. Use your own contract rate' },
+];
+const show = (k: string, v: number) => (k === 'price' ? `$${v.toFixed(2)}` : v.toLocaleString('en-GB'));
+---
+<FigFrame n={2} name="agent-multiplier" title="One question, many calls: what an agent does to the token bill" illustrative sources={['finops-token-costs']}>
+  <div class="cagent">
+    <div class="ins">
+      {INPUTS.map((i) => (
+        <label class="in">
+          <span class="row"><span class="lbl">{i.label}</span><output data-k={i.k}>{show(i.k, i.v)}</output></span>
+          <input type="range" data-k={i.k} min={i.min} max={i.max} step={i.step} value={i.v} />
+          {i.hint && <span class="hint">{i.hint}</span>}
+        </label>
+      ))}
+    </div>
+
+    <div class="out">
+      <svg class="loop" viewBox="0 0 260 200" role="img" aria-label="A question enters an agent loop; each dot on the ring is one model call.">
+        <circle class="orbit" cx={CX} cy={CY} r={R} />
+        <g class="qn">
+          <rect x="6" y="84" width="58" height="40" rx="8" />
+          <text x="35" y="102" text-anchor="middle">1</text>
+          <text x="35" y="115" text-anchor="middle" class="s">question</text>
+        </g>
+        <path class="feed" d={`M64 104 H${CX - R - 8}`} />
+        <g class="nodes">
+          {ring(D.calls).map((p, i) => <g><line class="sp" x1={CX} y1={CY} x2={p.x} y2={p.y} /><circle class="nd" cx={p.x} cy={p.y} r="6.5" data-i={i} /></g>)}
+        </g>
+        <g class="core">
+          <circle cx={CX} cy={CY} r="20" />
+          <text x={CX} y={CY + 3.5} text-anchor="middle">agent</text>
+        </g>
+        <text class="cap" x={CX} y="196" text-anchor="middle"><tspan class="cnt">{D.calls}</tspan> model calls per question</text>
+      </svg>
+
+      <div class="nums" aria-live="polite">
+        <div class="n main"><span class="lbl">Model cost a month</span><b data-o="agent">{fmt(monthly(D.calls))}</b></div>
+        <div class="n"><span class="lbl">Per question</span><b data-o="per">{`$${((D.calls * D.tok * D.price) / 1e6).toFixed(3)}`}</b></div>
+        <div class="n"><span class="lbl">Versus a chat answer</span><b data-o="x">{`×${D.calls}`}</b></div>
+      </div>
+
+      <div class="bars">
+        <div class="bar chat"><span class="bl">As a chat answer, 1 call</span><span class="tk"><i style={`--w:${(monthly(1) / (monthly(D.calls) / 0.4)) * 100}`}></i></span><span class="bv" data-o="chat">{fmt(monthly(1))}</span></div>
+        <div class="bar agent"><span class="bl">As an agent, <span data-o="calls">{D.calls}</span> calls</span><span class="tk"><i style={`--w:${40}`}></i><em style={`--a:${40};--b:${100}`}></em></span><span class="bv" data-o="agent2">{fmt(monthly(D.calls))}</span></div>
+        <p class="infra"><span class="sw" aria-hidden="true"></span>With the surrounding infrastructure, if it is 40 to 60% of the feature’s spend: <b data-o="infra">{fmt(monthly(D.calls) / 0.6)} to {fmt(monthly(D.calls) / 0.4)}</b></p>
+      </div>
+      <p class="own">On a shared API key, every dollar of this lands in the coral row of Fig. 1.</p>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative. Monthly cost = questions a day × calls per question × tokens per call × price per million tokens ÷ 1,000,000 × 30 days. Real agents vary the context on every call; an average is enough to see the shape. The infrastructure band uses the FinOps Foundation’s observation that surrounding infrastructure often makes up 40 to 60% of total feature spend in production retrieval and agent architectures.</Fragment>
+</FigFrame>
+
+<style>
+  .cagent { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 22px; align-items: start; }
+  .ins { display: grid; gap: 14px; }
+  .in { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .in output { font: 600 15px/1 var(--mono); color: var(--ink); }
+  .in input { width: 100%; min-height: 32px; accent-color: var(--ac); }
+  .hint { font-size: 12.5px; line-height: 1.4; color: var(--soft); }
+
+  .out { display: grid; gap: 14px; }
+  .loop { width: 100%; max-width: 420px; height: auto; margin: 0 auto; overflow: visible; }
+  .orbit { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 4; }
+  .qn rect { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.3; }
+  .qn text, .core text { font: 600 11px var(--mono); fill: var(--ink); }
+  .qn .s { font-weight: 500; font-size: 8.5px; fill: var(--soft); }
+  .feed { stroke: var(--ink-2); stroke-width: 1.2; marker-end: none; }
+  .core circle { fill: var(--paper); stroke: var(--ac); stroke-width: 1.6; }
+  .core text { fill: var(--ac-ink); font-size: 9.5px; }
+  /* The ring is redrawn by the script, so its parts are styled through :global. */
+  .nodes :global(.sp) { stroke: var(--ac-3); stroke-width: 1; }
+  .nodes :global(.nd) { fill: var(--paper); stroke: var(--ac); stroke-width: 1.4; transition: fill 0.25s; }
+  .nodes :global(.nd.hot) { fill: var(--ac); }
+  .cap { font: 500 10px var(--mono); fill: var(--soft); }
+  .cap .cnt { fill: var(--ac-ink); font-weight: 600; }
+
+  .nums { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
+  .n { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); }
+  .n b { font: 500 20px/1 var(--mono); letter-spacing: -0.03em; color: var(--ink); }
+  .n.main { background: var(--ink); border-color: var(--ink); }
+  .n.main .lbl { color: var(--paper); opacity: 0.7; }
+  .n.main b { color: var(--paper); font-size: 24px; }
+
+  .bars { display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px; gap: 10px; align-items: center; }
+  .bl { font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+  .tk { position: relative; height: 14px; border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .tk i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--w) * 1%); min-width: 2px; border-radius: 4px; background: var(--soft); transition: width 0.5s var(--ease); }
+  .agent .tk i { background: var(--ac); }
+  .tk em { position: absolute; top: -3px; bottom: -3px; left: calc(var(--a) * 1%); width: calc((var(--b) - var(--a)) * 1%); border: 1px dashed var(--ac); border-left: 0; border-radius: 0 5px 5px 0; background: repeating-linear-gradient(135deg, var(--ac-2) 0 3px, transparent 3px 7px); transition: left 0.5s var(--ease), width 0.5s var(--ease); }
+  .bv { font: 500 13px/1 var(--mono); color: var(--ink); text-align: right; }
+  .infra { font-size: 13px; line-height: 1.5; color: var(--mute); }
+  .infra b { font-family: var(--mono); font-weight: 500; color: var(--ac-ink); white-space: nowrap; }
+  .sw { display: inline-block; vertical-align: -1px; margin-right: 8px; width: 16px; height: 10px; border: 1px dashed var(--ac); border-radius: 3px; background: repeating-linear-gradient(135deg, var(--ac-2) 0 3px, transparent 3px 7px); }
+  .own { padding: 10px 12px; border-radius: 12px; background: var(--co-2); color: var(--co-ink); font-size: 13.5px; line-height: 1.45; box-shadow: inset 3px 0 0 var(--co); }
+
+  :global(html:not(.js)) .cagent .in input { display: none; }
+  :global(html.blueprint) .cagent .n.main { background: #fff; border-color: #fff; }
+  :global(html.blueprint) .cagent .n.main b, :global(html.blueprint) .cagent .n.main .lbl { color: #1b3bd6; }
+  :global(html.blueprint) .cagent .tk i { background: rgba(255, 255, 255, 0.5); }
+  :global(html.blueprint) .cagent .agent .tk i { background: #fff; }
+  :global(html.blueprint) .cagent .own { color: #fff; }
+  @media (max-width: 860px) { .cagent { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) {
+    .nums { grid-template-columns: 1fr 1fr; }
+    .n.main { grid-column: 1 / -1; }
+    .bar { grid-template-columns: minmax(0, 1fr) 60px; }
+    .bar .bl { grid-column: 1 / -1; }
+    .ins { gap: 10px; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e5 ? `$${Math.round(v / 1000)}k` : v >= 1000 ? `$${(v / 1000).toFixed(1)}k` : `$${Math.round(v)}`);
+  const NS = 'http://www.w3.org/2000/svg';
+  const CX = 182, CY = 104, R = 62;
+  document.querySelectorAll<HTMLElement>('[data-fig="agent-multiplier"] .cagent').forEach((root) => {
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('input[type=range]')];
+    const outs = Object.fromEntries([...root.querySelectorAll<HTMLOutputElement>('output[data-k]')].map((o) => [o.dataset.k!, o]));
+    const o = (k: string) => root.querySelector<HTMLElement>(`[data-o='${k}']`)!;
+    const nodes = root.querySelector<SVGGElement>('.nodes')!;
+    const cnt = root.querySelector<SVGTSpanElement>('.cnt')!;
+    const chatBar = root.querySelector<HTMLElement>('.chat .tk i')!;
+    const agentBar = root.querySelector<HTMLElement>('.agent .tk i')!;
+    const band = root.querySelector<HTMLElement>('.agent .tk em')!;
+    let n = 0;
+
+    const drawRing = (k: number) => {
+      if (k === n) return;
+      n = k;
+      nodes.textContent = '';
+      for (let i = 0; i < k; i++) {
+        const a = -Math.PI / 2 + (i / k) * Math.PI * 2;
+        const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+        const g = document.createElementNS(NS, 'g');
+        const l = document.createElementNS(NS, 'line');
+        l.setAttribute('class', 'sp');
+        Object.entries({ x1: CX, y1: CY, x2: x.toFixed(1), y2: y.toFixed(1) }).forEach(([a2, v]) => l.setAttribute(a2, String(v)));
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('class', 'nd');
+        Object.entries({ cx: x.toFixed(1), cy: y.toFixed(1), r: k > 16 ? 4.5 : 6.5 }).forEach(([a2, v]) => c.setAttribute(a2, String(v)));
+        g.append(l, c);
+        nodes.append(g);
+      }
+      cnt.textContent = String(k);
+    };
+
+    const update = () => {
+      const v = Object.fromEntries(inputs.map((i) => [i.dataset.k!, +i.value]));
+      Object.entries(v).forEach(([k, x]) => (outs[k].textContent = k === 'price' ? `$${x.toFixed(2)}` : x.toLocaleString('en-GB')));
+      const per = (c: number) => (c * v.tok * v.price) / 1e6;
+      const month = (c: number) => v.q * per(c) * 30;
+      const agent = month(v.calls), chat = month(1);
+      o('agent').textContent = fmt(agent);
+      o('agent2').textContent = fmt(agent);
+      o('chat').textContent = fmt(chat);
+      o('per').textContent = `$${per(v.calls).toFixed(3)}`;
+      o('x').textContent = `×${v.calls}`;
+      o('calls').textContent = String(v.calls);
+      o('infra').textContent = `${fmt(agent / 0.6)} to ${fmt(agent / 0.4)}`;
+      // Scale: the top of the infrastructure band fills the track.
+      const top = agent / 0.4;
+      chatBar.style.setProperty('--w', String((chat / top) * 100));
+      agentBar.style.setProperty('--w', String((agent / top) * 100));
+      band.style.setProperty('--a', String((agent / top) * 100));
+      band.style.setProperty('--b', '100');
+      drawRing(v.calls);
+    };
+    inputs.forEach((i) => i.addEventListener('input', update));
+    update();
+
+    // A pulse walks the ring, one model call at a time, while the figure is on screen.
+    if (reduce) return;
+    let step = 0, timer = 0;
+    const tick = () => {
+      const all = nodes.querySelectorAll('.nd');
+      all.forEach((c, i) => c.classList.toggle('hot', i === step % all.length));
+      step++;
+    };
+    new IntersectionObserver((es) => {
+      clearInterval(timer);
+      if (es[0].isIntersecting) timer = window.setInterval(tick, 380);
+      else nodes.querySelectorAll('.nd').forEach((c) => c.classList.remove('hot'));
+    }, { threshold: 0.3 }).observe(root);
+  });
+</script>

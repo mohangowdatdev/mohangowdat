@@ -1,0 +1,144 @@
+---
+// Fig. 4: should this be a copy? Four questions in order; the first "yes" justifies a copy and
+// writes its register entry (reason, owner, refresh, expiry). Four "no"s mean read in place.
+import FigFrame from '../FigFrame.astro';
+const QS = [
+  { r: 'Residency', q: 'Must the data stay inside a country, tenant or contract boundary that the reading engine sits outside?', hint: 'Sovereignty and residency rules travel with the data, not the engine.', exp: 'Review yearly, with the contract', own: 'The data owner for the region' },
+  { r: 'Isolation', q: 'Does the reader need a frozen version, or protection from the source’s changes, for longer than the table keeps its history?', hint: 'If not for longer, read a time-travel version instead of copying.', exp: 'When the snapshot’s purpose ends', own: 'The team that needs the frozen version' },
+  { r: 'Feature gap', q: 'Does the reading engine lack support for a feature this table uses, such as a newer type or delete format?', hint: 'Gaps close release by release. Check the engine’s notes each quarter.', exp: 'When the engine supports the feature', own: 'The team on the lagging engine' },
+  { r: 'Performance', q: 'Have you measured the read in place as too slow for its use, or as crossing a region on every query?', hint: 'Measured, not assumed. Moving the shared copy may fix it instead.', exp: 'Re-measure every quarter', own: 'The team that measured the need' },
+];
+---
+<FigFrame n={4} name="copy-or-not" title="Should this be a copy? Four questions, in order">
+  <div class="cn" data-v="none">
+    <ol class="qs">
+      {QS.map((x, i) => (
+        <li data-i={i} data-r={x.r} data-exp={x.exp} data-own={x.own}>
+          <span class="node" aria-hidden="true"></span>
+          <div class="qb">
+            <span class="lbl">{i + 1} · {x.r}</span>
+            <p class="qq" id={`cn-q${i}`}>{x.q}</p>
+            <p class="hint">{x.hint}</p>
+            <div class="seg yn" role="group" aria-labelledby={`cn-q${i}`}>
+              <button type="button" data-a="y" aria-pressed="false">Yes</button>
+              <button type="button" data-a="n" aria-pressed="false">No</button>
+            </div>
+          </div>
+        </li>
+      ))}
+      <li class="end"><span class="node" aria-hidden="true"></span><div class="qb"><span class="lbl">All four answered no</span><p class="qq">Read it in place, through the catalogue that owns it.</p></div></li>
+    </ol>
+
+    <div class="side" aria-live="polite">
+      <div class="tag">
+        <span class="hole" aria-hidden="true"></span>
+        <span class="lbl t-h">Copy register · orders</span>
+        <p class="vd"><span class="v-none">Answer the questions in order. The first yes is the reason; four noes mean no copy.</span><span class="v-copy">A copy is justified: <b class="why">Residency</b></span><span class="v-read">No copy. Read in place.</span></p>
+        <dl class="reg">
+          <div><dt>Reason</dt><dd class="d-why">Not yet known</dd></div>
+          <div><dt>Owner</dt><dd class="d-own">A named person, not a team</dd></div>
+          <div><dt>Refresh</dt><dd class="d-ref">Schedule and who is alerted when it fails</dd></div>
+          <div><dt>Access</dt><dd class="d-acc">Rules copied from the source catalogue, and re-checked</dd></div>
+          <div><dt>Expiry</dt><dd class="d-exp">A date or a condition</dd></div>
+        </dl>
+      </div>
+      <p class="rule">A copy without an owner and an expiry date is not architecture. It is drift.</p>
+    </div>
+  </div>
+  <Fragment slot="note">The four reasons from this essay. The answers stay on this page; nothing is stored.</Fragment>
+</FigFrame>
+
+<style>
+  .cn { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .qs { position: relative; display: grid; gap: 10px; }
+  .qs::before { content: ''; position: absolute; left: 11px; top: 18px; bottom: 26px; width: 2px; background: var(--line-2); }
+  .qs li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; transition: opacity 0.35s var(--ease); }
+  .node { position: relative; z-index: 1; width: 24px; height: 24px; margin-top: 12px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--paper); transition: border-color 0.3s, background-color 0.3s, transform 0.3s var(--ease); }
+  .qb { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: border-color 0.3s var(--ease); }
+  .qq { font-size: 15px; line-height: 1.45; color: var(--ink); font-weight: 550; }
+  .hint { font-size: 13px; line-height: 1.45; color: var(--mute); }
+  .yn { justify-self: start; margin-top: 4px; }
+  .yn button { min-width: 64px; }
+  li.a-n .node { border-color: var(--ac); background: var(--ac-2); }
+  li.a-y .node { border-color: var(--ink); background: var(--ink); transform: scale(1.08); }
+  li.a-y .qb { border-color: var(--ink-2); }
+  li.cur .qb { border-color: var(--ac-3); }
+  li.past { opacity: 0.38; }
+  .end .qb { border-style: dashed; }
+  .end .qq { font-weight: 600; }
+  .cn[data-v='read'] .end .node { border-color: var(--ac); background: var(--ac); transform: scale(1.1); }
+  .cn[data-v='read'] .end .qb { border: 1px solid var(--ac); background: var(--ac-2); }
+
+  .side { position: sticky; top: 110px; display: grid; gap: 12px; }
+  .tag { position: relative; display: grid; gap: 10px; padding: 18px 18px 16px 30px; border: 1.5px solid var(--ink-2); border-radius: 6px 18px 18px 6px; background: var(--paper); box-shadow: var(--shadow); transition: border-color 0.35s var(--ease); }
+  .hole { position: absolute; left: 10px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; border: 1.5px solid var(--ink-2); background: var(--bg); }
+  .vd { font-size: 16px; line-height: 1.4; color: var(--ink); font-weight: 600; }
+  .vd .v-copy, .vd .v-read { display: none; }
+  .cn[data-v='copy'] .v-none, .cn[data-v='read'] .v-none { display: none; }
+  .cn[data-v='copy'] .v-copy, .cn[data-v='read'] .v-read { display: inline; }
+  .why { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ac); text-underline-offset: 4px; }
+  .reg { display: grid; gap: 0; margin: 0; border-top: 1px dashed var(--line-2); }
+  .reg div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line-2); }
+  .reg dt { font: 500 10.5px/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+  .reg dd { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+  .cn[data-v='none'] .reg dd { color: var(--soft); font-style: italic; }
+  .cn[data-v='read'] .tag { border-color: var(--ac); }
+  .cn[data-v='read'] .reg { opacity: 0.55; }
+  .rule { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.4; color: var(--ink-2); }
+
+  :global(html:not(.js)) .cn .yn { display: none; }
+  :global(html.blueprint) .cn .tag { box-shadow: none; }
+  :global(html.blueprint) .cn li.a-y .node { background: #fff; border-color: #fff; }
+  @media (max-width: 820px) {
+    .cn { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fig="copy-or-not"] .cn').forEach((root) => {
+    const qs = [...root.querySelectorAll<HTMLLIElement>('.qs li[data-i]')];
+    const data = qs.map((li) => ({ r: li.dataset.r!, exp: li.dataset.exp!, own: li.dataset.own! }));
+    const ans: (boolean | null)[] = qs.map(() => null);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const render = () => {
+      const yes = ans.findIndex((a) => a === true);
+      const firstOpen = ans.findIndex((a) => a === null);
+      const done = yes >= 0 ? 'copy' : firstOpen < 0 ? 'read' : 'none';
+      root.dataset.v = done;
+      qs.forEach((li, i) => {
+        li.classList.toggle('a-y', ans[i] === true);
+        li.classList.toggle('a-n', ans[i] === false);
+        li.classList.toggle('past', yes >= 0 && i > yes);
+        li.classList.toggle('cur', done === 'none' && i === firstOpen);
+        li.querySelectorAll<HTMLButtonElement>('.yn button').forEach((b) => b.setAttribute('aria-pressed', String(ans[i] === (b.dataset.a === 'y'))));
+      });
+      if (done === 'copy') {
+        q('.why').textContent = data[yes].r;
+        q('.d-why').textContent = data[yes].r;
+        q('.d-own').textContent = data[yes].own;
+        q('.d-ref').textContent = yes === 1 ? 'None: a frozen version, tagged with its source commit' : 'From the source commit log, alerting the owner on failure';
+        q('.d-acc').textContent = 'Copied from the source catalogue, re-checked at every refresh';
+        q('.d-exp').textContent = data[yes].exp;
+      } else if (done === 'read') {
+        q('.d-why').textContent = 'None of the four';
+        q('.d-own').textContent = 'The source table’s owner, unchanged';
+        q('.d-ref').textContent = 'Not needed: readers see each commit';
+        q('.d-acc').textContent = 'Granted once, in the owning catalogue';
+        q('.d-exp').textContent = 'Not needed';
+      } else {
+        q('.d-why').textContent = 'Not yet known';
+        q('.d-own').textContent = 'A named person, not a team';
+        q('.d-ref').textContent = 'Schedule and who is alerted when it fails';
+        q('.d-acc').textContent = 'Rules copied from the source catalogue, and re-checked';
+        q('.d-exp').textContent = 'A date or a condition';
+      }
+    };
+    qs.forEach((li, i) => li.querySelectorAll<HTMLButtonElement>('.yn button').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.a === 'y';
+      ans[i] = ans[i] === v ? null : v;
+      render();
+    })));
+    render();
+  });
+</script>

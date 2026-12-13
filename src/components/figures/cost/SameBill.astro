@@ -1,0 +1,245 @@
+---
+// Fig. 1: one illustrative monthly data and AI bill, grouped as the invoices arrive (by platform)
+// or as a CFO needs it (by owner and outcome). A coverage slider decides how much of it carries
+// an owner tag; whatever does not falls into "No owner", drawn in coral.
+import FigFrame from '../FigFrame.astro';
+import { ITEMS, METERS, OWNERS, NONE, TOTAL, layout, money } from './bill';
+const START = 60;
+const L = layout('meter', START);
+const O = layout('owner', START);
+const meterName = Object.fromEntries(METERS.map((m) => [m.key, `${m.name} · ${m.sub}`]));
+const ownerName = Object.fromEntries(OWNERS.map((o) => [o.key, o.name]));
+const pct = Math.round((L.unallocated / TOTAL) * 100);
+---
+<FigFrame n={1} name="same-bill" title="The same monthly bill, grouped two ways" illustrative>
+  <div class="cbill" data-view="meter" style={`--rows:${METERS.length}`}>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Group the bill by">
+        <button type="button" data-v="meter" aria-pressed="true">By platform</button>
+        <button type="button" data-v="owner" aria-pressed="false">By owner and outcome</button>
+      </div>
+      <label class="cov">
+        <span class="lbl">Spend carrying an owner tag</span>
+        <input type="range" min="30" max="100" step="5" value={START} aria-label="Percentage of spend carrying an owner tag" />
+        <output>{START}%</output>
+      </label>
+    </div>
+
+    <div class="board">
+      <div class="labels">
+        {L.rows.map((r, i) => (
+          <div class="rl" data-set="meter" style={`--r:${i}`}>
+            <span class="nm"><b>{r.name}</b><span class="sub">{r.sub}</span></span>
+            <span class="tot">{money(r.total)}</span>
+          </div>
+        ))}
+        {O.rows.map((r, i) => (
+          <div class:list={['rl', { risk: r.risk }]} data-set="owner" data-k={r.key} style={`--r:${i}`}>
+            <span class="nm"><b>{r.name}</b><span class="sub">{r.sub}</span></span>
+            <span class="tot">{money(r.total)}</span>
+          </div>
+        ))}
+      </div>
+      <div class="track" aria-hidden="true">
+        {ITEMS.map((it, i) => {
+          const p = L.place[it.id];
+          return (
+            <button
+              type="button"
+              tabindex="-1"
+              class:list={['blk', `m-${it.meter}`, { un: !p.tagged }]}
+              data-id={it.id}
+              style={`--r:${p.r};--x:${p.x};--w:${p.w};--i:${i}`}
+            ><span>{it.name}</span></button>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      {METERS.map((m) => <span class="lg"><i class={`m-${m.key}`}></i>{m.name}</span>)}
+      <span class="lg"><i class="un"></i>No owner tag</span>
+    </div>
+
+    <div class="read">
+      <p class="big" aria-live="polite"><b class="un-v">{money(L.unallocated)}</b> <span class="un-t">of {money(TOTAL)} a month ({pct}%) has no owner.</span></p>
+      <p class="say">Four invoices, one total. Nobody on this view owns a line, so nobody can say what it bought.</p>
+      <p class="insp" aria-live="polite">Hover or tap a block to see what it is.</p>
+    </div>
+
+    <table class="sr">
+      <caption>Illustrative monthly bill, $k, with platform, owner and whether it carries an owner tag at {START}% coverage</caption>
+      <thead><tr><th>Line</th><th>Platform</th><th>Owner</th><th>$k a month</th></tr></thead>
+      <tbody>{ITEMS.map((it) => <tr><td>{it.name}</td><td>{meterName[it.meter]}</td><td>{L.place[it.id].tagged ? ownerName[it.owner] : NONE.name}</td><td>{it.k}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <Fragment slot="note">Illustrative bill of {money(TOTAL)} a month across four meters. Lines are tagged in the order teams usually get to them: scheduled jobs and named warehouses first, ad hoc clusters and shared API keys last. Switch the grouping, then drag the slider.</Fragment>
+</FigFrame>
+
+<style>
+  .cbill { display: grid; gap: 18px; --rh: 54px; --lo: 0px; --lw: 240px; }
+  .cov { display: grid; grid-template-columns: auto minmax(120px, 220px) 44px; align-items: center; gap: 4px 12px; }
+  .cov { min-height: 44px; }
+  .cov input { width: 100%; height: 24px; margin: 0; accent-color: var(--ac); }
+  .cov output { font: 600 14px/1 var(--mono); color: var(--ink); text-align: right; }
+
+  .board { position: relative; height: calc(var(--rows) * var(--rh)); transition: height 0.7s var(--ease); }
+  .labels { position: absolute; left: 0; top: 0; bottom: 0; width: var(--lw); }
+  .rl { position: absolute; left: 0; right: 0; top: calc(var(--r) * var(--rh)); height: var(--rh); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 14px; border-top: 1px dashed var(--line-2); transition: opacity 0.45s var(--ease), visibility 0.45s; }
+  .rl .nm { display: grid; min-width: 0; }
+  .rl b { font-size: 14px; line-height: 1.25; color: var(--ink); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rl .sub { font: 500 10.5px/1.4 var(--mono); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rl .tot { font: 500 14px/1 var(--mono); color: var(--ink-2); }
+  .rl.risk b, .rl.risk .tot { color: var(--co-ink); transition: color 0.4s; }
+  .rl.risk.zero b, .rl.risk.zero .tot { color: var(--soft); }
+  .cbill[data-view='meter'] .rl[data-set='owner'], .cbill[data-view='owner'] .rl[data-set='meter'] { opacity: 0; visibility: hidden; }
+
+  .track { position: absolute; top: 0; bottom: 0; left: calc(var(--lw) + 12px); right: 0; background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 25% 100%; border-right: 1px solid var(--line); }
+  .blk { position: absolute; container-type: inline-size; top: calc(var(--r) * var(--rh) + var(--lo) + 8px); left: calc(var(--x) * 1%); width: calc(var(--w) * 1% - 3px); height: calc(var(--rh) - var(--lo) - 16px); padding: 0 7px; border: 1px solid var(--ac); border-radius: 6px; background: var(--paper); color: var(--ac-ink); text-align: left; overflow: hidden; cursor: pointer; transition: top 0.75s var(--ease), left 0.75s var(--ease), width 0.75s var(--ease), border-color 0.4s, background-color 0.4s, color 0.4s; transition-delay: calc(var(--i) * 18ms); }
+  .blk span { display: block; font: 500 10.5px/1.2 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @container (max-width: 52px) { .blk span { display: none; } }
+  .blk:hover, .blk.on { box-shadow: 0 0 0 3px var(--ac-2); z-index: 2; }
+  /* Each meter gets its own fill, drawn like section hatching on a technical drawing. */
+  .m-dbx { background-color: var(--ac-2); }
+  .m-sf { background-image: repeating-linear-gradient(135deg, var(--ac-3) 0 1px, transparent 1px 6px); }
+  .m-fab { background-image: radial-gradient(var(--ac-3) 1.1px, transparent 1.3px); background-size: 6px 6px; }
+  .m-tok { background-image: repeating-linear-gradient(45deg, var(--ac-3) 0 1px, transparent 1px 6px), repeating-linear-gradient(135deg, var(--ac-3) 0 1px, transparent 1px 6px); }
+  .blk.un { border-color: var(--co); color: var(--co-ink); background-color: var(--co-2); }
+  .blk.un.m-sf, .blk.un.m-tok { background-image: repeating-linear-gradient(135deg, rgba(232, 89, 12, 0.35) 0 1px, transparent 1px 6px); }
+  .blk.un.m-fab { background-image: radial-gradient(rgba(232, 89, 12, 0.45) 1.1px, transparent 1.3px); }
+  .blk.un:hover, .blk.un.on { box-shadow: 0 0 0 3px var(--co-2); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 500 11.5px/1.3 var(--mono); color: var(--mute); }
+  .lg { display: inline-flex; align-items: center; gap: 7px; }
+  .lg i { width: 16px; height: 10px; border-radius: 3px; border: 1px solid var(--ac); }
+  .lg i.un { border-color: var(--co); background: var(--co-2); }
+
+  .read { display: grid; gap: 6px; padding: 16px 18px; border-radius: 16px; background: var(--ink); color: var(--paper); }
+  .big { font-size: 17px; line-height: 1.4; }
+  .big b { font: 500 26px/1 var(--mono); letter-spacing: -0.03em; color: #ffb08a; }
+  .big.ok b { color: #9fb4ff; }
+  .say { font-size: 15px; line-height: 1.5; opacity: 0.85; }
+  .insp { font: 500 12px/1.45 var(--mono); opacity: 0.7; min-height: 1.45em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :global(html:not(.js)) .cbill .insp, :global(html:not(.js)) .cbill .cov { display: none; }
+  :global(html.blueprint) .cbill .read { color: #1b3bd6; }
+  :global(html.blueprint) .cbill .big b { color: #c94c08; }
+  :global(html.blueprint) .cbill .big.ok b { color: #1b3bd6; }
+  :global(html.blueprint) .cbill .blk { background-color: transparent; }
+  :global(html.blueprint) .cbill .m-dbx { background-color: rgba(255, 255, 255, 0.14); }
+  :global(html.blueprint) .cbill .blk.un { background-color: rgba(232, 89, 12, 0.45); border-color: #ffb08a; color: #fff; }
+  :global(html.blueprint) .cbill .rl.risk b, :global(html.blueprint) .cbill .rl.risk .tot { color: #ffc2a3; }
+
+  @media (max-width: 680px) {
+    .cbill { --rh: 70px; --lo: 24px; --lw: 100%; }
+    .rl { align-items: flex-start; padding: 4px 0 0; }
+    .rl .nm { display: flex; gap: 8px; align-items: baseline; }
+    .rl .sub { display: none; }
+    .rl b { font-size: 13.5px; }
+    .rl .tot { font-size: 13px; }
+    .track { left: 0; background-image: none; border-right: 0; }
+    .cov { grid-template-columns: minmax(0, 1fr) 44px; width: 100%; }
+    .cov .lbl { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cbill .blk, .cbill .board, .cbill .rl { transition: none; } }
+</style>
+
+<script>
+  import { ITEMS, METERS, OWNERS, TOTAL, layout, money, type View } from './bill';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const meterName = Object.fromEntries(METERS.map((m) => [m.key, `${m.name} · ${m.sub}`]));
+  const ownerName = Object.fromEntries(OWNERS.map((o) => [o.key, o.name]));
+  document.querySelectorAll<HTMLElement>('[data-fig="same-bill"] .cbill').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const range = root.querySelector<HTMLInputElement>('.cov input')!;
+    const out = root.querySelector<HTMLOutputElement>('.cov output')!;
+    const blocks = [...root.querySelectorAll<HTMLButtonElement>('.blk')];
+    const big = root.querySelector<HTMLElement>('.big')!;
+    const unV = root.querySelector<HTMLElement>('.un-v')!;
+    const unT = root.querySelector<HTMLElement>('.un-t')!;
+    const say = root.querySelector<HTMLElement>('.say')!;
+    const insp = root.querySelector<HTMLElement>('.insp')!;
+    let view: View = 'meter';
+    let shown = parseInt(unV.textContent!.replace(/\D/g, ''), 10);
+    let tagged = new Set<string>();
+
+    const count = (to: number) => {
+      const from = shown;
+      shown = to;
+      if (reduce || from === to) { unV.textContent = money(to); return; }
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / 600);
+        unV.textContent = money(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const render = () => {
+      const cov = +range.value;
+      const L = layout(view, cov);
+      tagged = new Set(Object.entries(L.place).filter(([, p]) => p.tagged).map(([id]) => id));
+      root.dataset.view = view;
+      root.style.setProperty('--rows', String(L.rows.length));
+      out.value = `${cov}%`;
+      out.textContent = `${cov}%`;
+      blocks.forEach((b) => {
+        const p = L.place[b.dataset.id!];
+        b.style.setProperty('--r', String(p.r));
+        b.style.setProperty('--x', String(p.x));
+        b.style.setProperty('--w', String(p.w));
+        b.classList.toggle('un', !p.tagged);
+      });
+      const set = root.querySelectorAll<HTMLElement>(`.rl[data-set='${view}']`);
+      L.rows.forEach((r, i) => {
+        const el = set[i];
+        if (!el) return;
+        el.querySelector('.tot')!.textContent = money(r.total);
+        el.classList.toggle('zero', r.total === 0);
+      });
+      count(L.unallocated);
+      const pct = Math.round((L.unallocated / TOTAL) * 100);
+      big.classList.toggle('ok', L.unallocated === 0);
+      unT.textContent = L.unallocated === 0 ? `of ${money(TOTAL)} a month has no owner.` : `of ${money(TOTAL)} a month (${pct}%) has no owner.`;
+      say.textContent = view === 'meter'
+        ? 'Four invoices, one total. Nobody on this view owns a line, so nobody can say what it bought.'
+        : L.unallocated === 0
+          ? 'Every line has an owner and an outcome to answer to. This is a budget you can defend line by line.'
+          : 'Each owner can defend their row. The coral row is the one that gets cut at the next budget review, whatever it was paying for.';
+    };
+
+    const inspect = (b?: HTMLButtonElement) => {
+      blocks.forEach((x) => x.classList.toggle('on', x === b));
+      if (!b) { insp.textContent = 'Hover or tap a block to see what it is.'; return; }
+      const it = ITEMS.find((i) => i.id === b.dataset.id)!;
+      insp.textContent = `${it.name} · ${meterName[it.meter]} · ${money(it.k)} a month · ${tagged.has(it.id) ? `owner: ${ownerName[it.owner]}` : 'no owner tag'}`;
+    };
+
+    seg.forEach((b) => b.addEventListener('click', () => {
+      view = b.dataset.v as View;
+      seg.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    }));
+    range.addEventListener('input', render);
+    blocks.forEach((b) => {
+      b.addEventListener('mouseenter', () => inspect(b));
+      b.addEventListener('click', () => inspect(b));
+    });
+    root.querySelector('.track')!.addEventListener('mouseleave', () => inspect());
+    render();
+
+    // First time it is seen: hold the invoice view for a beat, then regroup by owner.
+    if (!reduce) {
+      let touched = false;
+      root.addEventListener('pointerdown', () => (touched = true), { once: true });
+      const io = new IntersectionObserver((es) => {
+        if (!es[0].isIntersecting) return;
+        io.disconnect();
+        setTimeout(() => { if (!touched && view === 'meter') seg[1].click(); }, 1800);
+      }, { threshold: 0.55 });
+      io.observe(root);
+    }
+  });
+</script>

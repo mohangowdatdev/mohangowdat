@@ -1,0 +1,172 @@
+---
+// Fig. 5: one row of the control table, read as evidence. Pick a readiness signal to see which
+// fields answer for it, and the question it lets someone answer with a query instead of a meeting.
+import FigFrame from '../FigFrame.astro';
+import { SIGNALS, type SignalKey } from '@/data/layer';
+
+const FIELDS: { k: string; v: string; s: SignalKey[]; run?: boolean }[] = [
+  { k: 'source_system', v: 'ERP-2', s: ['lineage'], run: true },
+  { k: 'object', v: 'GL_JOURNALS', s: ['lineage'], run: true },
+  { k: 'load_type', v: 'incremental', s: ['quality'], run: true },
+  { k: 'watermark_column', v: 'POSTED_AT', s: ['quality', 'lineage'], run: true },
+  { k: 'schedule', v: 'daily 01:00', s: ['cost'], run: true },
+  { k: 'target', v: 'silver.finance_gl_journals', s: ['lineage'], run: true },
+  { k: 'description', v: 'General ledger journal lines, posted only. Excludes drafts.', s: ['definitions'] },
+  { k: 'business_owner', v: 'Group finance', s: ['definitions', 'evidence'] },
+  { k: 'quality_rules', v: 'journal_id unique · lines balance to zero', s: ['quality'], run: true },
+  { k: 'schema_version', v: 'v4', s: ['quality', 'evidence'], run: true },
+  { k: 'sensitivity', v: 'Confidential · finance', s: ['access'] },
+  { k: 'access_group', v: 'finance-readers', s: ['access'] },
+  { k: 'cost_centre', v: 'CC-410 Finance', s: ['cost'] },
+  { k: 'changed_by', v: 'Pull request 212 · approved', s: ['evidence'] },
+];
+const QA: Record<SignalKey, { q: string; a: string }> = {
+  quality: { q: 'Can I trust this table today?', a: 'The rules it must pass, the schema it must match, and the run log line that says it did.' },
+  lineage: { q: 'Where did this number come from?', a: 'Source system, object and target, plus the watermarks each run moved: the path is recorded, not remembered.' },
+  definitions: { q: 'What does this table mean, and who decides?', a: 'A description in plain words and a named business owner who approves changes to it.' },
+  access: { q: 'Who may see this, and may an agent?', a: 'A sensitivity label and the group allowed to read it, which a catalogue, a report or an agent can inherit.' },
+  cost: { q: 'Who pays to keep this fresh?', a: 'The cost centre that answers for it, and the schedule that drives most of its compute.' },
+  evidence: { q: 'Who changed this, when, and with whose approval?', a: 'The pull request that last changed the row, the owner who signed it off and the schema version it moved to.' },
+};
+const first: SignalKey = 'lineage';
+const R = 46, CX = 70, CY = 62;
+const pts = SIGNALS.map((_, i) => {
+  const a = -Math.PI / 2 + (i * Math.PI) / 3;
+  return { x: +(CX + R * Math.cos(a)).toFixed(1), y: +(CY + R * Math.sin(a)).toFixed(1) };
+});
+---
+<FigFrame n={5} name="metadata-row" title="One row of the control table, read as evidence" illustrative>
+  <div class="mrow" data-s={first}>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Readiness signal">
+        {SIGNALS.map((s) => <button type="button" data-s={s.key} aria-pressed={(s.key === first) ? "true" : "false"}>{s.name}</button>)}
+      </div>
+    </div>
+    <div class="grid">
+      <div class="rowcard">
+        <div class="ch">
+          <span class="lbl">control_table · row 212</span>
+          <span class="leg"><span><i class="k-run"></i>The pipelines need it</span><span><i class="k-add"></i>Added for people and agents</span></span>
+        </div>
+        <dl class="fields">
+          {FIELDS.map((f) => (
+            <div class:list={['f', { run: f.run }]} data-s={f.s.join(' ')}>
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+              <span class="tags">{f.s.map((k) => <span>{SIGNALS.find((x) => x.key === k)!.name}</span>)}</span>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div class="side">
+        <svg class="hex" viewBox="-40 -8 220 140" aria-hidden="true">
+          <polygon class="hx" points={pts.map((p) => `${p.x},${p.y}`).join(' ')} />
+          {pts.map((p) => <line class="sp" x1={CX} y1={CY} x2={p.x} y2={p.y} />)}
+          {SIGNALS.map((s, i) => <circle class="nd" data-s={s.key} cx={pts[i].x} cy={pts[i].y} r="5" />)}
+          {SIGNALS.map((s, i) => {
+            const dx = pts[i].x - CX, dy = pts[i].y - CY;
+            const anchor = Math.abs(dx) < 4 ? 'middle' : dx > 0 ? 'start' : 'end';
+            return <text class="hl" data-s={s.key} x={pts[i].x + (dx / R) * 11} y={pts[i].y + (dy / R) * 12 + 3} text-anchor={anchor}>{s.name}</text>;
+          })}
+          <circle class="ctr" cx={CX} cy={CY} r="3" />
+        </svg>
+        <div class="qa" aria-live="polite">
+          {SIGNALS.map((s) => (
+            <div class="qi" data-s={s.key}>
+              <span class="lbl">{s.name} · the question</span>
+              <p class="q">“{QA[s.key].q}”</p>
+              <span class="lbl">Answered by the row</span>
+              <p class="a">{QA[s.key].a}</p>
+            </div>
+          ))}
+        </div>
+        <p class="cnt"><b class="n-f">4 fields</b> answer for <b class="n-s">Lineage</b>.</p>
+      </div>
+    </div>
+  </div>
+  <Fragment slot="note">An illustrative row. Fields marked solid are the ones a metadata-driven pipeline needs in order to run; the rest are a few extra columns that turn the same table into the first draft of a data catalogue.</Fragment>
+</FigFrame>
+
+<style>
+  .mrow { display: grid; gap: 16px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .rowcard { border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); overflow: hidden; }
+  .ch { display: grid; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .leg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font: 500 11px/1.3 var(--mono); color: var(--soft); }
+  .leg > span { display: inline-flex; align-items: center; gap: 6px; }
+  .leg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
+  .k-run { background: var(--ink-2); }
+  .k-add { border: 1.4px dashed var(--soft); }
+  .fields { margin: 0; padding: 0; display: grid; }
+  .f { position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; grid-template-areas: 'k v t'; align-items: baseline; gap: 2px 12px; padding: 8px 14px 8px 22px; border-top: 1px solid var(--line); transition: opacity 0.35s var(--ease), background-color 0.35s var(--ease); }
+  .f:first-child { border-top: 0; }
+  .f::before { content: ''; position: absolute; left: 9px; top: 13px; width: 6px; height: 6px; border-radius: 2px; border: 1.3px dashed var(--soft); }
+  .f.run::before { background: var(--ink-2); border: 1.3px solid var(--ink-2); }
+  dt { grid-area: k; font: 500 12px/1.5 var(--mono); color: var(--ink-2); }
+  dd { grid-area: v; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+  .tags { grid-area: t; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  .tags span { font: 500 10px/1 var(--mono); padding: 3px 6px; border-radius: 999px; color: var(--soft); border: 1px solid var(--line); }
+  :global(.js) .mrow .f { opacity: 0.4; }
+  :global(.js) .mrow .f.hit { opacity: 1; background: var(--ac-2); }
+  :global(.js) .mrow .f.hit dt { color: var(--ac-ink); }
+  :global(.js) .mrow .f.hit .tags span.on { color: var(--ac-ink); border-color: var(--ac); }
+  .side { position: sticky; top: 120px; display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  .hex { width: 200px; height: auto; justify-self: center; overflow: visible; }
+  .hx { fill: var(--ac-2); stroke: var(--line-2); stroke-width: 1; }
+  .sp { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 3; }
+  .nd { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.3; transition: fill 0.3s, r 0.3s; }
+  .nd.on { fill: var(--ac); stroke: var(--ac); r: 7; }
+  .ctr { fill: var(--ink-2); }
+  .hl { font: 500 9px var(--mono); fill: var(--soft); transition: fill 0.3s; }
+  .hl.on { fill: var(--ac-ink); font-weight: 600; }
+  .qi { display: grid; gap: 4px; }
+  .qi + .qi { margin-top: 12px; }
+  :global(.js) .mrow .qi { display: none; }
+  :global(.js) .mrow .qi.on { display: grid; animation: mrw-in 0.45s var(--ease) both; }
+  @keyframes mrw-in { from { opacity: 0; transform: translateY(5px); } }
+  .q { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.3; color: var(--ink); margin-bottom: 6px; }
+  .a { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .cnt { font: 500 12.5px/1.4 var(--mono); color: var(--soft); padding-top: 10px; border-top: 1px solid var(--line); }
+  .cnt b { color: var(--ac-ink); font-weight: 600; }
+  :global(html:not(.js)) .mrow .cnt, :global(html:not(.js)) .mrow .hex { display: none; }
+  :global(html.blueprint) .mrow .nd.on { fill: #fff; }
+  :global(html.blueprint) .mrow .f.run::before { background: #fff; border-color: #fff; }
+  :global(html.blueprint) .mrow .k-run { background: #fff; }
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; order: -1; }
+    .hex { width: 220px; }
+  }
+  @media (max-width: 1080px) { .f { grid-template-columns: 124px minmax(0, 1fr); grid-template-areas: 'k v' 'k t'; } .tags { justify-content: flex-start; } }
+  @media (max-width: 520px) { .f { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'k t' 'v v'; } .tags { justify-content: flex-end; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fig="metadata-row"] .mrow').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const fields = [...root.querySelectorAll<HTMLElement>('.f')];
+    const nodes = [...root.querySelectorAll<SVGCircleElement>('.nd')];
+    const labels = [...root.querySelectorAll<SVGTextElement>('.hl')];
+    const qis = [...root.querySelectorAll<HTMLElement>('.qi')];
+    const nf = root.querySelector<HTMLElement>('.n-f')!;
+    const ns = root.querySelector<HTMLElement>('.n-s')!;
+    const set = (s: string) => {
+      root.dataset.s = s;
+      let n = 0;
+      seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+      fields.forEach((f) => {
+        const hit = f.dataset.s!.split(' ').includes(s);
+        if (hit) n++;
+        f.classList.toggle('hit', hit);
+        f.querySelectorAll('.tags span').forEach((t, i) => t.classList.toggle('on', f.dataset.s!.split(' ')[i] === s));
+      });
+      nodes.forEach((c) => c.classList.toggle('on', c.dataset.s === s));
+      labels.forEach((c) => c.classList.toggle('on', c.dataset.s === s));
+      qis.forEach((q) => q.classList.toggle('on', q.dataset.s === s));
+      nf.textContent = `${n} ${n === 1 ? 'field' : 'fields'}`;
+      ns.textContent = seg.find((b) => b.dataset.s === s)!.textContent!;
+    };
+    seg.forEach((b) => b.addEventListener('click', () => set(b.dataset.s!)));
+    set(root.dataset.s!);
+  });
+</script>

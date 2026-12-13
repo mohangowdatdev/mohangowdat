@@ -1,0 +1,176 @@
+---
+// Fig. 5: when storage is shared, the work moves up. An isometric stack: the open copy at the
+// base, the six readiness signals above it. With a copy per engine every layer is built four
+// times and drifts apart; with one copy each is built once.
+import FigFrame from '../FigFrame.astro';
+
+const LAYERS = [
+  { n: 'One open copy', d: 'Parquet files with a Delta or Iceberg log, and one writing engine per table.' },
+  { n: 'Quality', d: 'Tests run once, at the commit the writing engine makes. A copy needs them again after every copy job.' },
+  { n: 'Lineage', d: 'One graph from source to every reader, instead of one per platform stitched together by hand.' },
+  { n: 'Definitions', d: 'Metrics defined once in the semantic layer. One copy of orders still allows three definitions of revenue.' },
+  { n: 'Access', d: 'One policy in the catalogue that owns the table, honoured by every engine that reads through it.' },
+  { n: 'Cost', d: 'Every engine’s reads still cost compute. Attribute them to the team that reads, not to the platform.' },
+  { n: 'Evidence', d: 'The commit log is an audit trail: who changed what, when, and what the table said on a given day.' },
+];
+
+const C = Math.cos(Math.PI / 6);
+const W = 150, OX = 154, OY = 244, GAP = 36, BASE_T = 14, T = 6;
+const P = (x: number, y: number, z: number) => [OX + (x - y) * C, OY + (x + y) * 0.5 - z] as const;
+const pts = (a: readonly (readonly [number, number])[]) => a.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+const plate = (x0: number, y0: number, w: number, z: number, t: number) => {
+  const A = P(x0, y0, z), B = P(x0 + w, y0, z), Cc = P(x0 + w, y0 + w, z), D = P(x0, y0 + w, z);
+  const B2 = P(x0 + w, y0, z - t), C2 = P(x0 + w, y0 + w, z - t), D2 = P(x0, y0 + w, z - t);
+  return { top: pts([A, B, Cc, D]), right: pts([B, Cc, C2, B2]), left: pts([D, Cc, C2, D2]) };
+};
+const zOf = (i: number) => (i === 0 ? 0 : BASE_T + (i - 1) * GAP + 22);
+// Four fragments per layer, pushed apart and out of level when every engine keeps its own.
+const JIT = [[-5, 4], [7, -3], [-2, -6], [4, 5], [6, 2], [-6, -4], [3, 7]];
+const frags = LAYERS.map((_, i) => [0, 1].flatMap((qy) => [0, 1].map((qx) => {
+  const h = W / 2;
+  const spread = 9;
+  const [sx, sy] = [(qx - 0.5) * 2 * spread, (qy - 0.5) * 2 * spread];
+  const dx = (sx - sy) * C, dy = (sx + sy) * 0.5 + JIT[i][qx] * (qy ? 1 : -1) * 0.6;
+  return { ...plate(qx * h, qy * h, h, zOf(i), i === 0 ? BASE_T : T), dx: +dx.toFixed(1), dy: +dy.toFixed(1) };
+})));
+const tip = (i: number) => P(W, 0, zOf(i));
+---
+<FigFrame n={5} name="work-moves-up" title="When storage is shared, the work moves up" illustrative>
+  <div class="wmu" data-mode="one" data-sel="3">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Estate design">
+        <button type="button" data-m="copies" aria-pressed="false">A copy per engine</button>
+        <button type="button" data-m="one" aria-pressed="true">One copy</button>
+      </div>
+      <span class="cnt mono"><span class="c-c"><b>24</b> things to keep in step</span><span class="c-o"><b>6</b> things to keep in step</span></span>
+    </div>
+    <div class="grid">
+      <svg viewBox="0 0 330 418" role="img" aria-label="An isometric stack. At the base, one open copy of the data. Above it, six plates: quality, lineage, definitions, access, cost and evidence. With a copy per engine each plate breaks into four misaligned pieces.">
+        {LAYERS.map((_, i) => (
+          <g class:list={['ly', { base: i === 0 }]} data-l={i} style={`--z:${i}`}>
+            <g class="whole">
+              {(() => { const p = plate(0, 0, W, zOf(i), i === 0 ? BASE_T : T); return <Fragment><polygon class="f-r" points={p.right} /><polygon class="f-l" points={p.left} /><polygon class="f-t" points={p.top} /></Fragment>; })()}
+            </g>
+            <g class="frags">
+              {frags[i].map((f) => (
+                <g class="fr" style={`--dx:${f.dx}px;--dy:${f.dy}px`}>
+                  <polygon class="f-r" points={f.right} /><polygon class="f-l" points={f.left} /><polygon class="f-t" points={f.top} />
+                </g>
+              ))}
+            </g>
+            <text class="ix" x={tip(i)[0] + 14} y={tip(i)[1] + 4}>{i === 0 ? 'copy' : i}</text>
+          </g>
+        ))}
+      </svg>
+      <ol class="ls">
+        {LAYERS.map((l, i) => (
+          <li data-l={i} class:list={{ base: i === 0 }}>
+            <button type="button" aria-pressed={i === 3 ? 'true' : 'false'}>
+              <span class="ln mono">{i === 0 ? '0' : i}</span>
+              <span class="tx"><b>{l.n}</b><span class="d">{l.d}</span></span>
+              <span class="x mono"><span class="c-c">{i === 0 ? '×4 copies' : '×4, one per engine'}</span><span class="c-o">{i === 0 ? '×1' : 'once'}</span></span>
+            </button>
+          </li>
+        )).reverse()}
+      </ol>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative: four engines, each with its own copy. The six layers are the readiness signals used across this site; score your own estate against them in the <a href="/readiness">readiness check</a>.</Fragment>
+</FigFrame>
+
+<style>
+  .wmu { display: grid; gap: 16px; }
+  .cnt { font-size: 12.5px; color: var(--soft); }
+  .cnt b { font-weight: 600; color: var(--ac-ink); }
+  .wmu[data-mode='copies'] .cnt b { color: var(--co-ink); }
+  .wmu[data-mode='copies'] .c-o, .wmu[data-mode='one'] .c-c { display: none; }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 20px; align-items: center; }
+  svg { width: 100%; max-width: 380px; height: auto; margin: 0 auto; overflow: visible; }
+
+  .f-t { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.1; stroke-linejoin: round; transition: fill 0.4s, stroke 0.4s; }
+  .f-l { fill: var(--line); stroke: var(--ink-2); stroke-width: 1.1; stroke-linejoin: round; transition: fill 0.4s, stroke 0.4s; }
+  .f-r { fill: var(--line-2); stroke: var(--ink-2); stroke-width: 1.1; stroke-linejoin: round; transition: fill 0.4s, stroke 0.4s; }
+  .ly { transition: transform 0.5s var(--ease); }
+  .ly.base .f-t { fill: var(--ac-2); stroke: var(--ac); }
+  .ly.base .f-l, .ly.base .f-r { stroke: var(--ac); }
+  .ly.base .f-l { fill: var(--ac-3); }
+  .ly.base .f-r { fill: var(--ac); }
+  .ix { font: 600 10.5px var(--mono); fill: var(--soft); transition: fill 0.3s, opacity 0.3s; }
+  /* With a copy per engine the plates split apart; the numbers would sit on the fragments. */
+  .wmu[data-mode='copies'] .ix { opacity: 0; }
+
+  .whole, .frags { transition: opacity 0.45s var(--ease); }
+  .fr { transform: translate(0, 0); transition: transform 0.6s var(--ease); transition-delay: calc(var(--z) * 40ms); }
+  .wmu[data-mode='one'] .frags { opacity: 0; }
+  .wmu[data-mode='copies'] .whole { opacity: 0; }
+  .wmu[data-mode='copies'] .fr { transform: translate(var(--dx), var(--dy)); }
+  .wmu[data-mode='copies'] .ly:not(.base) .fr .f-t { stroke: var(--co); }
+  .wmu[data-mode='copies'] .ly:not(.base) .fr .f-l, .wmu[data-mode='copies'] .ly:not(.base) .fr .f-r { stroke: var(--co); }
+  .wmu[data-mode='copies'] .ly.base .fr .f-t { fill: var(--paper); stroke: var(--co); }
+  .wmu[data-mode='copies'] .ly.base .fr .f-l, .wmu[data-mode='copies'] .ly.base .fr .f-r { fill: var(--co-2); stroke: var(--co); }
+
+  .ly.on { transform: translateY(-9px); }
+  .wmu[data-mode='one'] .ly.on:not(.base) .f-t { fill: var(--ac); stroke: var(--ac-ink); }
+  .wmu[data-mode='one'] .ly.on:not(.base) .f-l { fill: var(--ac-ink); stroke: var(--ac-ink); }
+  .wmu[data-mode='one'] .ly.on:not(.base) .f-r { fill: #1a33b0; stroke: var(--ac-ink); }
+  .wmu[data-mode='copies'] .ly.on .fr .f-t { fill: var(--co-2); }
+  .ly.on .ix { fill: var(--ink); }
+
+  .ls { display: grid; gap: 6px; }
+  .ls button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 12px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink-2); transition: border-color 0.25s var(--ease), background-color 0.25s var(--ease); }
+  .ls button:hover { border-color: var(--ac-3); }
+  .ls button[aria-pressed='true'] { border-color: var(--ac); background: var(--ac-2); }
+  .wmu[data-mode='copies'] .ls button[aria-pressed='true'] { border-color: var(--co); background: var(--co-2); }
+  .ln { font-size: 11.5px; color: var(--soft); padding-top: 2px; }
+  .tx { display: grid; gap: 2px; min-width: 0; }
+  .ls li { min-width: 0; }
+  .tx b { font-size: 14.5px; color: var(--ink); font-weight: 650; }
+  .d { font-size: 13px; line-height: 1.45; color: var(--mute); white-space: normal; overflow-wrap: break-word; }
+  :global(.js) .wmu .ls button[aria-pressed='false'] .d { display: none; }
+  .x { font-size: 11px; color: var(--ac-ink); white-space: nowrap; padding-top: 3px; }
+  .wmu[data-mode='copies'] .x { color: var(--co-ink); }
+
+  :global(html:not(.js)) .wmu .frags, :global(html:not(.js)) .wmu .cnt { display: none; }
+  :global(html.blueprint) .wmu .f-l { fill: rgba(255, 255, 255, 0.14); }
+  :global(html.blueprint) .wmu .f-r { fill: rgba(255, 255, 255, 0.24); }
+  :global(html.blueprint) .wmu .ly.base .f-r { fill: rgba(255, 255, 255, 0.5); }
+  :global(html.blueprint) .wmu[data-mode='one'] .ly.on:not(.base) .f-t { fill: #fff; stroke: #fff; }
+  :global(html.blueprint) .wmu[data-mode='one'] .ly.on:not(.base) .f-l, :global(html.blueprint) .wmu[data-mode='one'] .ly.on:not(.base) .f-r { fill: rgba(255, 255, 255, 0.7); stroke: #fff; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    svg { max-width: 300px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wmu .fr, .wmu .ly { transition: none; } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-fig="work-moves-up"] .wmu').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const layers = [...root.querySelectorAll<SVGGElement>('.ly')];
+    const items = [...root.querySelectorAll<HTMLLIElement>('.ls li')];
+    let touched = false;
+    const pick = (l: number) => {
+      root.dataset.sel = String(l);
+      layers.forEach((g) => g.classList.toggle('on', +g.dataset.l! === l));
+      items.forEach((li) => li.querySelector('button')!.setAttribute('aria-pressed', String(+li.dataset.l! === l)));
+    };
+    const setMode = (m: string) => {
+      root.dataset.mode = m;
+      seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+    };
+    seg.forEach((b) => b.addEventListener('click', () => { touched = true; setMode(b.dataset.m!); }));
+    items.forEach((li) => li.querySelector('button')!.addEventListener('click', () => { touched = true; pick(+li.dataset.l!); }));
+    layers.forEach((g) => g.addEventListener('click', () => { touched = true; pick(+g.dataset.l!); }));
+    pick(3);
+    if (reduce) return;
+    // Seen for the first time: show the copy-per-engine estate, then let it come together.
+    setMode('copies');
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => { if (!touched) setMode('one'); }, 1500);
+    }, { threshold: 0.5 });
+    io.observe(root);
+  });
+</script>

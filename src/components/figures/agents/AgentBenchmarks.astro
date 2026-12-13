@@ -1,0 +1,114 @@
+---
+// Fig. 2: what moves accuracy on enterprise data. Left: the same kind of agent on harder, more
+// realistic databases. Right: the same questions with meaning added. Cited figures only.
+import FigFrame from '../FigFrame.astro';
+const HARDER = [
+  { b: 'Spider 1.0', d: 'The original academic benchmark, small databases', v: 91.2, cols: 2 },
+  { b: 'BIRD', d: 'Larger databases with real-world values', v: 73.0, cols: 5 },
+  { b: 'Spider 2.0', d: 'Enterprise databases, often over 1,000 columns, BigQuery and Snowflake dialects', v: 21.3, cols: 12, bad: true },
+];
+const MEANING = [
+  { m: 'GPT-4', y: '2023', from: ['Straight on the database', 16], to: ['Through a knowledge graph', 54] },
+  { m: 'Claude Sonnet 4.6', y: '2026', from: ['Writing SQL on the raw tables', 64.5], to: ['Through a semantic layer, after modelling', 98.2] },
+] as const;
+const pct = (v: number) => (Number.isInteger(v) ? `${v}%` : `${v.toFixed(1)}%`);
+---
+<FigFrame n={2} name="agent-benchmarks" title="What moves accuracy on enterprise data: the model, or what it can see?" sources={['spider2-benchmark', 'sequeda-kg-benchmark', 'dbt-sl-benchmark-2026']}>
+  <div class="ab">
+    <section class="pl">
+      <header><span class="lbl">A · Same agent, harder data</span><p>An o1-preview agent on three text-to-SQL benchmarks, from tidy to enterprise.</p></header>
+      <ul class="hb">
+        {HARDER.map((r, i) => (
+          <li class:list={[{ bad: r.bad }]} style={`--v:${r.v};--i:${i}`}>
+            <svg class="db" viewBox="0 0 40 28" aria-hidden="true">
+              <rect x="1" y="1" width="38" height="26" rx="3" />
+              {Array.from({ length: r.cols }, (_, c) => <line x1={4 + c * (32 / Math.max(r.cols - 1, 1))} y1="7" x2={4 + c * (32 / Math.max(r.cols - 1, 1))} y2="24" />)}
+              <line class="hd" x1="1" y1="7" x2="39" y2="7" />
+            </svg>
+            <div class="bx">
+              <div class="bt"><b>{r.b}</b><span class="val mono">{r.v.toFixed(1)}%</span></div>
+              <span class="tk"><i></i></span>
+              <span class="d">{r.d}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 60"><path d="M12 4 V52 M5 45 L12 53 L19 45" /></svg></span>
+    <section class="pl">
+      <header><span class="lbl">B · Same questions, meaning added</span><p>Business questions on an insurer’s database, before and after the data’s meaning was recorded.</p></header>
+      <ul class="mb">
+        {MEANING.map((r, i) => (
+          <li style={`--a:${r.from[1]};--b:${r.to[1]};--i:${i}`}>
+            <span class="mm">{r.m} <span class="mono">· {r.y}</span></span>
+            <div class="row r-a"><span class="tk"><i></i></span><span class="val mono">{pct(r.from[1])}</span><span class="d">{r.from[0]}</span></div>
+            <div class="row r-b"><span class="tk"><i></i></span><span class="val mono">{pct(r.to[1])}</span><span class="d">{r.to[0]}</span></div>
+            <span class="lift mono">+{(r.to[1] - r.from[1]).toFixed(1).replace(/\.0$/, '')} points</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <table class="sr">
+      <caption>Answer accuracy, percentage of tasks or questions answered correctly</caption>
+      <thead><tr><th>Study</th><th>Setting</th><th>Accuracy</th></tr></thead>
+      <tbody>
+        {HARDER.map((r) => <tr><td>Spider 2.0 paper, o1-preview agent</td><td>{r.b}</td><td>{r.v.toFixed(1)}%</td></tr>)}
+        {MEANING.flatMap((r) => [
+          <tr><td>{r.m} ({r.y})</td><td>{r.from[0]}</td><td>{pct(r.from[1])}</td></tr>,
+          <tr><td>{r.m} ({r.y})</td><td>{r.to[0]}</td><td>{pct(r.to[1])}</td></tr>,
+        ])}
+      </tbody>
+    </table>
+  </div>
+  <Fragment slot="note">A: Spider 2.0 paper (ICLR 2025), 632 enterprise tasks; the 91.2% and 73.0% are the same paper’s comparisons on Spider 1.0 and BIRD. B: 2023, Sequeda, Allemang and Jacob; 2026, dbt Labs’ re-run of that benchmark, 11 questions each run 20 times, a vendor-run test. Different studies, so compare the direction within each panel, not numbers across them.</Fragment>
+</FigFrame>
+
+<style>
+  .ab { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .pl { display: grid; align-content: start; gap: 16px; padding: 16px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  .pl header p { margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--mute); }
+  .arrow { display: grid; place-items: center; }
+  .arrow svg { width: 20px; height: 56px; transform: rotate(-90deg); }
+  .arrow path { fill: none; stroke: var(--ac); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .hb, .mb { display: grid; gap: 16px; }
+  .hb li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .db { width: 44px; height: 32px; }
+  .db rect { fill: none; stroke: var(--soft); stroke-width: 1.2; }
+  .db line { stroke: var(--line-2); stroke-width: 0.9; }
+  .db .hd { stroke: var(--soft); }
+  .bad .db rect, .bad .db .hd { stroke: var(--co); }
+  .bx { display: grid; gap: 5px; }
+  .bt { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .bt b { font-size: 14.5px; color: var(--ink); }
+  .val { font-size: 14px; color: var(--ink); }
+  .bad .val { color: var(--co-ink); }
+  .d { font-size: 12.5px; line-height: 1.4; color: var(--mute); }
+  .tk { display: block; height: 10px; border-radius: 3px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .tk i { display: block; height: 100%; border-radius: 3px; background: var(--soft); width: calc(var(--v) * 1%); transition: width 1.1s var(--ease); transition-delay: calc(var(--i) * 140ms); }
+  .bad .tk i { background: var(--co); }
+
+  .mb li { display: grid; gap: 6px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
+  .mb li:first-child { padding-top: 0; border-top: 0; }
+  .mm { font-size: 14.5px; font-weight: 650; color: var(--ink); }
+  .mm .mono { font-size: 11.5px; font-weight: 500; color: var(--soft); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 58px; grid-template-areas: 'tk val' 'd d'; column-gap: 10px; row-gap: 3px; align-items: center; }
+  .row .tk { grid-area: tk; }
+  .row .val { grid-area: val; text-align: right; }
+  .row .d { grid-area: d; }
+  .r-a .tk i { width: calc(var(--a) * 1%); }
+  .r-b .tk i { width: calc(var(--b) * 1%); background: var(--ac); transition-delay: calc(var(--i) * 140ms + 500ms); }
+  .r-b .val { color: var(--ac-ink); }
+  .lift { justify-self: start; font-size: 11.5px; padding: 4px 8px; border-radius: 999px; color: var(--ac-ink); background: var(--ac-2); }
+  :global(.js .xf:not(.in)) .ab .tk i { width: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :global(html.blueprint) .ab .tk i { background: rgba(255, 255, 255, 0.45); }
+  :global(html.blueprint) .ab .r-b .tk i { background: #fff; }
+  :global(html.blueprint) .ab .bad .tk i { background: var(--co); }
+  @media (max-width: 760px) {
+    .ab { grid-template-columns: minmax(0, 1fr); }
+    .arrow svg { transform: none; height: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ab .tk i { transition: none; } }
+</style>

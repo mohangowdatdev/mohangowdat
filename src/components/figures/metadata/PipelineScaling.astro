@@ -1,0 +1,251 @@
+---
+// Fig. 1: how hand-built and metadata-driven estates grow with the number of sources. A slider
+// sets the sources, a switch sets the team; the chart shows where hand-built runs out of people.
+// Illustrative model: hand-built needs one engineer per 9.4 pipelines (the average ratio in
+// Fivetran's 2026 benchmark); metadata-driven needs 1.5 engineers to own the framework plus one
+// per 120 sources for onboarding and edge cases.
+import FigFrame from '../FigFrame.astro';
+
+const PER_ENG = 9.4;
+const FW = 1.5;
+const PER_META = 120;
+const FW_OBJECTS = 14;
+const N0 = 60;
+const T0 = 6;
+const calc = (n: number) => ({
+  hObj: n * 4, mObj: FW_OBJECTS,
+  hFix: n, mFix: 1,
+  hPpl: n / PER_ENG, mPpl: FW + n / PER_META,
+});
+const c0 = calc(N0);
+const f1 = (v: number) => v.toFixed(1);
+const fi = (v: number) => Math.round(v).toLocaleString('en-GB');
+
+// Two drawings (wide and phone) share one geometry function, mirrored in the script below.
+const VIEWS = [
+  { cls: 'v-w', W: 640, H: 270, L: 44, R: 18, T: 14, B: 34, fs: 10 },
+  { cls: 'v-m', W: 360, H: 260, L: 34, R: 12, T: 14, B: 32, fs: 11 },
+];
+const YMAX = 56;
+const geo = (v: (typeof VIEWS)[number]) => {
+  const x = (n: number) => v.L + (n / 500) * (v.W - v.L - v.R);
+  const y = (e: number) => v.H - v.B - (Math.min(e, YMAX) / YMAX) * (v.H - v.B - v.T);
+  return { x, y };
+};
+const BE = FW / (1 / PER_ENG - 1 / PER_META); // break-even, about 15 sources
+---
+<FigFrame n={1} name="pipeline-scaling" title="Two ways to grow an estate: by people or by configuration" illustrative sources={['fivetran-benchmark-2026']}>
+  <div class="mscale" data-n={N0} data-t={T0}>
+    <div class="ctl ps-ctl">
+      <label class="sl">
+        <span class="lbl">Sources in the estate</span>
+        <span class="slv"><b class="n-out">{N0}</b> sources</span>
+        <input type="range" min="10" max="500" step="5" value={N0} aria-label="Number of sources" style={`--p:${((N0 - 10) / 490) * 100}%`} />
+      </label>
+      <div class="seg" role="group" aria-label="Data team size">
+        {[3, 6, 10].map((t) => <button type="button" data-t={t} aria-pressed={(t === T0) ? "true" : "false"}>Team of {t}</button>)}
+      </div>
+    </div>
+
+    {VIEWS.map((v) => {
+      const { x, y } = geo(v);
+      const tc = T0 * PER_ENG;
+      return (
+        <svg class={`chart ${v.cls}`} viewBox={`0 0 ${v.W} ${v.H}`} data-w={v.W} data-h={v.H} data-l={v.L} data-r={v.R} data-t={v.T} data-b={v.B} role="img" aria-label="Engineers needed against number of sources. The hand-built line rises steeply and crosses the team line; the metadata-driven line stays nearly flat." style={`--fs:${v.fs}px`}>
+          {[0, 10, 20, 30, 40, 50].map((e) => <g class="gy"><line x1={v.L} x2={v.W - v.R} y1={y(e)} y2={y(e)} /><text x={v.L - 8} y={y(e) + 3.5} text-anchor="end">{e}</text></g>)}
+          {[0, 100, 200, 300, 400, 500].map((n) => <g class="gx"><line x1={x(n)} x2={x(n)} y1={v.H - v.B} y2={v.H - v.B + 5} /><text x={x(n)} y={v.H - v.B + 18} text-anchor="middle">{n}</text></g>)}
+          <text class="ax" x={v.L} y={v.T - 2}>Engineers</text>
+          <text class="ax" x={v.W - v.R} y={v.H - 4} text-anchor="end">Sources</text>
+          <polygon class="over" points={`${x(tc)},${y(T0)} ${x(500)},${y(T0)} ${x(500)},${y(500 / PER_ENG)}`} />
+          <line class="team" x1={v.L} x2={v.W - v.R} y1={y(T0)} y2={y(T0)} />
+          <text class="team-t" x={v.L + 6} y={y(T0) - 6}>Your team: {T0}</text>
+          <line class="l-h" x1={x(0)} y1={y(0)} x2={x(500)} y2={y(500 / PER_ENG)} />
+          <line class="l-m" x1={x(0)} y1={y(FW)} x2={x(500)} y2={y(FW + 500 / PER_META)} />
+          <g class="be"><circle cx={x(BE)} cy={y(BE / PER_ENG)} r="3.5" /></g>
+          <circle class="runout" cx={x(tc)} cy={y(T0)} r="5" />
+          <line class="mk" x1={x(N0)} x2={x(N0)} y1={v.T} y2={v.H - v.B} />
+          <circle class="d-h" cx={x(N0)} cy={y(c0.hPpl)} r="4.5" />
+          <circle class="d-m" cx={x(N0)} cy={y(c0.mPpl)} r="4.5" />
+          <text class="k-h" x={x(300) - 10} y={y(300 / PER_ENG)} text-anchor="end">Hand-built</text>
+          <text class="k-m" x={x(500) - 6} y={y(FW + 500 / PER_META) - 8} text-anchor="end">Metadata-driven</text>
+        </svg>
+      );
+    })}
+
+    <p class="verdict" aria-live="polite">With a team of {T0}, hand-built runs out of people at about <b class="c-co">{Math.round(T0 * PER_ENG)} sources</b>. Metadata-driven still has room at 500.</p>
+
+    <div class="rd">
+      {[
+        { k: 'obj', l: 'Code objects to maintain', h: fi(c0.hObj), m: fi(c0.mObj), note: 'Hand-built: a pipeline, a notebook, a trigger and an alert per source. Metadata-driven: one framework; sources are rows, not code.' },
+        { k: 'fix', l: 'Places to change when a shared rule changes', h: fi(c0.hFix), m: fi(c0.mFix), note: 'A new logging standard, a retry policy, a security fix: once per pipeline, or once.' },
+        { k: 'ppl', l: 'Engineers to keep it running', h: f1(c0.hPpl), m: f1(c0.mPpl), note: 'Below about 15 sources hand-built is cheaper. The framework only pays once the estate grows.' },
+      ].map((r) => (
+        <div class={`row r-${r.k}`}>
+          <span class="lbl">{r.l}</span>
+          <div class="pair">
+            <span class="v vh"><i>Hand-built</i><b>{r.h}</b></span>
+            <span class="v vm"><i>Metadata-driven</i><b>{r.m}</b></span>
+          </div>
+          <div class="bars" aria-hidden="true"><span class="b-h"></span><span class="b-m"></span></div>
+          <p class="rn">{r.note}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative model. Hand-built: one engineer per 9.4 pipelines, the average ratio in Fivetran’s 2026 benchmark (328 pipelines, 35 engineers; a vendor’s survey of 500 leaders at firms of 5,000+ staff). Metadata-driven: 1.5 engineers to own the framework, plus one per 120 sources for onboarding and edge cases. Your ratios will differ; the shape of the two lines is the point.</Fragment>
+</FigFrame>
+
+<style>
+  .mscale { display: grid; gap: 18px; }
+  .ps-ctl { align-items: end; }
+  .sl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; flex: 1 1 280px; max-width: 460px; }
+  .sl .lbl { grid-column: 1; }
+  .slv { grid-column: 2; justify-self: end; font: 500 12.5px/1.3 var(--mono); color: var(--mute); }
+  .slv b { font-weight: 600; color: var(--ink); font-size: 15px; }
+  input[type='range'] { grid-column: 1 / -1; width: 100%; height: 34px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ac) var(--p, 50%), var(--line-2) var(--p, 50%)); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line-2); }
+  input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ac); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ac); box-shadow: 0 0 0 4px var(--ac-2); }
+  input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ac); }
+  input[type='range']:focus-visible { outline: 2px solid var(--ac); outline-offset: 4px; border-radius: 6px; }
+
+  .chart { width: 100%; height: auto; overflow: visible; font: 500 var(--fs) var(--mono); }
+  .v-m { display: none; }
+  .gy line { stroke: var(--line); stroke-width: 1; }
+  .gx line { stroke: var(--line-2); stroke-width: 1; }
+  .chart text { fill: var(--soft); }
+  .ax { text-transform: uppercase; letter-spacing: 0.06em; }
+  .over { fill: var(--co-2); stroke: none; transition: all 0.5s var(--ease); }
+  .team { stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .chart .team-t { fill: var(--ink-2); }
+  .l-h { stroke: var(--co); stroke-width: 2; }
+  .l-m { stroke: var(--ac); stroke-width: 2.4; }
+  .chart .k-h { fill: var(--co-ink); font-weight: 600; }
+  .chart .k-m { fill: var(--ac-ink); font-weight: 600; }
+  .be circle { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.2; }
+  .runout { fill: var(--co); stroke: var(--paper); stroke-width: 2; }
+  .mk { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+  .d-h { fill: var(--paper); stroke: var(--co); stroke-width: 2; }
+  .d-m { fill: var(--ac); stroke: var(--paper); stroke-width: 2; }
+
+  .verdict { font-size: 15.5px; line-height: 1.5; color: var(--ink); padding: 12px 14px; border-left: 3px solid var(--ac); background: var(--paper); border-radius: 0 12px 12px 0; }
+  .c-co { color: var(--co-ink); font-weight: 650; }
+  .c-ac { color: var(--ac-ink); font-weight: 650; }
+
+  .rd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .row { display: grid; gap: 8px; align-content: start; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .v { display: grid; gap: 2px; }
+  .v i { font: 500 10.5px/1.3 var(--mono); font-style: normal; color: var(--soft); }
+  .v b { font: 500 26px/1.05 var(--mono); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .vh b { color: var(--co-ink); }
+  .vm b { color: var(--ac-ink); }
+  .bars { display: grid; gap: 4px; }
+  .bars span { display: block; height: 5px; border-radius: 3px; width: var(--w, 50%); transition: width 0.5s var(--ease); }
+  .b-h { background: var(--co); }
+  .b-m { background: var(--ac); min-width: 4px; }
+  .rn { font-size: 12.5px; line-height: 1.45; color: var(--mute); }
+
+  :global(html.blueprint) .mscale .over { fill: rgba(232, 89, 12, 0.32); }
+  :global(html.blueprint) .mscale .l-h, :global(html.blueprint) .mscale .b-h { stroke: #ffb38a; background: #ffb38a; }
+  :global(html.blueprint) .mscale .runout { fill: #ffb38a; }
+  :global(html.blueprint) .mscale .d-h { stroke: #ffb38a; }
+  :global(html.blueprint) .mscale .d-m { fill: #fff; stroke: #1b3bd6; }
+  :global(html.blueprint) .mscale input[type='range']::-webkit-slider-thumb { background: #1b3bd6; border-color: #fff; }
+  :global(html.blueprint) .mscale input[type='range']::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fff var(--p, 50%), rgba(255, 255, 255, 0.3) var(--p, 50%)); }
+  :global(html:not(.js)) .mscale .bars { display: none; }
+
+  @media (max-width: 820px) { .rd { grid-template-columns: minmax(0, 1fr); } .row { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .v-w { display: none; }
+    .v-m { display: block; }
+    .sl { max-width: none; }
+    .ps-ctl .seg { width: 100%; justify-content: space-between; }
+    .ps-ctl .seg button { flex: 1; padding: 0 8px; }
+  }
+  @media (pointer: coarse) { input[type='range'] { height: 44px; } input[type='range']::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; } }
+</style>
+
+<script>
+  const PER_ENG = 9.4, FW = 1.5, PER_META = 120, FW_OBJECTS = 14, YMAX = 56;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-fig="pipeline-scaling"] .mscale').forEach((root) => {
+    const range = root.querySelector<HTMLInputElement>('input[type=range]')!;
+    const nOut = root.querySelector<HTMLElement>('.n-out')!;
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const verdict = root.querySelector<HTMLElement>('.verdict')!;
+    const svgs = [...root.querySelectorAll<SVGSVGElement>('.chart')];
+    let n = +root.dataset.n!;
+    let t = +root.dataset.t!;
+    const fmt = (v: number) => Math.round(v).toLocaleString('en-GB');
+    const shown: Record<string, number> = {};
+    const tween = (el: HTMLElement, key: string, to: number, dp: number) => {
+      const from = shown[key] ?? to;
+      shown[key] = to;
+      const put = (v: number) => (el.textContent = dp ? v.toFixed(dp) : fmt(v));
+      if (reduce || from === to) return put(to);
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / 350);
+        put(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const draw = () => {
+      const c = { hObj: n * 4, mObj: FW_OBJECTS, hFix: n, mFix: 1, hPpl: n / PER_ENG, mPpl: FW + n / PER_META };
+      nOut.textContent = String(n);
+      range.style.setProperty('--p', `${((n - 10) / 490) * 100}%`);
+      svgs.forEach((s) => {
+        const d = s.dataset;
+        const W = +d.w!, H = +d.h!, L = +d.l!, R = +d.r!, T = +d.t!, B = +d.b!;
+        const x = (v: number) => L + (v / 500) * (W - L - R);
+        const y = (e: number) => H - B - (Math.min(e, YMAX) / YMAX) * (H - B - T);
+        const tc = Math.min(500, t * PER_ENG);
+        s.querySelector('.over')!.setAttribute('points', `${x(tc)},${y(t)} ${x(500)},${y(t)} ${x(500)},${y(500 / PER_ENG)}`);
+        const team = s.querySelector('.team')!;
+        team.setAttribute('y1', String(y(t)));
+        team.setAttribute('y2', String(y(t)));
+        const tt = s.querySelector('.team-t')!;
+        tt.setAttribute('y', String(y(t) - 6));
+        tt.textContent = `Your team: ${t}`;
+        const ro = s.querySelector('.runout')!;
+        ro.setAttribute('cx', String(x(tc)));
+        ro.setAttribute('cy', String(y(t)));
+        const mk = s.querySelector('.mk')!;
+        mk.setAttribute('x1', String(x(n)));
+        mk.setAttribute('x2', String(x(n)));
+        const dh = s.querySelector('.d-h')!, dm = s.querySelector('.d-m')!;
+        dh.setAttribute('cx', String(x(n)));
+        dh.setAttribute('cy', String(y(c.hPpl)));
+        dm.setAttribute('cx', String(x(n)));
+        dm.setAttribute('cy', String(y(c.mPpl)));
+      });
+      const set = (k: string, h: number, m: number, dp = 0) => {
+        const r = root.querySelector<HTMLElement>(`.r-${k}`)!;
+        tween(r.querySelector('.vh b')!, `${k}h`, h, dp);
+        tween(r.querySelector('.vm b')!, `${k}m`, m, dp);
+        const mx = Math.max(h, m);
+        r.querySelector<HTMLElement>('.b-h')!.style.setProperty('--w', `${(h / mx) * 100}%`);
+        r.querySelector<HTMLElement>('.b-m')!.style.setProperty('--w', `${(m / mx) * 100}%`);
+      };
+      set('obj', c.hObj, c.mObj);
+      set('fix', c.hFix, c.mFix);
+      set('ppl', c.hPpl, c.mPpl, 1);
+      const runOut = Math.round(t * PER_ENG);
+      const metaRoom = (t - FW) * PER_META;
+      const over = c.hPpl > t;
+      verdict.innerHTML = `With a team of ${t}, hand-built runs out of people at about <b class="c-co">${runOut} sources</b>. ` +
+        (metaRoom >= 500 ? 'Metadata-driven still has room at 500.' : `Metadata-driven runs out at about <b class="c-ac">${Math.round(metaRoom)}</b>.`) +
+        ` At ${n} sources, hand-built needs ${c.hPpl.toFixed(1)} engineers${over ? `, <b class="c-co">${(c.hPpl - t).toFixed(1)} more than you have</b>` : ''}; metadata-driven needs ${c.mPpl.toFixed(1)}.`;
+    };
+    range.addEventListener('input', () => { n = +range.value; draw(); });
+    seg.forEach((b) => b.addEventListener('click', () => {
+      t = +b.dataset.t!;
+      seg.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    }));
+    draw();
+  });
+</script>

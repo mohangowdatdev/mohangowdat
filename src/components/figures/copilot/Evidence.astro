@@ -90,7 +90,7 @@ const fmt = (v: number) => `${v.toFixed(1)}%`;
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fmt = (v: number) => `${v.toFixed(1)}%`;
-  document.querySelectorAll<HTMLElement>('.ev').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-fig="evidence"] .ev').forEach((root) => {
     const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
     const vals = [...root.querySelectorAll<HTMLElement>('.val[data-a]')];
     const set = (s: string) => {

@@ -1,0 +1,266 @@
+---
+// Fig. 2: inside an open table. Parquet data files plus a log of commits; commit a write, travel
+// back to any version, and read the same files through a Delta log or Iceberg metadata.
+// Illustrative table and figures.
+import FigFrame from '../FigFrame.astro';
+
+type Op = { op: string; what: string; at: string; add: string[]; rm: string[]; snap: string };
+const OPS: Op[] = [
+  { op: 'CREATE + INSERT', what: 'Table created with the first load', at: 'Mon 02:00', add: ['f01', 'f02', 'f03'], rm: [], snap: '1844507720318526310' },
+  { op: 'APPEND', what: 'Nightly load', at: 'Tue 01:00', add: ['f04', 'f05'], rm: [], snap: '6203941185520671149' },
+  { op: 'UPDATE', what: 'March prices corrected', at: 'Tue 09:40', add: ['f06'], rm: ['f03'], snap: '3971125806448123067' },
+  { op: 'APPEND', what: 'Nightly load', at: 'Wed 01:00', add: ['f07'], rm: [], snap: '8455210936617742581' },
+  { op: 'DELETE', what: 'One customer erased on request', at: 'Wed 11:15', add: ['f08'], rm: ['f02'], snap: '2290874461305518846' },
+  { op: 'OPTIMIZE', what: 'Small files compacted into one', at: 'Wed 23:00', add: ['f09'], rm: ['f04', 'f05', 'f07'], snap: '5718066231947009934' },
+  { op: 'APPEND', what: 'Nightly load', at: 'Thu 01:00', add: ['f10'], rm: [], snap: '9032617745810276455' },
+];
+const ROWS: Record<string, number> = { f01: 12000, f02: 14000, f03: 9000, f04: 6200, f05: 5800, f06: 9000, f07: 6400, f08: 13988, f09: 18400, f10: 6100 };
+const FILES = Object.keys(ROWS);
+const START = 2; // versions 0..2 exist before anyone presses Commit
+const live = (k: number) => {
+  const s = new Set<string>();
+  OPS.slice(0, k + 1).forEach((o) => { o.rm.forEach((f) => s.delete(f)); o.add.forEach((f) => s.add(f)); });
+  return s;
+};
+const ssr = live(START);
+const written = new Set(OPS.slice(0, START + 1).flatMap((o) => o.add));
+const k = (n: number) => (n >= 10000 ? `${(n / 1000).toFixed(1)}k` : n.toLocaleString('en-GB'));
+const total = (s: Set<string>) => [...s].reduce((a, f) => a + ROWS[f], 0).toLocaleString('en-GB');
+const deltaName = (v: number) => `${String(v).padStart(20, '0')}.json`;
+---
+<FigFrame n={2} name="inside-open-table" title="Inside an open table: data files, a log of commits, and every version kept" illustrative sources={['iceberg-spec', 'databricks-iceberg-reads', 'ms-onelake-iceberg']}>
+  <div class="ot" data-fmt="delta" data-ops={JSON.stringify(OPS)} data-rows={JSON.stringify(ROWS)} data-start={START}>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Read the metadata as">
+        <button type="button" data-f="delta" aria-pressed="true">Delta log</button>
+        <button type="button" data-f="iceberg" aria-pressed="false">Iceberg metadata</button>
+      </div>
+      <div class="acts">
+        <button type="button" class="xbtn commit">Commit a write <span aria-hidden="true">+</span></button>
+        <button type="button" class="xbtn reset" aria-label="Reset the table">↺</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="pane files" aria-label="Data files">
+        <div class="ph"><span class="lbl">Data files · Parquet</span><span class="cnt mono"></span></div>
+        <ul class="tiles">
+          {FILES.map((f) => (
+            <li class:list={['fi', { in: ssr.has(f), gone: written.has(f) && !ssr.has(f), add: OPS[START].add.includes(f), rm: OPS[START].rm.includes(f) }]} data-f={f} hidden={!written.has(f)}>
+              <span class="fn">{f}</span>
+              <span class="st" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="fr">{k(ROWS[f])} rows</span>
+            </li>
+          ))}
+        </ul>
+        <ul class="key" aria-hidden="true">
+          <li><i class="k-in"></i>Read at this version</li>
+          <li><i class="k-gone"></i>Kept for time travel</li>
+          <li><i class="k-rm"></i>Removed by this commit</li>
+        </ul>
+      </section>
+
+      <section class="pane log" aria-label="Commit log">
+        <div class="ph"><span class="lbl"><span class="d-only">_delta_log/ · one JSON file per commit</span><span class="i-only">metadata/ · one metadata file per snapshot</span></span></div>
+        <ol class="commits">
+          {OPS.map((o, v) => (
+            <li data-v={v} hidden={v > START}>
+              <button type="button" aria-pressed={v === START ? 'true' : 'false'}>
+                <span class="vn mono">v{v}</span>
+                <span class="op mono">{o.op}</span>
+                <span class="wh">{o.what}</span>
+                <span class="at mono">{o.at}</span>
+                <span class="fl mono"><span class="d-only">{deltaName(v)}</span><span class="i-only">v{v + 1}.metadata.json · snap {o.snap.slice(0, 6)}…</span></span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <label class="tt">
+      <span class="lbl">Time travel · read the table as of version <b class="sel-v mono">{START}</b></span>
+      <input type="range" min="0" max={START} step="1" value={START} aria-label="Version to read" />
+    </label>
+
+    <div class="out">
+      <pre class="code" aria-live="polite"><code class="d-only cd-d">{`_delta_log/${deltaName(START)}
+{"commitInfo": {"operation": "UPDATE"}}
+{"remove": {"path": "f03.parquet"}}
+{"add":    {"path": "f06.parquet"}}`}</code><code class="i-only cd-i">{`metadata/v${START + 1}.metadata.json   current-snapshot-id ${OPS[START].snap}
+└ snap-${OPS[START].snap}.avro        manifest list
+  ├ manifest-a.avro   added f06 · deleted f03
+  └ manifest-b.avro   existing f01, f02, f04, f05`}</code></pre>
+      <div class="sum">
+        <p class="rd"><span class="lbl">An engine reading version <b class="sel-v2">{START}</b> reads</span><b class="nfiles">{ssr.size} files · {total(ssr)} rows</b></p>
+        <p class="q mono"><span class="d-only qd">SELECT * FROM orders VERSION AS OF {START}</span><span class="i-only qi">SELECT * FROM orders VERSION AS OF {OPS[START].snap}</span></p>
+        <p class="same">Same Parquet files in both views. Only the metadata differs, which is why one engine can write Delta and another can read it as Iceberg.</p>
+      </div>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative table, files and row counts. Old files stay in storage until the history is expired, so every earlier version can be read; expiring history is a retention decision, not a default to leave alone.</Fragment>
+</FigFrame>
+
+<style>
+  .ot { display: grid; gap: 16px; }
+  .acts { display: flex; gap: 8px; }
+  .reset { width: 44px; justify-content: center; padding: 0; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .pane { border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); padding: 12px 14px 14px; display: grid; gap: 12px; }
+  .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .cnt { font-size: 11.5px; color: var(--soft); white-space: nowrap; }
+  .mono { font-family: var(--mono); }
+
+  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .fi { position: relative; display: grid; gap: 6px; align-content: start; aspect-ratio: 4 / 5; padding: 8px 7px 7px; border: 1px solid var(--line-2); border-radius: 6px 12px 6px 6px; background: var(--paper); transition: border-color 0.35s var(--ease), background-color 0.35s var(--ease), opacity 0.35s var(--ease); }
+  .fi::after { content: ''; position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); border-bottom-left-radius: 4px; background: var(--bg); }
+  .fn { font: 600 12.5px var(--mono); color: var(--ink); }
+  .st { display: grid; gap: 3px; }
+  .st i { height: 2px; border-radius: 1px; background: var(--line); }
+  .st i:nth-child(2) { width: 80%; }
+  .st i:nth-child(3) { width: 60%; }
+  .fr { margin-top: auto; font: 500 10px/1.2 var(--mono); color: var(--soft); }
+  .fi.in { border-color: var(--ac); background: var(--ac-2); }
+  .fi.in .st i { background: var(--ac-3); }
+  .fi.gone { border-style: dashed; opacity: 0.55; }
+  .fi.rm { opacity: 1; border-color: var(--co); background: var(--co-2); }
+  .fi.rm .fn { color: var(--co-ink); text-decoration: line-through; }
+  .fi.add::before { content: '+'; position: absolute; left: -7px; top: -7px; width: 16px; height: 16px; border-radius: 50%; background: var(--ac); color: #fff; font: 600 12px/16px var(--mono); text-align: center; }
+  .fi.later { opacity: 0.18; border-style: dotted; background: transparent; }
+  .fi.born { animation: ot-born 0.6s var(--ease) both; }
+  @keyframes ot-born { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 11px var(--mono); color: var(--soft); }
+  .key li { display: inline-flex; align-items: center; gap: 6px; }
+  .key i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-2); }
+  .key .k-in { border-color: var(--ac); background: var(--ac-2); }
+  .key .k-gone { border-style: dashed; }
+  .key .k-rm { border-color: var(--co); background: var(--co-2); }
+
+  .commits { display: grid; gap: 6px; max-height: 400px; overflow: auto; padding-right: 2px; }
+  .commits button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: 'vn op at' 'vn wh wh' 'vn fl fl'; gap: 1px 10px; padding: 7px 10px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink-2); transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease); }
+  .commits button:hover { border-color: var(--ac-3); }
+  .commits button[aria-pressed='true'] { border-color: var(--ac); background: var(--ac-2); }
+  .commits li.after button { opacity: 0.5; }
+  .commits li.fresh { animation: ot-born 0.6s var(--ease) both; }
+  .vn { grid-area: vn; align-self: center; font-size: 13px; font-weight: 600; color: var(--ac-ink); }
+  .op { grid-area: op; font-size: 11.5px; letter-spacing: 0.04em; color: var(--ink); }
+  .at { grid-area: at; font-size: 11px; color: var(--soft); }
+  .wh { grid-area: wh; font-size: 13.5px; line-height: 1.35; }
+  .fl { grid-area: fl; font-size: 10.5px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .tt { display: grid; gap: 6px; }
+  .tt b { color: var(--ac-ink); font-weight: 600; }
+  .tt input { width: 100%; height: 44px; accent-color: var(--ac); cursor: pointer; }
+
+  .out { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .code { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--dk); color: #dfe6ff; font: 500 12px/1.6 var(--mono); overflow-x: auto; white-space: pre; }
+  .code code { display: block; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; }
+  .sum { display: grid; gap: 10px; align-content: start; }
+  .rd { display: grid; gap: 4px; }
+  .rd .nfiles { font: 500 20px var(--mono); letter-spacing: -0.02em; color: var(--ink); }
+  .q { font-size: 12px; padding: 8px 10px; border: 1px dashed var(--line-2); border-radius: 10px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .same { font-size: 13.5px; line-height: 1.5; color: var(--mute); }
+
+  .ot[data-fmt='delta'] .i-only, .ot[data-fmt='iceberg'] .d-only { display: none; }
+  :global(html:not(.js)) .ot .tt { display: none; }
+  :global(html.blueprint) .ot .code { background: rgba(0, 0, 0, 0.18); color: #fff; }
+  :global(html.blueprint) .ot .fi::after { background: #1b3bd6; }
+  :global(html.blueprint) .ot .fi.add::before { color: #1b3bd6; background: #fff; }
+  :global(html.blueprint) .ot .fi.rm .fn { color: #ffc2a3; }
+
+  @media (max-width: 820px) {
+    .grid, .out { grid-template-columns: minmax(0, 1fr); }
+    .commits { max-height: 280px; }
+  }
+  @media (max-width: 480px) {
+    .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .fl { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ot .fi.born, .ot .commits li.fresh { animation: none; } }
+</style>
+
+<script>
+  type Op = { op: string; what: string; at: string; add: string[]; rm: string[]; snap: string };
+  const pad = (v: number) => `${String(v).padStart(20, '0')}.json`;
+  document.querySelectorAll<HTMLElement>('[data-fig="inside-open-table"] .ot').forEach((root) => {
+    const OPS: Op[] = JSON.parse(root.dataset.ops!);
+    const ROWS: Record<string, number> = JSON.parse(root.dataset.rows!);
+    const START = +root.dataset.start!;
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const tiles = [...root.querySelectorAll<HTMLLIElement>('.fi')];
+    const rows = [...root.querySelectorAll<HTMLLIElement>('.commits li')];
+    const range = root.querySelector<HTMLInputElement>('.tt input')!;
+    const commit = root.querySelector<HTMLButtonElement>('.commit')!;
+    const cnt = root.querySelector<HTMLElement>('.cnt')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    let made = START;
+    let sel = START;
+
+    const live = (k: number) => {
+      const s = new Set<string>();
+      OPS.slice(0, k + 1).forEach((o) => { o.rm.forEach((f) => s.delete(f)); o.add.forEach((f) => s.add(f)); });
+      return s;
+    };
+    const writtenBy = (k: number) => new Set(OPS.slice(0, k + 1).flatMap((o) => o.add));
+
+    const render = () => {
+      const s = live(sel);
+      const all = writtenBy(made);
+      const upto = writtenBy(sel);
+      const o = OPS[sel];
+      tiles.forEach((t) => {
+        const f = t.dataset.f!;
+        t.hidden = !all.has(f);
+        t.className = 'fi' + (t.classList.contains('born') ? ' born' : '');
+        if (s.has(f)) t.classList.add('in');
+        else if (o.rm.includes(f)) t.classList.add('rm');
+        else if (upto.has(f)) t.classList.add('gone');
+        else t.classList.add('later');
+        if (o.add.includes(f)) t.classList.add('add');
+      });
+      rows.forEach((li) => {
+        const v = +li.dataset.v!;
+        li.hidden = v > made;
+        li.classList.toggle('after', v > sel);
+        li.querySelector('button')!.setAttribute('aria-pressed', String(v === sel));
+      });
+      range.max = String(made);
+      range.value = String(sel);
+      root.querySelectorAll('.sel-v, .sel-v2').forEach((e) => (e.textContent = String(sel)));
+      const n = [...s].reduce((a, f) => a + ROWS[f], 0);
+      q('.nfiles').textContent = `${s.size} files · ${n.toLocaleString('en-GB')} rows`;
+      cnt.textContent = `${all.size} in storage`;
+      const lines = [`{"commitInfo": {"operation": "${o.op.split(' ')[0]}"}}`, ...o.rm.map((f) => `{"remove": {"path": "${f}.parquet"}}`), ...o.add.map((f) => `{"add":    {"path": "${f}.parquet"}}`)];
+      q('.cd-d').textContent = `_delta_log/${pad(sel)}\n${lines.join('\n')}`;
+      const kept = [...s].filter((f) => !o.add.includes(f));
+      const tree = [`metadata/v${sel + 1}.metadata.json   current-snapshot-id ${o.snap}`, `└ snap-${o.snap}.avro        manifest list`];
+      const parts = [`added ${o.add.join(', ')}${o.rm.length ? ` · deleted ${o.rm.join(', ')}` : ''}`];
+      if (kept.length) parts.push(`existing ${kept.join(', ')}`);
+      parts.forEach((p, i) => tree.push(`  ${i === parts.length - 1 ? '└' : '├'} manifest-${'abc'[i]}.avro   ${p}`));
+      q('.cd-i').textContent = tree.join('\n');
+      q('.qd').textContent = `SELECT * FROM orders VERSION AS OF ${sel}`;
+      q('.qi').textContent = `SELECT * FROM orders VERSION AS OF ${o.snap}`;
+      commit.disabled = made >= OPS.length - 1;
+      commit.firstChild!.textContent = made >= OPS.length - 1 ? 'Log full for this demo ' : `Commit: ${OPS[made + 1].op.toLowerCase()} `;
+    };
+
+    seg.forEach((b) => b.addEventListener('click', () => {
+      root.dataset.fmt = b.dataset.f!;
+      seg.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    rows.forEach((li) => li.querySelector('button')!.addEventListener('click', () => { sel = +li.dataset.v!; render(); }));
+    range.addEventListener('input', () => { sel = +range.value; render(); });
+    commit.addEventListener('click', () => {
+      if (made >= OPS.length - 1) return;
+      made++;
+      sel = made;
+      OPS[made].add.forEach((f) => { const t = tiles.find((x) => x.dataset.f === f)!; t.classList.remove('born'); void t.offsetWidth; t.classList.add('born'); });
+      const li = rows[made];
+      li.classList.remove('fresh'); void li.offsetWidth; li.classList.add('fresh');
+      render();
+      li.scrollIntoView({ block: 'nearest' });
+    });
+    root.querySelector('.reset')!.addEventListener('click', () => { made = START; sel = START; render(); });
+    render();
+  });
+</script>

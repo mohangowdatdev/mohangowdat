@@ -1,0 +1,237 @@
+---
+// Fig. 3: from obligation to evidence. Pick an article; a trace runs from it to the artefact a
+// data team builds, where that artefact lives, and the query that shows it. Illustrative data
+// and table names; the Databricks system tables named are real.
+import FigFrame from '../FigFrame.astro';
+type Ob = { k: string; art: string; t: string; asks: string; build: string; lives: string[]; sig: string[]; sql: string; cols: string[]; rows: string[][] };
+const OBS: Ob[] = [
+  {
+    k: 'data', art: 'Art. 10', t: 'Data governance',
+    asks: 'Show where the training, validation and test data came from, how it was prepared, and how you checked it for bias and gaps.',
+    build: 'Lineage from each source system to the training set, with data quality tests whose results are kept, not overwritten.',
+    lives: ['Unity Catalog lineage', 'Purview / Fabric lineage', 'Test results table'],
+    sig: ['Lineage', 'Quality'],
+    sql: "SELECT source_table_full_name, created_by, event_time\nFROM system.access.table_lineage\nWHERE target_table_full_name = 'risk.credit.training_v7'\nORDER BY event_time DESC;",
+    cols: ['source_table_full_name', 'created_by', 'event_time'],
+    rows: [['erp.sales.invoices', 'svc-ingest', '2027-09-02 02:14'], ['crm.core.customers', 'svc-ingest', '2027-09-02 02:16'], ['risk.ext.bureau_scores', 'svc-features', '2027-09-02 03:05']],
+  },
+  {
+    k: 'docs', art: 'Art. 11 · Annex IV', t: 'Technical documentation',
+    asks: 'Datasheets for the training data: provenance, scope, main characteristics, how it was selected, labelling and cleaning methods.',
+    build: 'A datasheet generated from catalogue metadata at every release and versioned with the model, so it cannot drift from the data.',
+    lives: ['Catalogue descriptions and tags', 'Model registry', 'Release pipeline'],
+    sig: ['Definitions', 'Evidence'],
+    sql: "SELECT tag_name, tag_value\nFROM system.information_schema.table_tags\nWHERE schema_name = 'credit' AND table_name = 'training_v7';",
+    cols: ['tag_name', 'tag_value'],
+    rows: [['provenance', 'ERP, CRM, credit bureau'], ['scope', 'UK retail applicants, 2022 to 2027'], ['cleaning', 'dq_rules v14, outliers capped at p99.5'], ['owner', 'Head of credit risk']],
+  },
+  {
+    k: 'logs', art: 'Art. 12 · 19 · 26(6)', t: 'Logging and retention',
+    asks: 'Automatic logs over the system’s lifetime, enough to trace risks and monitor operation. Kept for at least six months by provider and deployer.',
+    build: 'An append-only decision log (input reference, model version, output, time), with retention set in code rather than left at a default.',
+    lives: ['Decision log table', 'system.access.audit', 'Retention policy as code'],
+    sig: ['Evidence'],
+    sql: "SELECT event_time, model_version, output, reviewer\nFROM risk.credit.decision_log\nWHERE application_id = 'A-20931'\nORDER BY event_time;",
+    cols: ['event_time', 'model_version', 'output', 'reviewer'],
+    rows: [['2027-12-14 09:12', 'v7', 'refer', 'none'], ['2027-12-14 11:40', 'v7', 'approve', 'reviewer_114']],
+  },
+  {
+    k: 'human', art: 'Art. 14 · 26(2)', t: 'Human oversight',
+    asks: 'Oversight by named people with the competence, training and authority to understand, question and override the output.',
+    build: 'A record of who reviewed which output and whether they overrode it, joined to a training register. An override rate of zero is a warning, not a success.',
+    lives: ['Decision log table', 'Entra ID groups', 'Training register'],
+    sig: ['Access', 'Evidence'],
+    sql: "SELECT reviewer, COUNT(*) AS reviewed,\n       AVG(CAST(overridden AS INT)) AS override_rate\nFROM risk.credit.decision_log\nWHERE event_date >= '2027-12-01'\nGROUP BY reviewer;",
+    cols: ['reviewer', 'reviewed', 'override_rate'],
+    rows: [['reviewer_114', '412', '0.06'], ['reviewer_207', '388', '0.09'], ['reviewer_301', '96', '0.00']],
+  },
+  {
+    k: 'keep', art: 'Art. 18', t: 'Documentation kept ten years',
+    asks: 'Technical documentation, quality management records and the declaration of conformity, available to authorities for ten years.',
+    build: 'An evidence pack sealed at every release (datasheet, test results, lineage export, evaluation) in storage that cannot be edited.',
+    lives: ['Immutable storage', 'Evidence register', 'System table retention'],
+    sig: ['Evidence'],
+    sql: "SELECT release, model_version, pack_uri, sealed_at\nFROM governance.evidence_packs\nWHERE system = 'credit-scoring'\nORDER BY sealed_at DESC;",
+    cols: ['release', 'model_version', 'pack_uri', 'sealed_at'],
+    rows: [['2027.12', 'v7', 'packs/credit/2027-12', '2027-12-01'], ['2027.09', 'v6', 'packs/credit/2027-09', '2027-09-03']],
+  },
+];
+---
+<FigFrame n={3} name="obligation-trace" title="From obligation to evidence: what each article asks a data team to build" illustrative sources={['ai-act-art-10', 'ai-act-annex-4', 'ai-act-art-12', 'ai-act-art-19', 'ai-act-art-26', 'ai-act-art-18', 'dbx-lineage-tables']}>
+  <div class="ot" data-k="data">
+    <div class="stage">
+      <ol class="obs" role="tablist" aria-label="Obligations">
+        {OBS.map((o, i) => (
+          <li>
+            <button type="button" role="tab" id={`ot-tab-${o.k}`} aria-controls={`ot-card-${o.k}`} aria-selected={i === 0 ? 'true' : 'false'} data-k={o.k}>
+              <span class="art mono">{o.art}</span>
+              <b>{o.t}</b>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div class="wcol" aria-hidden="true">
+        <svg class="wire" preserveAspectRatio="none"><path class="w-bg" d="" /><path class="w" d="" /><circle class="w-n" r="4" cx="-10" cy="-10" /></svg>
+      </div>
+      <div class="cards">
+        {OBS.map((o, i) => (
+          <article id={`ot-card-${o.k}`} role="tabpanel" aria-labelledby={`ot-tab-${o.k}`} data-k={o.k} class:list={['oc', { on: i === 0 }]}>
+            <div class="row asks"><span class="lbl">{o.art} · The Act asks</span><p>{o.asks}</p></div>
+            <div class="row build"><span class="lbl">The artefact you build</span><p>{o.build}</p></div>
+            <div class="row lives">
+              <span class="lbl">Where it lives</span>
+              <ul class="tags">{o.lives.map((l) => <li>{l}</li>)}{o.sig.map((s) => <li class="sig">{s}</li>)}</ul>
+            </div>
+            <div class="console">
+              <div class="ch"><span class="lbl">How you show it</span><span class="run mono">Query · <span class="st">ready</span></span></div>
+              <pre><code>{o.sql}</code></pre>
+              <div class="tw"><table>
+                <thead><tr>{o.cols.map((c) => <th>{c}</th>)}</tr></thead>
+                <tbody>{o.rows.map((r, j) => <tr style={`--j:${j}`}>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+              </table></div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative data and table names for a credit-scoring system. system.access.table_lineage and system.information_schema are real Databricks tables; Fabric and Purview hold the same evidence in their own form. Signals refer to the site’s six readiness signals.</Fragment>
+</FigFrame>
+
+<style>
+  .ot { display: grid; }
+  .stage { display: grid; grid-template-columns: minmax(170px, 230px) 56px minmax(0, 1fr); align-items: start; }
+  .obs { display: grid; gap: 8px; }
+  .obs button { display: grid; gap: 3px; width: 100%; min-height: 56px; padding: 11px 14px; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+  .obs button:hover { border-color: var(--ac-3); }
+  .obs button[aria-selected='true'] { border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-2); }
+  .art { font-size: 10.5px; letter-spacing: 0.04em; color: var(--soft); text-transform: uppercase; }
+  .obs b { font-size: 14.5px; line-height: 1.3; color: var(--ink); font-weight: 600; }
+  .obs button[aria-selected='true'] .art { color: var(--ac-ink); }
+  .wcol { position: relative; align-self: stretch; }
+  .wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .w-bg { fill: none; stroke: var(--line-2); stroke-width: 1.2; stroke-dasharray: 2 4; }
+  .w { fill: none; stroke: var(--ac); stroke-width: 2; }
+  .w-n { fill: var(--paper); stroke: var(--ac); stroke-width: 2; }
+
+  .cards { display: grid; gap: 12px; }
+  .oc { display: grid; gap: 0; border: 1px solid var(--ac); border-radius: 18px; background: var(--paper); overflow: hidden; }
+  .row { display: grid; gap: 5px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  .row p { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .asks p { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.4; color: var(--ink); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li { font: 500 11.5px/1 var(--mono); padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink-2); }
+  .tags li.sig { border-color: transparent; background: var(--ac-2); color: var(--ac-ink); }
+  .console { background: var(--dk); color: #e6ebff; padding: 12px 16px 14px; }
+  .ch { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .console .lbl { color: #8f98bd; }
+  .run { font-size: 11px; color: #8f98bd; }
+  .st { color: #9fb3ff; }
+  pre { margin: 8px 0 10px; padding: 0; background: none; border: 0; overflow-x: auto; }
+  code { font: 500 12px/1.6 var(--mono); color: #c9d3ff; white-space: pre-wrap; overflow-wrap: anywhere; background: none; padding: 0; }
+  .tw { overflow-x: auto; }
+  table { width: 100%; min-width: 100%; border-collapse: collapse; font: 500 11.5px/1.4 var(--mono); }
+  th { text-align: left; font-weight: 500; color: #8f98bd; padding: 5px 8px 5px 0; border-bottom: 1px solid #262b40; white-space: nowrap; }
+  td { padding: 5px 8px 5px 0; color: #fff; border-bottom: 1px solid #1d2233; overflow-wrap: anywhere; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* JavaScript on: one card at a time, rows arrive as the query "runs". */
+  :global(.js) .ot .oc:not(.on) { display: none; }
+  :global(.js) .ot .oc.on .row { animation: ot-rise 0.45s var(--ease) both; }
+  :global(.js) .ot .oc.on .build { animation-delay: 0.08s; }
+  :global(.js) .ot .oc.on .lives { animation-delay: 0.16s; }
+  :global(.js) .ot .oc.running tbody tr { opacity: 0; }
+  :global(.js) .ot .oc.done tbody tr { animation: ot-row 0.35s var(--ease) both; animation-delay: calc(var(--j) * 140ms); }
+  @keyframes ot-rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes ot-row { from { opacity: 0; transform: translateX(-6px); } }
+  :global(html:not(.js)) .ot .stage { grid-template-columns: minmax(0, 1fr); }
+  :global(html:not(.js)) .ot .obs, :global(html:not(.js)) .ot .wcol { display: none; }
+  :global(html.blueprint) .ot .console { background: #142ea8; }
+  :global(html.blueprint) .ot .w-n { fill: #1d40e0; }
+  @media (max-width: 820px) {
+    .stage { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .wcol { display: none; }
+    .obs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+    .obs li { flex: none; scroll-snap-align: start; }
+    .obs button { width: auto; min-width: 150px; }
+    table { font-size: 10.5px; }
+    td, th { white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .ot .oc.on .row, :global(.js) .ot .oc.done tbody tr { animation: none; } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-fig="obligation-trace"] .ot').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.obs button')];
+    const cards = [...root.querySelectorAll<HTMLElement>('.oc')];
+    const svg = root.querySelector<SVGSVGElement>('.wire')!;
+    const w = root.querySelector<SVGPathElement>('.w')!;
+    const bg = root.querySelector<SVGPathElement>('.w-bg')!;
+    const node = root.querySelector<SVGCircleElement>('.w-n')!;
+    let timer = 0;
+    const draw = (animate: boolean) => {
+      const r = svg.getBoundingClientRect();
+      if (!r.width) return;
+      const tab = tabs.find((t) => t.getAttribute('aria-selected') === 'true')!;
+      const card = cards.find((c) => c.classList.contains('on'))!;
+      const tb = tab.getBoundingClientRect();
+      const cb = card.getBoundingClientRect();
+      const y0 = tb.top + tb.height / 2 - r.top;
+      const y1 = Math.min(cb.top + 34, cb.bottom - 20) - r.top;
+      svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+      const d = `M0 ${y0} H${r.width * 0.35} C ${r.width * 0.7} ${y0}, ${r.width * 0.3} ${y1}, ${r.width} ${y1}`;
+      w.setAttribute('d', d);
+      bg.setAttribute('d', `M0 ${y0} V${y1} H${r.width}`);
+      w.getAnimations().forEach((a) => a.cancel());
+      node.getAnimations().forEach((a) => a.cancel());
+      node.setAttribute('cx', String(r.width));
+      node.setAttribute('cy', String(y1));
+      if (!animate || reduce) return;
+      const L = w.getTotalLength();
+      w.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }], { duration: 600, easing: 'cubic-bezier(0.16, 0.8, 0.2, 1)' });
+      node.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 700 });
+    };
+    const run = (card: HTMLElement) => {
+      const st = card.querySelector<HTMLElement>('.st')!;
+      clearTimeout(timer);
+      card.classList.remove('done');
+      if (reduce) { st.textContent = `${card.querySelectorAll('tbody tr').length} rows`; card.classList.add('done'); return; }
+      card.classList.add('running');
+      st.textContent = 'running';
+      timer = window.setTimeout(() => {
+        card.classList.remove('running');
+        card.classList.add('done');
+        st.textContent = `${card.querySelectorAll('tbody tr').length} rows · 0.4 s`;
+      }, 750);
+    };
+    const set = (k: string, animate = true) => {
+      root.dataset.k = k;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.k === k)));
+      cards.forEach((c) => c.classList.toggle('on', c.dataset.k === k));
+      const card = cards.find((c) => c.dataset.k === k)!;
+      requestAnimationFrame(() => draw(animate));
+      run(card);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => set(t.dataset.k!));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        n.focus();
+        set(n.dataset.k!);
+      });
+    });
+    new ResizeObserver(() => draw(false)).observe(root);
+    set('data', false);
+    // Run the first query when the figure is first seen.
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      set(root.dataset.k || 'data');
+    }, { threshold: 0.4 });
+    io.observe(root);
+  });
+</script>

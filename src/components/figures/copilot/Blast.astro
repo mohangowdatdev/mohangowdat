@@ -106,7 +106,7 @@ const VIEWS = [
 
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll<HTMLElement>('.bl').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-fig="blast"] .bl').forEach((root) => {
     const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
     let touched = false;
     const set = (e: string) => {

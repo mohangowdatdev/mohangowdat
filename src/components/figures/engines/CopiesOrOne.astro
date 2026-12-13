@@ -1,0 +1,387 @@
+---
+// Fig. 1: one orders table served to four engines, as a copy per engine or as one open copy
+// read in place. "Play a day" runs a nightly load through both designs. Illustrative figures.
+import FigFrame from '../FigFrame.astro';
+
+const ENGINES = [
+  { name: 'Databricks', lag: 'writes it' },
+  { name: 'Fabric', lag: '+3 h' },
+  { name: 'Snowflake', lag: '+8 h' },
+  { name: 'AI agent', lag: '+1 day' },
+];
+const OLD = '18,290';
+const NEW = '18,412';
+
+type Box = { x: number; y: number; w: number; h: number };
+type View = {
+  cls: string; W: number; H: number;
+  src: Box; eng: Box[]; cyl: { x: number; y: number }[]; cw: number; ch: number;
+  central: { x: number; y: number; w: number; h: number };
+  own: string[]; copy: string[]; read: string[]; ingestC: string; ingestO: string;
+  tags: { x: number; y: number }[]; locksC: { x: number; y: number }[]; lockO: { x: number; y: number };
+  store: Box; cat: Box; catVertical: boolean; oneLabel: string;
+};
+
+const EX = [250, 400, 550, 690];
+const wide: View = {
+  cls: 'v-w', W: 760, H: 386,
+  src: { x: 14, y: 150, w: 118, h: 56 },
+  eng: EX.map((x) => ({ x: x - 62, y: 22, w: 124, h: 56 })),
+  cyl: EX.map((x) => ({ x, y: 304 })), cw: 58, ch: 36,
+  central: { x: 470, y: 306, w: 156, h: 44 },
+  own: EX.map((x) => `M${x} 78 V286`),
+  copy: EX.slice(1).map((x) => `M250 322 C 250 366, ${x} 366, ${x} 322`),
+  read: EX.map((x) => `M${x} 78 C ${x} 190, 470 200, 470 284`),
+  ingestC: 'M132 178 C 196 178, 250 214, 250 286',
+  ingestO: 'M132 178 C 300 178, 470 210, 470 284',
+  tags: EX.map((x) => ({ x: x + 36, y: 290 })),
+  locksC: EX.map((x) => ({ x: x - 40, y: 288 })),
+  lockO: { x: 738, y: 212 },
+  store: { x: 176, y: 252, w: 578, h: 126 },
+  cat: { x: 186, y: 197, w: 568, h: 30 },
+  catVertical: false,
+  oneLabel: 'orders · Delta + Iceberg',
+};
+const EY = [150, 246, 342, 438];
+const tall: View = {
+  cls: 'v-m', W: 360, H: 520,
+  src: { x: 12, y: 18, w: 136, h: 48 },
+  eng: EY.map((y) => ({ x: 12, y: y - 28, w: 136, h: 56 })),
+  cyl: EY.map((y) => ({ x: 270, y })), cw: 54, ch: 34,
+  central: { x: 282, y: 296, w: 108, h: 44 },
+  own: EY.map((y) => `M148 ${y} H241`),
+  copy: EY.slice(1).map((y) => `M297 150 C 344 150, 344 ${y}, 297 ${y}`),
+  read: EY.map((y) => `M148 ${y} C 200 ${y}, 196 296, 228 296`),
+  ingestC: 'M148 42 C 270 42, 270 96, 270 133',
+  ingestO: 'M148 42 C 282 42, 282 180, 282 274',
+  tags: EY.map((y) => ({ x: 270, y: y + 36 })),
+  locksC: EY.map((y) => ({ x: 234, y: y - 24 })),
+  lockO: { x: 181, y: 478 },
+  store: { x: 216, y: 90, w: 138, h: 418 },
+  cat: { x: 166, y: 104, w: 30, h: 400 },
+  catVertical: true,
+  oneLabel: 'orders',
+};
+const VIEWS = [wide, tall];
+
+const cyl = (cx: number, cy: number, w: number, h: number) => {
+  const rx = w / 2, ry = Math.min(7, h / 5), t = cy - h / 2, b = cy + h / 2;
+  return { body: `M${cx - rx} ${t} V${b} A${rx} ${ry} 0 0 0 ${cx + rx} ${b} V${t}`, top: { cx, cy: t, rx, ry }, mid: `M${cx - rx} ${cy} A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}` };
+};
+const lock = (x: number, y: number) => `M${x - 4.5} ${y} h9 v7 h-9 z M${x - 2.6} ${y} v-2.4 a2.6 2.6 0 0 1 5.2 0 v2.4`;
+const ROWS = [
+  { k: 'Copies of the table', c: '4', o: '1' },
+  { k: 'Copy pipelines to run and fix', c: '3', o: '0' },
+  { k: 'Places access is defined', c: '4', o: '1' },
+  { k: 'Storage paid for', c: '4×', o: '1×' },
+  { k: 'Hours a day the engines disagree', c: '22¾', o: '0' },
+];
+---
+<FigFrame n={1} name="copies-or-one" title="Four engines, one orders table: a copy each, or one copy read in place" illustrative>
+  <div class="co" data-mode="copies">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Estate design">
+        <button type="button" data-m="copies" aria-pressed="true">A copy each</button>
+        <button type="button" data-m="one" aria-pressed="false">One copy, in place</button>
+      </div>
+      <button type="button" class="xbtn play"><span class="pl-t">Play a day</span> <span aria-hidden="true" class="pl-i">▶</span></button>
+    </div>
+
+    {VIEWS.map((v) => (
+      <svg class={v.cls} viewBox={`0 0 ${v.W} ${v.H}`} role="img" aria-label="Four engines read an orders table. With a copy per engine, copy pipelines carry each nightly load to the other engines hours apart, and each copy has its own access rules. With one copy, every engine reads the same table through one catalogue and one access policy.">
+        <rect class="store" x={v.store.x} y={v.store.y} width={v.store.w} height={v.store.h} rx="12" />
+        <text class="cap" x={v.store.x + 12} y={v.store.y + 16}>Storage</text>
+
+
+        <path class="ing m-c" d={v.ingestC} />
+        <path class="ing m-o" d={v.ingestO} />
+        {v.own.map((d) => <path class="own m-c" d={d} />)}
+        {v.copy.map((d, i) => <path class="cp m-c" d={d} data-cp={i + 1} />)}
+        {v.read.map((d, i) => <path class="rd m-o" d={d} data-rd={i} />)}
+        <g class="m-o">
+          <rect class="cat" x={v.cat.x} y={v.cat.y} width={v.cat.w} height={v.cat.h} rx="8" />
+          {v.catVertical
+            ? <text class="cap cat-t" transform={`translate(${v.cat.x + 19} ${v.cat.y + v.cat.h / 2}) rotate(-90)`} text-anchor="middle">Catalogue · one access policy</text>
+            : <text class="cap cat-t" x={v.cat.x + 12} y={v.cat.y + 19}>Catalogue · one owner · one access policy</text>}
+          <path class="lk lk-o" d={lock(v.lockO.x, v.lockO.y)} />
+        </g>
+
+        <g class="m-c">
+          {v.cyl.map((c, i) => {
+            const g = cyl(c.x, c.y, v.cw, v.ch);
+            return (
+              <g class:list={['cy', { prim: i === 0 }]}>
+                <path class="cy-b" d={g.body} />
+                <ellipse class="cy-t" cx={g.top.cx} cy={g.top.cy} rx={g.top.rx} ry={g.top.ry} />
+                <path class="cy-m" d={g.mid} />
+                <path class="lk" d={lock(v.locksC[i].x, v.locksC[i].y)} />
+                {i > 0 && <text class="tag" x={v.tags[i].x} y={v.tags[i].y} text-anchor={v.catVertical ? 'middle' : 'start'}>{ENGINES[i].lag}</text>}
+              </g>
+            );
+          })}
+        </g>
+        <g class="m-o">
+          {(() => {
+            const g = cyl(v.central.x, v.central.y, v.central.w, v.central.h);
+            return (
+              <g class="cy one">
+                <path class="cy-b" d={g.body} />
+                <ellipse class="cy-t" cx={g.top.cx} cy={g.top.cy} rx={g.top.rx} ry={g.top.ry} />
+                <path class="cy-m" d={g.mid} />
+                <text class="cap one-t" x={v.central.x} y={v.central.y + v.central.h / 2 + 16} text-anchor="middle">{v.oneLabel}</text>
+              </g>
+            );
+          })()}
+        </g>
+
+        <g class="src">
+          <rect x={v.src.x} y={v.src.y} width={v.src.w} height={v.src.h} rx="10" />
+          <text class="nm" x={v.src.x + 12} y={v.src.y + 21}>ERP</text>
+          <text class="cap" x={v.src.x + 12} y={v.src.y + v.src.h - 11}>Nightly load</text>
+        </g>
+
+        {v.eng.map((b, i) => (
+          <g class="eng" data-e={i}>
+            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="10" />
+            <text class="nm" x={b.x + 12} y={b.y + 20}>{ENGINES[i].name}</text>
+            <text class="val" x={b.x + 12} y={b.y + 44} data-v={i}>{i < 3 ? NEW : OLD}</text>
+            <circle class="st" cx={b.x + b.w - 13} cy={b.y + 15} r="4" />
+          </g>
+        ))}
+
+        <circle class="dot d-ing" r="4.5" cx="-20" cy="-20" />
+        {[1, 2, 3].map((i) => <circle class="dot d-cp" data-d={i} r="4" cx="-20" cy="-20" />)}
+      </svg>
+    ))}
+
+    <div class="day" aria-hidden="true">
+      <div class="trk">
+        <i class="fill"></i>
+        <span class="cur"></span>
+        <span class="mk"></span>
+      </div>
+      <div class="hrs"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    </div>
+    <p class="read" aria-live="polite"><b class="clock">End of day</b> <span class="msg">With a copy per engine, the agent still answers from yesterday’s extract.</span></p>
+
+    <p class="lbl cap-t" id="co-cap">What each design asks you to run</p>
+    <table class="cmp" aria-labelledby="co-cap">
+      <thead><tr><th scope="col"><span class="sr">Measure</span></th><th scope="col" class="c-c">A copy per engine</th><th scope="col" class="c-o">One copy</th></tr></thead>
+      <tbody>
+        {ROWS.map((r) => <tr><th scope="row">{r.k}</th><td class="c-c">{r.c}</td><td class="c-o">{r.o}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <Fragment slot="note">Illustrative estate and figures. The nightly load lands at 01:00; copies follow on their own schedules. With one copy, OneLake’s translation of the table’s metadata for other engines takes seconds to two minutes, not hours.</Fragment>
+</FigFrame>
+
+<style>
+  .co { display: grid; gap: 16px; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .v-m { display: none; }
+  .store { fill: var(--bg); stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 4; }
+  .cap { font: 500 9.5px var(--mono); fill: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .cat { fill: var(--ac-2); fill-opacity: 0.92; stroke: var(--ac); stroke-width: 1.2; }
+  .cat-t { fill: var(--ac-ink); }
+  .src rect, .eng rect { fill: var(--paper); stroke: var(--line-2); stroke-width: 1.2; transition: stroke 0.35s var(--ease); }
+  .nm { font: 650 12px var(--sans); fill: var(--ink); letter-spacing: -0.01em; }
+  .val { font: 500 17px var(--mono); fill: var(--ink); letter-spacing: -0.03em; transition: fill 0.3s; }
+  .st { fill: var(--line-2); transition: fill 0.3s; }
+  .eng.fresh .st { fill: var(--ac); }
+  .eng.stale rect { stroke: var(--co); }
+  .eng.stale .st { fill: var(--co); }
+  .eng.stale .val { fill: var(--co-ink); }
+  .eng.flash rect { stroke: var(--ac); }
+
+  .ing, .own, .rd, .cp { fill: none; stroke-linecap: round; transition: opacity 0.5s var(--ease), stroke 0.4s; }
+  .ing { stroke: var(--ink-2); stroke-width: 1.4; }
+  .own { stroke: var(--line-2); stroke-width: 1.3; }
+  .rd { stroke: var(--ac); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .rd.lit { stroke-dasharray: none; stroke-width: 2.2; }
+  .cp { stroke: var(--co); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .cy-b, .cy-t { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.3; }
+  .cy-m { fill: none; stroke: var(--line-2); stroke-width: 1; }
+  .cy.prim .cy-b, .cy.prim .cy-t { stroke: var(--ink); }
+  .cy:not(.prim):not(.one) .cy-b, .cy:not(.prim):not(.one) .cy-t { stroke: var(--co); stroke-dasharray: 3 2.5; }
+  .cy.one .cy-b, .cy.one .cy-t { stroke: var(--ac); stroke-width: 1.8; fill: var(--ac-2); }
+  .one-t { fill: var(--ac-ink); }
+  .lk { fill: none; stroke: var(--mute); stroke-width: 1.2; }
+  .lk-o { stroke: var(--ac); }
+  .tag { font: 500 10px var(--mono); fill: var(--co-ink); }
+  .dot { fill: var(--ac); stroke: var(--paper); stroke-width: 2; opacity: 0; }
+  .d-cp { fill: var(--co); }
+  .dot.on { opacity: 1; }
+
+  .m-c, .m-o { transition: opacity 0.5s var(--ease); }
+  .co[data-mode='copies'] .m-o { opacity: 0; }
+  .co[data-mode='one'] .m-c { opacity: 0; }
+
+  .day { display: grid; gap: 6px; }
+  .trk { position: relative; height: 22px; }
+  .trk::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--line); border-radius: 2px; }
+  .fill { position: absolute; left: 0; top: 10px; height: 2px; width: calc(var(--p, 0) * 100%); background: var(--ink-2); border-radius: 2px; }
+  .cur { position: absolute; top: 3px; left: calc(var(--p, 0) * 100%); width: 2px; height: 16px; margin-left: -1px; background: var(--ink); }
+  .mk { position: absolute; inset: 0; }
+  .mk :global(i) { position: absolute; top: 6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 1.5px solid var(--paper); background: var(--ac); }
+  .mk :global(i.late) { background: var(--co); }
+  .mk :global(i.out) { left: auto !important; right: -14px; border-radius: 2px; transform: rotate(45deg); }
+  .hrs { display: flex; justify-content: space-between; font: 500 10.5px var(--mono); color: var(--soft); }
+  .read { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); min-height: 3em; }
+  .clock { font: 600 13px var(--mono); color: var(--ink); margin-right: 6px; }
+  .read.bad .clock { color: var(--co-ink); }
+  .read.good .clock { color: var(--ac-ink); }
+
+  .cmp { display: table; width: 100%; border-collapse: collapse; font-size: 14px; }
+  .cap-t { margin-bottom: -8px; }
+  .cmp th, .cmp td { padding: 9px 10px; border-top: 1px solid var(--line); text-align: left; }
+  .cmp thead th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); border-top: 0; }
+  .cmp tbody th { font-weight: 500; color: var(--ink-2); }
+  .cmp td { font: 500 15px var(--mono); color: var(--ink); width: 22%; transition: background-color 0.4s, color 0.4s; }
+  .co[data-mode='copies'] td.c-c { background: var(--co-2); color: var(--co-ink); }
+  .co[data-mode='one'] td.c-o { background: var(--ac-2); color: var(--ac-ink); }
+  .co[data-mode='copies'] thead .c-c { color: var(--co-ink); }
+  .co[data-mode='one'] thead .c-o { color: var(--ac-ink); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  :global(html:not(.js)) .co .day, :global(html:not(.js)) .co .read { display: none; }
+  :global(html.blueprint) .co .store { fill: rgba(255, 255, 255, 0.04); }
+  :global(html.blueprint) .co .cy.one .cy-b, :global(html.blueprint) .co .cy.one .cy-t { fill: rgba(255, 255, 255, 0.14); }
+  :global(html.blueprint) .co .dot { stroke: #1b3bd6; }
+  :global(html.blueprint) .co .eng.stale .val { fill: #ffc2a3; }
+  :global(html.blueprint) .co .mk :global(i) { border-color: #1b3bd6; }
+  :global(html.blueprint) .co[data-mode='copies'] td.c-c { background: rgba(232, 89, 12, 0.28); color: #fff; }
+
+  @media (max-width: 640px) {
+    .v-w { display: none; }
+    .v-m { display: block; max-width: 380px; margin: 0 auto; }
+    .cmp { font-size: 13px; }
+    .cmp th, .cmp td { padding: 8px 6px; }
+    .cmp td { font-size: 14px; }
+  }
+</style>
+
+<script>
+  const OLD = '18,290';
+  const NEW = '18,412';
+  // Hour at which each engine sees the nightly load, per design. 25 means tomorrow.
+  const ARR: Record<string, number[]> = { copies: [1.25, 4, 9, 25], one: [1.25, 1.25, 1.25, 1.25] };
+  const LOAD = [0.5, 1.25];
+  const MS_PER_H = 300;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hm = (t: number) => {
+    const m = Math.round(Math.min(t, 24) * 60);
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  };
+  const dur = (h: number) => {
+    const m = Math.round(h * 60);
+    return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-fig="copies-or-one"] .co').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const play = root.querySelector<HTMLButtonElement>('.play')!;
+    const plT = root.querySelector<HTMLElement>('.pl-t')!;
+    const trk = root.querySelector<HTMLElement>('.trk')!;
+    const mk = root.querySelector<HTMLElement>('.mk')!;
+    const read = root.querySelector<HTMLElement>('.read')!;
+    const clock = root.querySelector<HTMLElement>('.clock')!;
+    const msg = root.querySelector<HTMLElement>('.msg')!;
+    const svgs = [...root.querySelectorAll<SVGSVGElement>('svg')];
+    let mode = 'copies';
+    let raf = 0;
+    let touched = false;
+
+    const at = (p: SVGPathElement, f: number) => p.getPointAtLength(Math.max(0, Math.min(1, f)) * p.getTotalLength());
+    const place = (c: SVGCircleElement, p: SVGPathElement | null, f: number | null) => {
+      if (!p || f === null) { c.classList.remove('on'); return; }
+      const pt = at(p, f);
+      c.setAttribute('cx', String(pt.x));
+      c.setAttribute('cy', String(pt.y));
+      c.classList.add('on');
+    };
+
+    const marks = () => {
+      mk.textContent = '';
+      ARR[mode].forEach((h, i) => {
+        if (mode === 'one' && i > 0) return;
+        const m = document.createElement('i');
+        if (h > 24) m.className = 'late out';
+        else if (mode === 'copies' && i > 0) m.className = 'late';
+        m.style.left = `${(Math.min(h, 24) / 24) * 100}%`;
+        mk.append(m);
+      });
+    };
+
+    const render = (t: number) => {
+      const arr = ARR[mode];
+      const loaded = t >= LOAD[1];
+      let fresh = 0;
+      svgs.forEach((svg) => {
+        svg.querySelectorAll<SVGGElement>('.eng').forEach((g) => {
+          const i = +g.dataset.e!;
+          const got = t >= arr[i];
+          if (got) fresh++;
+          g.querySelector('.val')!.textContent = got ? NEW : OLD;
+          g.classList.toggle('fresh', got);
+          g.classList.toggle('stale', loaded && !got);
+        });
+        const ing = svg.querySelector<SVGPathElement>(mode === 'copies' ? '.ing.m-c' : '.ing.m-o');
+        place(svg.querySelector('.d-ing')!, ing, t >= LOAD[0] && t < LOAD[1] ? (t - LOAD[0]) / (LOAD[1] - LOAD[0]) : null);
+        svg.querySelectorAll<SVGCircleElement>('.d-cp').forEach((c) => {
+          const i = +c.dataset.d!;
+          const p = svg.querySelector<SVGPathElement>(`.cp[data-cp="${i}"]`);
+          const on = mode === 'copies' && t >= LOAD[1] && t < arr[i];
+          place(c, p, on ? (t - LOAD[1]) / (arr[i] - LOAD[1]) : null);
+        });
+        svg.querySelectorAll('.rd').forEach((p) => p.classList.toggle('lit', mode === 'one' && loaded));
+      });
+      fresh = fresh / svgs.length;
+      trk.style.setProperty('--p', String(Math.min(t, 24) / 24));
+      const dis = mode === 'copies' ? Math.max(0, Math.min(t, 24) - LOAD[1]) : 0;
+      clock.textContent = t >= 24 ? 'End of day' : hm(t);
+      read.classList.toggle('bad', mode === 'copies' && loaded && fresh < 4);
+      read.classList.toggle('good', mode === 'one' && loaded);
+      if (t < LOAD[0]) msg.textContent = 'All four engines show the same figure. The nightly load has not run yet.';
+      else if (!loaded) msg.textContent = 'The nightly load is landing in the table.';
+      else if (mode === 'one') msg.textContent = `All four engines read the new load from the same commit. Hours the engines disagreed today: 0.`;
+      else if (t >= 24) msg.textContent = `The agent still answers from yesterday’s extract. The engines disagreed for ${dur(dis)} today, and someone has to reconcile them.`;
+      else msg.textContent = `${fresh} of 4 engines show the new load. The engines have disagreed for ${dur(dis)} so far.`;
+    };
+
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; plT.textContent = 'Replay the day'; };
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (reduce) { render(24); stop(); return; }
+      plT.textContent = 'Playing';
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = (now - t0) / MS_PER_H;
+        render(Math.min(t, 24));
+        if (t < 24) raf = requestAnimationFrame(step);
+        else stop();
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const setMode = (m: string) => {
+      mode = m;
+      root.dataset.mode = m;
+      seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+      marks();
+      run();
+    };
+
+    seg.forEach((b) => b.addEventListener('click', () => { touched = true; setMode(b.dataset.m!); }));
+    play.addEventListener('click', () => { touched = true; run(); });
+    marks();
+    render(reduce ? 24 : 0);
+    if (reduce) { plT.textContent = 'Replay the day'; return; }
+
+    // Seen for the first time: play the day once on its own.
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      if (!touched) run();
+    }, { threshold: 0.45 });
+    io.observe(root);
+  });
+</script>

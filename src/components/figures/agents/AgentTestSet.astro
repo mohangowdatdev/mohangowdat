@@ -1,0 +1,190 @@
+---
+// Fig. 5: the release test. Thirty real questions with agreed answers, run against the agent on
+// the raw estate and through the context layer, against a written release rule. Illustrative.
+import FigFrame from '../FigFrame.astro';
+const Q = [
+  'Gross margin last quarter', 'Net revenue year to date', 'Gross margin by region', 'Operating cost against budget', 'Cash conversion this quarter', 'Revenue growth year on year', 'Top ten customers by revenue', 'Headcount by function',
+  'Orders shipped late last week', 'Average order value in DACH', 'Returns rate by product line', 'Purchase orders open over 90 days', 'Stock cover for the top 50 products', 'Customers lost this quarter', 'Pipeline value by stage', 'Discount given against list price',
+  'Invoices overdue by 60 days', 'New customers by channel', 'Forecast accuracy last month', 'Freight cost per order', 'Margin by sales representative', 'Supplier on-time delivery', 'Product lines below target margin', 'Sales per working day',
+  'Rebates accrued this year', 'Service tickets per customer', 'Energy cost per unit produced', 'Repeat purchase rate', 'Contract renewals due next quarter', 'Price changes last month',
+];
+const BOARD = 8; // The first eight are board-pack questions.
+// r: right · w: wrong, said with confidence · e: declined or returned an error.
+const RAW = 'wrwwrrwrrwwrrrrwrrerwrwrwrwrer'.split('');
+const CTX = 'rrrrrrrrrrrrrrrrrrerrrrrrrerer'.split('');
+const WHY: Record<string, string> = {
+  w: 'Answered wrongly, with confidence',
+  r: 'Matched the agreed answer',
+  e: 'Declined or returned an error, so a person picks it up',
+};
+---
+<FigFrame n={5} name="agent-test-set" title="The release test: thirty real questions, one written rule" illustrative>
+  <div class="tq" data-mode="raw" data-raw={RAW.join('')} data-ctx={CTX.join('')}>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="What the agent works on">
+        <button type="button" data-m="raw" aria-pressed="true">Raw estate</button>
+        <button type="button" data-m="ctx" aria-pressed="false">Through the context layer</button>
+      </div>
+      <button type="button" class="xbtn run">Run the test set <span aria-hidden="true">▸</span></button>
+    </div>
+    <div class="rule">
+      <span class="lbl">Release rule, agreed before the first run</span>
+      <p>At least <b>27 of 30</b> answered correctly, and <b>no wrong answer</b> on a board-pack question. A declined question is not a wrong one.</p>
+    </div>
+    <ol class="grid">
+      {Q.map((q, i) => (
+        <li>
+          <button type="button" class:list={['c', RAW[i], { bp: i < BOARD }]} data-i={i} aria-label={`Question ${i + 1}: ${q}. ${WHY[RAW[i]]}.`}>
+            <span class="qn mono">{String(i + 1).padStart(2, '0')}</span>
+            {i < BOARD && <span class="bpm" aria-hidden="true"></span>}
+          </button>
+        </li>
+      ))}
+    </ol>
+    <div class="key mono"><span class="k k-r">Right</span><span class="k k-w">Wrong, said with confidence</span><span class="k k-e">Declined</span><span class="k k-bp">Board-pack question</span></div>
+    <p class="detail" aria-live="polite"><span class="lbl">Question 01 · board pack</span><span class="dq">{Q[0]}</span><span class="dv">{WHY[RAW[0]]}</span></p>
+    <div class="verdict" aria-live="polite">
+      <div class="nums">
+        <span><b class="n-r mono">17</b> right</span>
+        <span><b class="n-w mono">11</b> wrong</span>
+        <span><b class="n-e mono">2</b> declined</span>
+      </div>
+      <p class="vt">Do not release. Eleven confident wrong answers, four of them on board-pack questions.</p>
+    </div>
+  </div>
+  <Fragment slot="note">Illustrative results for an illustrative test set. The questions come from the people who will ask them; the answers are agreed with the metric owners; the set is re-run after every change to the model, the prompt or the data. Tap a square to read its question.</Fragment>
+</FigFrame>
+
+<style>
+  .tq { display: grid; gap: 14px; }
+  .rule { padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--paper); }
+  .rule p { margin-top: 4px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+  .rule b { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+  .c { position: relative; width: 100%; aspect-ratio: 5 / 4; min-height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line-2); background: var(--paper); cursor: pointer; transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.2s; }
+  .c:hover { transform: translateY(-1px); }
+  .qn { font-size: 11px; color: var(--soft); transition: color 0.3s; }
+  .bpm { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 1.5px; background: var(--ink-2); transform: rotate(45deg); }
+  .c.r { background: var(--ac); border-color: var(--ac); }
+  .c.r .qn { color: #fff; }
+  .c.r .bpm { background: #fff; }
+  .c.w { background: var(--co-2); border-color: var(--co); }
+  .c.w .qn { color: var(--co-ink); font-weight: 600; }
+  .c.w .bpm { background: var(--co); }
+  .c.e { background: repeating-linear-gradient(135deg, var(--bg) 0 4px, var(--line) 4px 5px); border-style: dashed; }
+  .c.pending { background: var(--paper); border-color: var(--line); }
+  .c.pending .qn { color: var(--line-2); }
+  .c.sel { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--mute); }
+  .k { display: inline-flex; align-items: center; gap: 6px; }
+  .k::before { content: ''; width: 11px; height: 11px; border-radius: 3px; }
+  .k-r::before { background: var(--ac); }
+  .k-w::before { background: var(--co-2); box-shadow: inset 0 0 0 1px var(--co); }
+  .k-e::before { background: repeating-linear-gradient(135deg, var(--bg) 0 3px, var(--line-2) 3px 4px); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .k-bp::before { width: 7px; height: 7px; margin: 0 2px; border-radius: 1.5px; background: var(--ink-2); transform: rotate(45deg); }
+  .detail { display: grid; gap: 2px; min-height: 64px; padding: 10px 14px; border-left: 2px solid var(--ac); }
+  .dq { font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.3; color: var(--ink); }
+  .dv { font: 500 12px/1.4 var(--mono); color: var(--mute); }
+  .dv.w { color: var(--co-ink); }
+  .dv.r { color: var(--ac-ink); }
+  .verdict { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; background: var(--ink); color: var(--paper); }
+  .nums { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; opacity: 0.9; }
+  .nums b { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; margin-right: 4px; }
+  .n-w { color: #ffb48a; }
+  .tq[data-mode='ctx'] .n-w { color: inherit; }
+  .vt { font-size: 16px; line-height: 1.45; }
+  .tq.pass .verdict { box-shadow: inset 4px 0 0 var(--ac); }
+  .tq:not(.pass) .verdict { box-shadow: inset 4px 0 0 var(--co); }
+  :global(html:not(.js)) .tq .detail { display: none; }
+  :global(html.blueprint) .tq .c.r { background: #fff; border-color: #fff; }
+  :global(html.blueprint) .tq .c.r .qn { color: #1b3bd6; }
+  :global(html.blueprint) .tq .c.r .bpm { background: #1b3bd6; }
+  :global(html.blueprint) .tq .c.w { background: var(--co); }
+  :global(html.blueprint) .tq .c.w .qn { color: #fff; }
+  :global(html.blueprint) .tq .c.w .bpm { background: #fff; }
+  :global(html.blueprint) .tq .k-r::before { background: #fff; }
+  :global(html.blueprint) .tq .verdict { background: #fff; color: #1b3bd6; }
+  :global(html.blueprint) .tq .n-w { color: var(--co); }
+  :global(html.blueprint) .tq .c.sel { outline-color: #fff; }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .c { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .c { transition: none; } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const WHY: Record<string, string> = {
+    w: 'Answered wrongly, with confidence',
+    r: 'Matched the agreed answer',
+    e: 'Declined or returned an error, so a person picks it up',
+  };
+  document.querySelectorAll<HTMLElement>('[data-fig="agent-test-set"] .tq').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const cells = [...root.querySelectorAll<HTMLButtonElement>('.c')];
+    const qs = cells.map((c) => c.getAttribute('aria-label')!.replace(/^Question \d+: /, '').split('. ')[0]);
+    const res = { raw: root.dataset.raw!.split(''), ctx: root.dataset.ctx!.split('') };
+    const lbl = root.querySelector<HTMLElement>('.detail .lbl')!;
+    const dq = root.querySelector<HTMLElement>('.dq')!;
+    const dv = root.querySelector<HTMLElement>('.dv')!;
+    const nR = root.querySelector<HTMLElement>('.n-r')!;
+    const nW = root.querySelector<HTMLElement>('.n-w')!;
+    const nE = root.querySelector<HTMLElement>('.n-e')!;
+    const vt = root.querySelector<HTMLElement>('.vt')!;
+    let mode: 'raw' | 'ctx' = 'raw';
+    let sel = 0;
+    let timer = 0;
+
+    const show = (i: number) => {
+      sel = i;
+      const r = res[mode][i];
+      cells.forEach((c, j) => c.classList.toggle('sel', j === i));
+      lbl.textContent = `Question ${String(i + 1).padStart(2, '0')}${i < 8 ? ' · board pack' : ''}`;
+      dq.textContent = qs[i];
+      dv.textContent = WHY[r];
+      dv.className = `dv ${r}`;
+    };
+    const verdict = () => {
+      const r = res[mode];
+      const right = r.filter((x) => x === 'r').length;
+      const wrong = r.filter((x) => x === 'w').length;
+      const dec = r.filter((x) => x === 'e').length;
+      const bp = r.slice(0, 8).filter((x) => x === 'w').length;
+      const pass = right >= 27 && bp === 0;
+      nR.textContent = String(right);
+      nW.textContent = String(wrong);
+      nE.textContent = String(dec);
+      root.classList.toggle('pass', pass);
+      vt.textContent = pass
+        ? `Release to the pilot group. ${right} of 30 right, no wrong answers, and ${dec} questions declined rather than guessed: route them to a person.`
+        : `Do not release. ${wrong === 11 ? 'Eleven' : wrong} confident wrong answers, ${bp} of them on board-pack questions.`;
+    };
+    const paint = (animate: boolean) => {
+      clearInterval(timer);
+      const r = res[mode];
+      const set = (c: HTMLButtonElement, i: number) => {
+        c.classList.remove('pending', 'r', 'w', 'e');
+        c.classList.add(r[i]);
+        c.setAttribute('aria-label', `Question ${i + 1}: ${qs[i]}. ${WHY[r[i]]}.`);
+      };
+      if (!animate || reduce) { cells.forEach(set); verdict(); show(sel); return; }
+      cells.forEach((c) => { c.classList.remove('r', 'w', 'e'); c.classList.add('pending'); });
+      vt.textContent = 'Running thirty questions…';
+      let i = 0;
+      timer = window.setInterval(() => {
+        set(cells[i], i);
+        if (++i >= cells.length) { clearInterval(timer); verdict(); show(sel); }
+      }, 55);
+    };
+    seg.forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.m as 'raw' | 'ctx';
+      root.dataset.mode = mode;
+      seg.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      paint(true);
+    }));
+    root.querySelector('.run')!.addEventListener('click', () => paint(true));
+    cells.forEach((c, i) => c.addEventListener('click', () => show(i)));
+    paint(false);
+  });
+</script>

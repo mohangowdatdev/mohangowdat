@@ -1,13 +1,8 @@
 /** The public essay schedule: one every two weeks. Published essays live in src/content/notes. */
-export const SCHEDULE = [
-  { title: 'Agents don’t fail on reasoning; they fail on context', cluster: 'Context layers', due: '2027-01-02', thesis: 5 },
-  { title: 'Every AI dollar needs a cost owner', cluster: 'Cost control', due: '2027-01-16', thesis: 6 },
-  { title: 'One copy of the data, many engines: Iceberg, Delta, Fabric and Snowflake', cluster: 'Platforms', due: '2027-01-30', thesis: 8 },
-  { title: 'Metadata-driven pipelines: how a small team scales', cluster: 'AI-ready data', due: '2027-02-13', thesis: 4 },
-  { title: 'The EU AI Act for data teams: what has to exist by December 2027', cluster: 'Governance', due: '2027-02-27', thesis: 7 },
-  { title: 'MCP for enterprise data: giving agents access without giving away the warehouse', cluster: 'Context layers', due: '2027-03-13' },
-  { title: 'Databricks DBUs, Snowflake credits, LLM tokens: a single cost model', cluster: 'Cost control', due: '2027-03-27' },
-  { title: 'The AI-readiness checklist', cluster: 'AI-ready data', due: '2027-04-10' },
+export const SCHEDULE: { title: string; cluster: string; due: string; thesis?: number }[] = [
+  { title: 'MCP for enterprise data: giving agents access without giving away the warehouse', cluster: 'Context layers', due: '2027-01-02' },
+  { title: 'Databricks DBUs, Snowflake credits, LLM tokens: a single cost model', cluster: 'Cost control', due: '2027-01-16' },
+  { title: 'The AI-readiness checklist', cluster: 'AI-ready data', due: '2027-01-30' },
 ];
 
 export const HOME_FAQ = [

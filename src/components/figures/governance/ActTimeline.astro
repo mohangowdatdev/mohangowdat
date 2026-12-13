@@ -1,0 +1,199 @@
+---
+// Fig. 1: the AI Act's application dates after the Digital Omnibus, drawn to scale, with the
+// two high-risk dates it moved, a live "today" marker and a countdown to 2 December 2027.
+import FigFrame from '../FigFrame.astro';
+
+const T0 = Date.UTC(2024, 5, 1);
+const T1 = Date.UTC(2028, 11, 31);
+const W = 800;
+const X0 = 24;
+const X1 = W - 24;
+const x = (d: string) => +(X0 + ((Date.parse(d) - T0) / (T1 - T0)) * (X1 - X0)).toFixed(1);
+
+const MS = [
+  { d: '2024-08-01', k: 'force', date: '1 Aug 2024', t: 'The Act enters into force', what: 'Nothing applies yet. The clock starts for every later date.', who: 'Everyone, eventually' },
+  { d: '2025-02-02', k: 'lit', date: '2 Feb 2025', t: 'Prohibitions and AI literacy', what: 'Banned practices stop. Providers and deployers must take measures to build the AI literacy of the staff who use AI on their behalf.', who: 'Every organisation that provides or uses AI' },
+  { d: '2025-08-02', k: 'gpai', date: '2 Aug 2025', t: 'General-purpose models and penalties', what: 'Obligations for providers of general-purpose AI models, the governance bodies and the penalties regime.', who: 'Model providers; national authorities' },
+  { d: '2026-07-27', k: 'omni', date: '27 Jul 2026', t: 'The Digital Omnibus takes effect', what: 'Regulation (EU) 2026/1744, published on 24 July 2026, moves the high-risk dates: Annex III by 16 months, Annex I by 12.', who: 'Everyone planning for high-risk dates' },
+  { d: '2026-08-02', k: 'tr', date: '2 Aug 2026', t: 'Transparency duties (Article 50)', what: 'People must be told when they deal with an AI system, and AI-generated content must be marked. Systems already on the market had until 2 December 2026 to add marking.', who: 'Providers and deployers of chatbots and generative AI' },
+  { d: '2027-12-02', k: 'a3', date: '2 Dec 2027', t: 'High-risk obligations, Annex III', what: 'Data governance, technical documentation, logging, human oversight, accuracy and robustness, plus deployer duties, for stand-alone high-risk uses such as hiring, credit scoring and life and health insurance pricing.', who: 'Providers and deployers of Annex III systems', key: true },
+  { d: '2028-08-02', k: 'a1', date: '2 Aug 2028', t: 'High-risk obligations, Annex I', what: 'The same requirements for AI built into products already regulated in the EU, such as machinery and medical devices.', who: 'Product manufacturers and their AI suppliers' },
+];
+const MOVED = [
+  { from: '2026-08-02', to: '2027-12-02', y: 58, label: 'was 2 Aug 2026' },
+  { from: '2027-08-02', to: '2028-08-02', y: 34, label: 'was 2 Aug 2027' },
+];
+const YEARS = [2025, 2026, 2027, 2028];
+const now = new Date();
+const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+const days = Math.round((Date.parse('2027-12-02') - +today) / 86400000);
+const BASE = 118;
+---
+<FigFrame n={1} name="act-timeline" title="The AI Act’s dates, after the Digital Omnibus" sources={['eu-ai-omnibus-2026', 'iapp-ai-act-records']}>
+  <div class="at" data-sel="a3">
+    <div class="top">
+      <div class="cd">
+        <span class="lbl">Until Annex III high-risk obligations apply</span>
+        <b class="n"><span class="days" data-days>{days}</span> days</b>
+        <span class="sub">2 December 2027 · <span data-today>today is {today.toISOString().slice(0, 10)}</span></span>
+      </div>
+      <p class="moved"><i aria-hidden="true"></i>Dates moved by the Omnibus. The delay is not a reprieve: logging, documentation and data governance still have to exist on the day.</p>
+    </div>
+    <svg class="tl" viewBox={`0 0 ${W} 172`} role="img" aria-label="Timeline from 2024 to 2028. Prohibitions and AI literacy from 2 February 2025; general-purpose model rules from 2 August 2025; transparency from 2 August 2026; Annex III high-risk obligations from 2 December 2027, moved from 2 August 2026; Annex I from 2 August 2028, moved from 2 August 2027.">
+      <defs>
+        <marker id="at-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" /></marker>
+      </defs>
+      <line class="axis" x1={X0} y1={BASE} x2={X1} y2={BASE} />
+      {Array.from({ length: 55 }, (_, i) => {
+        const d = Date.UTC(2024, 5 + i, 1);
+        const xx = +(X0 + ((d - T0) / (T1 - T0)) * (X1 - X0)).toFixed(1);
+        const yr = new Date(d).getUTCMonth() === 0;
+        return <line class:list={['tk', { yr }]} x1={xx} y1={BASE} x2={xx} y2={BASE + (yr ? 12 : 5)} />;
+      })}
+      {YEARS.map((y) => <text class="yl" x={x(`${y}-01-01`) + 5} y={BASE + 24}>{y}</text>)}
+      {MOVED.map((m) => (
+        <g class="mv">
+          <line class="ghost" x1={x(m.from)} y1={BASE} x2={x(m.from)} y2={m.y} />
+          <circle class="gdot" cx={x(m.from)} cy={BASE} r="4" />
+          <path class="arc" d={`M${x(m.from)} ${m.y} H${x(m.to) - 4}`} marker-end="url(#at-arr)" />
+          <text class="gl" x={x(m.from) + 6} y={m.y - 6}>{m.label}</text>
+        </g>
+      ))}
+      {MS.map((m, i) => (
+        <g class:list={['ms', { key: m.key }]} data-k={m.k} style={`--i:${i}`}>
+          {m.k === 'omni' ? (
+            <Fragment>
+              <line class="stem" x1={x(m.d)} y1={BASE} x2={x(m.d)} y2={BASE + 34} />
+              <rect class="dot om" x={x(m.d) - 4.5} y={BASE - 4.5} width="9" height="9" transform={`rotate(45 ${x(m.d)} ${BASE})`} />
+              <text class="dl" x={x(m.d) - 4} y={BASE + 46} text-anchor="end">Omnibus, Jul 2026</text>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <line class="stem" x1={x(m.d)} y1={BASE} x2={x(m.d)} y2={m.key ? 58 : i % 2 ? 84 : 100} />
+              <circle class="dot" cx={x(m.d)} cy={BASE} r={m.key ? 7 : 5} />
+              <text class="dl" x={x(m.d)} y={(m.key ? 58 : i % 2 ? 84 : 100) - 6} text-anchor="middle">{m.date.replace(/^\d+ /, '')}</text>
+            </Fragment>
+          )}
+        </g>
+      ))}
+      <g class="today" data-x={X0} data-w={X1 - X0} data-t0={T0} data-t1={T1} transform={`translate(${+(X0 + ((+today - T0) / (T1 - T0)) * (X1 - X0)).toFixed(1)} 0)`}>
+        <line x1="0" y1="14" x2="0" y2={BASE + 30} />
+        <rect x="-22" y="2" width="44" height="15" rx="7.5" />
+        <text x="0" y="13" text-anchor="middle">Today</text>
+      </g>
+    </svg>
+    <div class="ctl chips" role="group" aria-label="Milestones">
+      {MS.map((m) => <button type="button" class="chip" data-k={m.k} aria-pressed={m.key ? 'true' : 'false'}><span>{m.date}</span></button>)}
+    </div>
+    <ol class="cards">
+      {MS.map((m) => (
+        <li class:list={['mc', { key: m.key }]} data-k={m.k}>
+          <span class="lbl">{m.date}</span>
+          <b>{m.t}</b>
+          <p>{m.what}</p>
+          <span class="who"><span>Who</span>{m.who}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <Fragment slot="note">Drawn to scale. The Omnibus was published in the Official Journal on 24 July 2026 and applied from 27 July. The countdown runs from the day you read this. Not legal advice.</Fragment>
+</FigFrame>
+
+<style>
+  .at { display: grid; gap: 16px; }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 28px; align-items: end; }
+  .cd { display: grid; gap: 4px; }
+  .n { font: 500 clamp(40px, 6vw, 60px)/0.95 var(--mono); letter-spacing: -0.05em; color: var(--ink); }
+  .n :global(.days) { color: var(--ac-ink); }
+  .sub { font: 500 12px/1.4 var(--mono); color: var(--soft); }
+  .moved { display: flex; gap: 10px; align-items: flex-start; max-width: 420px; justify-self: end; font-size: 13.5px; line-height: 1.5; color: var(--mute); }
+  .moved i { flex: none; width: 26px; height: 10px; margin-top: 5px; border-top: 1.5px dashed var(--co); }
+
+  .tl { width: 100%; height: auto; overflow: visible; }
+  .axis { stroke: var(--ink-2); stroke-width: 1.4; }
+  .tk { stroke: var(--line-2); stroke-width: 1; }
+  .tk.yr { stroke: var(--ink-2); }
+  .yl { font: 500 10.5px var(--mono); fill: var(--mute); }
+  .ghost { stroke: var(--co); stroke-width: 1; stroke-dasharray: 2 3; }
+  .gdot { fill: var(--paper); stroke: var(--co); stroke-width: 1.4; stroke-dasharray: 2 2; }
+  .arc { fill: none; stroke: var(--co); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .gl { font: 500 9.5px var(--mono); fill: var(--co-ink); }
+  :global(.js) .at .arc { stroke-dashoffset: 0; }
+  marker path { fill: var(--co); }
+  .stem { stroke: var(--line-2); stroke-width: 1; transition: stroke 0.3s; }
+  .dot { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.6; transition: fill 0.3s, stroke 0.3s; }
+  .dl { font: 500 10px var(--mono); fill: var(--mute); transition: fill 0.3s; }
+  .ms.key .dot { stroke: var(--ac); stroke-width: 2; }
+  .ms.key .dl { fill: var(--ac-ink); font-weight: 600; }
+  .ms.on .dot { fill: var(--ac); stroke: var(--ac); }
+  .ms.on .stem { stroke: var(--ac); }
+  .ms.on .dl { fill: var(--ac-ink); }
+  .ms.key .dot { animation: at-pulse 2.6s var(--ease-2) infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes at-pulse { 0%, 100% { stroke-width: 2; } 50% { stroke-width: 5; } }
+  .today line { stroke: var(--ac); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .today rect { fill: var(--ac); }
+  .today text { font: 600 9.5px var(--mono); fill: #fff; letter-spacing: 0.03em; }
+
+  .chips { justify-content: flex-start; gap: 6px; }
+  .chip { min-height: 44px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--paper); font: 500 12.5px/1 var(--mono); color: var(--mute); transition: border-color 0.25s, background-color 0.25s, color 0.25s; }
+  .chip:hover { border-color: var(--ac); color: var(--ac-ink); }
+  .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .cards { display: grid; gap: 10px; }
+  .mc { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+  .mc b { font-size: 16px; color: var(--ink); letter-spacing: -0.01em; }
+  .mc p { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .mc.key { border-color: var(--ac); box-shadow: inset 3px 0 0 var(--ac); }
+  .who { font-size: 13px; color: var(--mute); }
+  .who span { margin-right: 8px; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+  :global(.js) .at .mc:not(.on) { display: none; }
+  :global(.js) .at .mc.on { animation: at-rise 0.45s var(--ease) both; }
+  @keyframes at-rise { from { opacity: 0; transform: translateY(6px); } }
+  :global(html:not(.js)) .at .cd { display: none; }
+  :global(html:not(.js)) .at .today { display: none; }
+  :global(html.blueprint) .at .today text { fill: #1b3bd6; }
+  :global(html.blueprint) .at .chip[aria-pressed='true'] { color: #1b3bd6; }
+  :global(html.blueprint) .at .ms.on .dot { fill: #fff; }
+  :global(html.blueprint) .at .ghost, :global(html.blueprint) .at .arc { stroke: #ffc2a3; }
+  :global(html.blueprint) .at marker path { fill: #ffc2a3; }
+  @media (max-width: 720px) {
+    .top { grid-template-columns: minmax(0, 1fr); }
+    .moved { justify-self: start; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; margin-right: -14px; }
+    .chip { flex: none; scroll-snap-align: start; }
+    .dl, .gl { display: none; }
+    .yl { font-size: 15px; }
+    .today text { font-size: 13px; }
+    .today rect { x: -30px; width: 60px; height: 20px; y: -2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ms.key .dot { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fig="act-timeline"] .at').forEach((root) => {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.chip')];
+    const cards = [...root.querySelectorAll<HTMLElement>('.mc')];
+    const marks = [...root.querySelectorAll<SVGGElement>('.ms')];
+    const set = (k: string) => {
+      root.dataset.sel = k;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.k === k)));
+      cards.forEach((c) => c.classList.toggle('on', c.dataset.k === k));
+      marks.forEach((m) => m.classList.toggle('on', m.dataset.k === k));
+    };
+    chips.forEach((c) => c.addEventListener('click', () => set(c.dataset.k!)));
+    marks.forEach((m) => { m.style.cursor = 'pointer'; m.addEventListener('click', () => set(m.dataset.k!)); });
+    set(root.dataset.sel || 'a3');
+    // Re-date the countdown and the "today" marker to the reader's day, not the build day.
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((Date.UTC(2027, 11, 2) - today) / 86400000);
+    const d = root.querySelector<HTMLElement>('[data-days]')!;
+    const n = d.closest('.n')!;
+    if (days > 0) d.textContent = String(days);
+    else n.innerHTML = '<span class="days">In force</span>';
+    root.querySelector('[data-today]')!.textContent = `today is ${new Date(today).toISOString().slice(0, 10)}`;
+    const g = root.querySelector<SVGGElement>('.today')!;
+    const x0 = +g.dataset.x!, w = +g.dataset.w!, t0 = +g.dataset.t0!, t1 = +g.dataset.t1!;
+    const p = Math.min(1, Math.max(0, (today - t0) / (t1 - t0)));
+    g.setAttribute('transform', `translate(${(x0 + p * w).toFixed(1)} 0)`);
+  });
+</script>

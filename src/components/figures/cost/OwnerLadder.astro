@@ -1,0 +1,124 @@
+---
+// Fig. 5: from seeing spend to pricing outcomes, in five steps. The reader picks the step they are
+// on and gets the next move for this quarter, and the question the CFO can answer at each step.
+import FigFrame from '../FigFrame.astro';
+const RUNGS = [
+  { name: 'See it', what: 'Spend by platform, once a month, from the invoices.', can: 'How much did we spend?', next: 'Agree two or three tag keys, starting with cost owner and use case. Report the untagged share as its own line from next month.' },
+  { name: 'Own it', what: 'Owner tags on most spend. The untagged share is reported and falling.', can: 'Who spent it?', next: 'Send every owner a one-page monthly bill: their spend, the trend and their three largest lines. No money moves yet.' },
+  { name: 'Show it', what: 'Showback: each owner sees their bill every month. Nothing is charged.', can: 'Who is it for, and is it growing?', next: 'Write a split rule for each shared resource, such as a Fabric capacity or a shared warehouse, agree it with finance, and set a date to charge it.' },
+  { name: 'Charge it', what: 'Chargeback: costs land in owner budgets. Shared costs follow a written rule.', can: 'Is each owner paying for what they use?', next: 'Give each AI use case one unit cost and a target, such as cost per resolved query, and review it every quarter.' },
+  { name: 'Price it', what: 'Unit economics: cost per outcome decides what to scale and what to stop.', can: 'Is it worth it?', next: 'Ring-fence verified savings to fund the next AI phase, and publish the untagged share as a number the platform team answers for.' },
+];
+const W = 58, X0 = 24, Y0 = 168, H = 30;
+const tread = (i: number) => ({ x1: X0 + i * W, x2: X0 + (i + 1) * W, y: Y0 - (i + 1) * H });
+---
+<FigFrame n={5} name="owner-ladder" title="From seeing spend to pricing outcomes: where are you today?">
+  <div class="cladder" style="--k:0">
+    <div class="pick">
+      <span class="lbl">Pick the step that is true today</span>
+      <ol>
+        {RUNGS.map((r, i) => (
+          <li>
+            <button type="button" data-i={i} data-can={r.can} data-next={r.next} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="no">{i + 1}</span>
+              <span class="tx"><b>{r.name}</b><span>{r.what}</span>
+                <span class="more"><span class="lbl">The question you can answer</span><em>{r.can}</em><span class="lbl">The next step, this quarter</span>{r.next}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="side">
+      <svg class="stair" viewBox="0 0 340 190" aria-hidden="true">
+        <defs><pattern id="ladder-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" /></pattern></defs>
+        <line class="base" x1="10" y1={Y0} x2="330" y2={Y0} />
+        {RUNGS.map((_, i) => {
+          const t = tread(i);
+          return (
+            <g class="step" data-i={i}>
+              <rect class="fill" x={t.x1} y={t.y} width={W} height={Y0 - t.y} />
+              <path d={`M${t.x1} ${t.y + H} V${t.y} H${t.x2}`} />
+              <text x={t.x1 + W / 2} y={t.y + 17} text-anchor="middle">{i + 1}</text>
+            </g>
+          );
+        })}
+        <g class="me">
+          <circle r="9" />
+          <circle class="dot" r="3.5" />
+        </g>
+        <text class="ax" x="330" y="184" text-anchor="end">questions the CFO can answer →</text>
+      </svg>
+      <div class="lcard" aria-live="polite">
+        <p><span class="lbl">The question you can answer</span><b class="can">{RUNGS[0].can}</b></p>
+        <p><span class="lbl">The next step, this quarter</span><span class="next">{RUNGS[0].next}</span></p>
+      </div>
+    </div>
+  </div>
+  <Fragment slot="note">The order matters more than the speed. Charging owners for spend they cannot yet see starts arguments about tags instead of decisions about spend.</Fragment>
+</FigFrame>
+
+<style>
+  .cladder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .pick { display: grid; gap: 10px; }
+  .pick ol { display: grid; gap: 8px; }
+  .pick button { width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 44px; padding: 10px 12px; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: inherit; font: inherit; cursor: pointer; transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease); }
+  .pick button:hover { border-color: var(--ac-3); }
+  .pick button[aria-pressed='true'] { border-color: var(--ac); background: var(--ac-2); }
+  .no { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--mono); border: 1.4px solid var(--line-2); color: var(--mute); background: var(--paper); }
+  .pick button[aria-pressed='true'] .no { background: var(--ac); border-color: var(--ac); color: #fff; }
+  .tx { display: grid; gap: 2px; }
+  .tx b { font-size: 15px; color: var(--ink); }
+  .tx > span { font-size: 13px; line-height: 1.45; color: var(--mute); }
+  .more { display: none; gap: 3px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--ac-3); color: var(--ink-2) !important; font-size: 14px !important; }
+  .more .lbl { margin-top: 4px; }
+  .more em { font-family: var(--serif); font-size: 17px; color: var(--ink); }
+
+  .side { position: sticky; top: 120px; display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  .stair { width: 100%; height: auto; overflow: visible; }
+  .base { stroke: var(--line-2); stroke-width: 1.2; }
+  .step path { fill: none; stroke: var(--line-2); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linejoin: round; transition: stroke 0.4s; }
+  .step text { font: 500 10px var(--mono); fill: var(--soft); }
+  .step .fill { fill: url(#ladder-hatch); opacity: 0; transition: opacity 0.5s; }
+  .step.done .fill { opacity: 1; }
+  #ladder-hatch line { stroke: var(--ac-3); stroke-width: 1.2; }
+  .step.done path { stroke: var(--ac); stroke-dasharray: none; }
+  .step.done text { fill: var(--ac-ink); }
+  .me { transform: translate(calc(53px + var(--k) * 58px), calc(129px - var(--k) * 30px)); transition: transform 0.7s var(--ease); }
+  .me circle { fill: var(--paper); stroke: var(--ac); stroke-width: 1.6; }
+  .me .dot { fill: var(--ac); stroke: none; }
+  .ax { font: 500 9.5px var(--mono); fill: var(--soft); }
+  .lcard { display: grid; gap: 10px; }
+  .lcard p { display: grid; gap: 4px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .can { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 19px; color: var(--ink); }
+
+  :global(html.blueprint) .cladder .pick button[aria-pressed='true'] .no { color: #1b3bd6; }
+  :global(html:not(.js)) .cladder .side { display: none; }
+  :global(html:not(.js)) .cladder .more { display: grid; }
+  :global(html:not(.js)) .cladder .pick button { cursor: default; }
+  @media (max-width: 820px) {
+    .cladder { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; order: -1; padding: 10px 12px; }
+    .lcard { display: none; }
+    .pick button[aria-pressed='true'] .more { display: grid; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cladder .me { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fig="owner-ladder"] .cladder').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('.pick button')];
+    const steps = [...root.querySelectorAll<SVGGElement>('.step')];
+    const can = root.querySelector<HTMLElement>('.can')!;
+    const next = root.querySelector<HTMLElement>('.next')!;
+    const set = (k: number) => {
+      root.style.setProperty('--k', String(k));
+      btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+      steps.forEach((s, i) => s.classList.toggle('done', i <= k));
+      can.textContent = btns[k].dataset.can!;
+      next.textContent = btns[k].dataset.next!;
+    };
+    btns.forEach((b) => b.addEventListener('click', () => set(+b.dataset.i!)));
+    set(0);
+  });
+</script>

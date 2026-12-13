@@ -111,7 +111,7 @@ const MODELS = [
   // A fixed sequence stands in for "whichever definition it finds": varied, but repeatable.
   const SEQ = [1, 0, 2, 1, 2, 0];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll<HTMLElement>('.ta').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-fig="three-answers"] .ta').forEach((root) => {
     const items = [...root.querySelectorAll<HTMLLIElement>('.models li')];
     const wires = [...root.querySelectorAll<SVGPathElement>('.w')];
     const say = root.querySelector<HTMLElement>('.say')!;

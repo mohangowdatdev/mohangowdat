@@ -1,0 +1,179 @@
+---
+// Fig. 2: is this use case likely high-risk under Annex III? Presets fill in four answers; the
+// reader can change any of them. The logic follows Article 6(2) to 6(4) in outline only.
+import FigFrame from '../FigFrame.astro';
+const AREAS = [
+  ['none', 'None of these'],
+  ['bio', 'Biometrics'],
+  ['infra', 'Critical infrastructure'],
+  ['edu', 'Education and training'],
+  ['emp', 'Employment and workers'],
+  ['ess', 'Essential services (credit, insurance pricing)'],
+  ['law', 'Law enforcement'],
+  ['mig', 'Migration and borders'],
+  ['just', 'Justice and democracy'],
+];
+const PRESETS = [
+  { id: 'cv', t: 'Screening job applicants', a: 'emp', p: 'yes', n: 'no', r: 'use' },
+  { id: 'credit', t: 'Scoring customers for credit', a: 'ess', p: 'yes', n: 'no', r: 'build' },
+  { id: 'ins', t: 'Pricing life or health cover', a: 'ess', p: 'yes', n: 'no', r: 'build' },
+  { id: 'dedupe', t: 'Removing duplicate applications', a: 'emp', p: 'no', n: 'yes', r: 'build' },
+  { id: 'fcst', t: 'Forecasting stock demand', a: 'none', p: 'no', n: 'no', r: 'build' },
+  { id: 'copilot', t: 'Copilot over finance reports', a: 'none', p: 'no', n: 'no', r: 'use' },
+];
+const PROVIDER = [
+  ['Art. 10', 'Data governance for training, validation and test data: origin, preparation, bias checks, gaps'],
+  ['Art. 11', 'Technical documentation to Annex IV, including datasheets for the training data'],
+  ['Art. 12', 'Automatic logs over the system’s lifetime, kept at least six months (Art. 19)'],
+  ['Art. 14–15', 'Designed for human oversight; accuracy and robustness measured and declared'],
+  ['Art. 18', 'Documentation kept for ten years after the system is placed on the market'],
+];
+const DEPLOYER = [
+  ['Art. 26(1)', 'Use it as the provider’s instructions say'],
+  ['Art. 26(2)', 'Named people with the competence, training and authority to oversee it'],
+  ['Art. 26(4)', 'Input data you control is relevant and representative'],
+  ['Art. 26(5)', 'Monitor it in operation, and report risks and serious incidents'],
+  ['Art. 26(6)', 'Keep the logs under your control for at least six months'],
+];
+---
+<FigFrame n={2} name="scope-check" title="Is this use case likely high-risk?" sources={['ai-act-annex-3', 'ai-act-art-6', 'ai-act-art-26']}>
+  <div class="sc" data-v="high" data-r="build">
+    <div class="ctl">
+      <div class="pre" role="group" aria-label="Example use cases">
+        {PRESETS.map((p, i) => <button type="button" class="chip" data-p={p.id} data-a={p.a} data-pp={p.p} data-n={p.n} data-r={p.r} aria-pressed={i === 1 ? 'true' : 'false'}>{p.t}</button>)}
+      </div>
+    </div>
+    <div class="grid">
+      <div class="qs">
+        <label class="q">
+          <span class="qn mono">Q1</span>
+          <span class="qt">Which Annex III area does it fall in?</span>
+          <select name="sc-area">{AREAS.map(([v, t]) => <option value={v} selected={v === 'ess'}>{t}</option>)}</select>
+        </label>
+        <div class="q">
+          <span class="qn mono">Q2</span>
+          <span class="qt">Does it profile people: score, rank or predict things about individuals?</span>
+          <div class="seg" role="group" aria-label="Profiling" data-q="p"><button type="button" data-v="yes" aria-pressed="true">Yes</button><button type="button" data-v="no" aria-pressed="false">No</button></div>
+        </div>
+        <div class="q">
+          <span class="qn mono">Q3</span>
+          <span class="qt">Does it only do a narrow or preparatory task, without materially shaping the decision?</span>
+          <div class="seg" role="group" aria-label="Narrow task" data-q="n"><button type="button" data-v="yes" aria-pressed="false">Yes</button><button type="button" data-v="no" aria-pressed="true">No</button></div>
+        </div>
+        <div class="q">
+          <span class="qn mono">Q4</span>
+          <span class="qt">Did you build it, or do you use someone else’s?</span>
+          <div class="seg" role="group" aria-label="Role" data-q="r"><button type="button" data-v="build" aria-pressed="true">We built it</button><button type="button" data-v="use" aria-pressed="false">We use it</button></div>
+        </div>
+      </div>
+      <div class="out" aria-live="polite">
+        <p class="ex">Example: scoring customers for credit with a model you built yourself.</p>
+        <div class="vd v-high">
+          <span class="lbl">Likely verdict</span>
+          <b>High-risk from 2 December 2027</b>
+          <p class="why">It sits in an Annex III area (essential services) and profiles people, so the Article 6(3) exceptions cannot apply.</p>
+        </div>
+        <div class="vd v-maybe">
+          <span class="lbl">Likely verdict</span>
+          <b>Possibly not high-risk, if you can show it</b>
+          <p>Article 6(3) excludes narrow and preparatory tasks that do not materially influence the outcome. The provider must document that assessment before the system goes live. That record is itself evidence.</p>
+        </div>
+        <div class="vd v-low">
+          <span class="lbl">Likely verdict</span>
+          <b>Not high-risk under Annex III</b>
+          <p>Still in force today: AI literacy measures for staff (since February 2025) and, if people talk to it or it generates content, the transparency duties (since August 2026). Check Annex I if it sits inside a regulated product.</p>
+        </div>
+        <div class="duties">
+          <span class="lbl r-build">What has to exist, as provider</span>
+          <span class="lbl r-use">What has to exist, as deployer</span>
+          <ul class="d-build">{PROVIDER.map(([a, t]) => <li><span class="ar mono">{a}</span>{t}</li>)}</ul>
+          <ul class="d-use">{DEPLOYER.map(([a, t]) => <li><span class="ar mono">{a}</span>{t}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <Fragment slot="note">A first screen, not a legal classification, and not legal advice. A system that profiles people in an Annex III area is always high-risk. If you build a system and use it yourself, you are likely both its provider and its deployer.</Fragment>
+</FigFrame>
+
+<style>
+  .sc { display: grid; gap: 18px; }
+  .pre { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--paper); font: 500 13.5px/1.2 var(--sans); color: var(--mute); transition: border-color 0.25s, background-color 0.25s, color 0.25s; }
+  .chip:hover { border-color: var(--ac); color: var(--ac-ink); }
+  .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .qs { display: grid; gap: 8px; }
+  .q { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+  .qn { font-size: 11px; color: var(--ac-ink); padding-top: 3px; }
+  .qt { font-size: 14.5px; line-height: 1.4; color: var(--ink); font-weight: 500; }
+  .q select, .q .seg { grid-column: 2; justify-self: start; }
+  select { max-width: 100%; min-height: 44px; padding: 0 36px 0 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232f5bff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px; font: 500 13.5px/1.2 var(--sans); color: var(--ink); appearance: none; }
+  select:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+
+  .out { position: sticky; top: 110px; display: grid; gap: 12px; }
+  .vd { display: none; gap: 6px; padding: 16px 18px; border-radius: 16px; background: var(--ink); color: var(--paper); }
+  .vd .lbl { color: inherit; opacity: 0.65; }
+  .vd b { font-size: 21px; line-height: 1.2; letter-spacing: -0.02em; }
+  .vd p { font-size: 14.5px; line-height: 1.5; opacity: 0.9; }
+  .v-high { box-shadow: inset 4px 0 0 var(--co); }
+  .v-maybe { box-shadow: inset 4px 0 0 var(--ac-3); }
+  .v-low { box-shadow: inset 4px 0 0 var(--ac); }
+  .sc[data-v='high'] .v-high, .sc[data-v='maybe'] .v-maybe, .sc[data-v='low'] .v-low { display: grid; animation: sc-rise 0.45s var(--ease) both; }
+  @keyframes sc-rise { from { opacity: 0; transform: translateY(6px); } }
+  .duties { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--paper); }
+  .duties ul { display: grid; gap: 7px; }
+  .duties li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+  .ar { font-size: 11px; color: var(--ac-ink); padding-top: 2px; }
+  .r-use, .d-use { display: none !important; }
+  .sc[data-r='use'] .r-use, .sc[data-r='use'] .d-use { display: grid !important; }
+  .sc[data-r='use'] .r-build, .sc[data-r='use'] .d-build { display: none !important; }
+  .sc:not([data-v='high']) .duties { display: none; }
+  .ex { font-size: 14px; color: var(--mute); }
+  :global(.js) .sc .ex { display: none; }
+  :global(html:not(.js)) .sc .qs, :global(html:not(.js)) .sc .pre { display: none; }
+  :global(html:not(.js)) .sc .grid { grid-template-columns: minmax(0, 1fr); }
+  :global(html.blueprint) .sc .chip[aria-pressed='true'] { color: #1b3bd6; }
+  :global(html.blueprint) .sc .vd { color: #1b3bd6; }
+  :global(html.blueprint) .sc select { background-color: transparent; }
+  :global(html.blueprint) .sc select option { color: #0b0b0f; }
+  @media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } .out { position: static; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fig="scope-check"] .sc').forEach((root) => {
+    const sel = root.querySelector<HTMLSelectElement>('select')!;
+    const segs = [...root.querySelectorAll<HTMLElement>('.seg[data-q]')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.chip')];
+    const why = root.querySelector<HTMLElement>('.v-high .why')!;
+    const st: Record<string, string> = { p: 'yes', n: 'no', r: 'build' };
+    const paint = () => {
+      segs.forEach((s) => s.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st[s.dataset.q!]))));
+      const area = sel.value;
+      const v = area === 'none' ? 'low' : st.p === 'yes' ? 'high' : st.n === 'yes' ? 'maybe' : 'high';
+      root.dataset.v = v;
+      root.dataset.r = st.r;
+      const name = sel.options[sel.selectedIndex].text.replace(/\s*\(.*\)$/, '').toLowerCase();
+      why.textContent = st.p === 'yes'
+        ? `It sits in an Annex III area (${name}) and profiles people, so the Article 6(3) exceptions cannot apply.`
+        : `It sits in an Annex III area (${name}) and shapes decisions about people. Most of the Act’s technical requirements apply from this date.`;
+    };
+    const restart = () => { root.querySelectorAll('.vd').forEach((e) => { (e as HTMLElement).style.animation = 'none'; void (e as HTMLElement).offsetWidth; (e as HTMLElement).style.animation = ''; }); };
+    sel.addEventListener('change', () => { chips.forEach((c) => c.setAttribute('aria-pressed', 'false')); paint(); restart(); });
+    segs.forEach((s) => s.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => {
+      st[s.dataset.q!] = b.dataset.v!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      paint();
+      restart();
+    })));
+    chips.forEach((c) => c.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      sel.value = c.dataset.a!;
+      st.p = c.dataset.pp!;
+      st.n = c.dataset.n!;
+      st.r = c.dataset.r!;
+      paint();
+      restart();
+    }));
+    paint();
+  });
+</script>

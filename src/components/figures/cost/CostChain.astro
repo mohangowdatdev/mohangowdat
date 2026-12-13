@@ -1,0 +1,180 @@
+---
+// Fig. 4: the attribution chain from meter to outcome, platform by platform. Remove the owner
+// tag and the chain breaks after the meter: the platform still records the spend, and the cost
+// falls into "No owner". Mechanisms are from each vendor's documentation.
+import FigFrame from '../FigFrame.astro';
+const STAGES = ['Meter', 'Tag', 'Owner', 'Use case', 'Outcome'];
+const P = [
+  {
+    k: 'dbx', name: 'Databricks',
+    steps: [
+      ['DBUs', 'Recorded in system.billing.usage, typically within 12 hours'],
+      ['custom_tags', 'Tags such as cost_owner and use_case, carried on each usage record'],
+      ['Finance forecasting', 'run_as in the same table records who ran the workload'],
+      ['Demand forecast', 'One job, one use case tag'],
+      ['Cost per forecast', 'Read alongside forecast error'],
+    ],
+    broken: 'An all-purpose cluster with no tags. The DBUs are recorded; the owner is not.',
+  },
+  {
+    k: 'sf', name: 'Snowflake',
+    steps: [
+      ['Credits', 'QUERY_ATTRIBUTION_HISTORY estimates cost per query; warehouse idle time is not included'],
+      ['Object and query tags', 'Object tags on warehouses and users; query tags when one app serves several departments'],
+      ['Finance', 'The tag value names the department'],
+      ['Month-end reporting', 'The finance reporting warehouse'],
+      ['Cost per month-end close', 'Including the idle time the warehouse keeps warm'],
+    ],
+    broken: 'A shared warehouse with no tags. The credits are recorded; the department is not.',
+  },
+  {
+    k: 'fab', name: 'Fabric',
+    steps: [
+      ['Capacity units', 'An F64 is 64 capacity units, one pool, billed per second'],
+      ['The workspace', 'The Capacity Metrics app reports consumption by workspace and item'],
+      ['Sales analytics', 'One accountable owner per workspace'],
+      ['Sales semantic models', 'Including Copilot questions asked of them'],
+      ['Cost per active report user', 'The capacity split by measured usage share'],
+    ],
+    broken: 'One workspace shared by three teams. The capacity units are recorded; the owner is not.',
+  },
+  {
+    k: 'tok', name: 'Model APIs',
+    steps: [
+      ['Tokens', 'Input and output, priced per model. FOCUS 1.5 adds model and token direction to billing data'],
+      ['A key or a gateway log', 'One API key per use case, or a gateway that logs use case and requester on every call'],
+      ['Customer service', 'FOCUS 1.5 adds a Principal ID column for requester attribution'],
+      ['Service assistant', 'Every call carries the use case'],
+      ['Cost per resolved query', 'Counting only answers that cleared the quality bar'],
+    ],
+    broken: 'Five teams on one API key. The tokens are recorded; the use case is not.',
+  },
+];
+---
+<FigFrame n={4} name="cost-chain" title="How a meter gets an owner: five links, platform by platform" sources={['dbx-billing-usage', 'snowflake-cost-attributing', 'ms-fabric-licenses', 'ms-fabric-metrics-app', 'finops-focus-15']}>
+  <div class="cchain" data-p="dbx" data-broken="false">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Platform">
+        {P.map((p, i) => <button type="button" data-p={p.k} aria-pressed={i === 0 ? 'true' : 'false'}>{p.name}</button>)}
+      </div>
+      <button type="button" class="xbtn brk" aria-pressed="false"><span class="b-on">Remove the owner tag</span><span class="b-off">Put the tag back</span></button>
+    </div>
+    {P.map((p, pi) => (
+      <div class:list={['plat', { cur: pi === 0 }]} data-p={p.k}>
+        <span class="pn lbl">{p.name}</span>
+        <ol class="chain" style="--step:4">
+          {p.steps.map(([v, d], i) => (
+            <li class="lit" style={`--i:${i}`}>
+              <span class="nd" aria-hidden="true">{i + 1}</span>
+              <span class="st">{STAGES[i]}</span>
+              <b class="v">{v}</b>
+              <span class="d">{d}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="bin" aria-live="polite"><span class="lbl">No owner</span>{p.broken} The cost falls into the unallocated row, and stays there until someone claims it.</p>
+      </div>
+    ))}
+  </div>
+  <Fragment slot="note">Tag names and owners are examples. The mechanisms are each platform’s own: Databricks billable usage system table, Snowflake cost attribution, Fabric capacity units and the Capacity Metrics app, and the FOCUS 1.5 billing specification ratified on 3 December 2026.</Fragment>
+</FigFrame>
+
+<style>
+  .cchain { display: grid; gap: 18px; }
+  .plat { display: grid; gap: 14px; }
+  .plat + .plat { padding-top: 18px; border-top: 1px dashed var(--line-2); }
+  :global(.js) .cchain .plat:not(.cur) { display: none; }
+  :global(.js) .cchain .plat + .plat { padding-top: 0; border-top: 0; }
+  :global(.js) .cchain .pn { display: none; }
+  .b-off { display: none; }
+  .cchain[data-broken='true'] .b-on { display: none; }
+  .cchain[data-broken='true'] .b-off { display: inline; }
+
+  .chain { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .chain li { position: relative; display: grid; align-content: start; gap: 6px; padding: 44px 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: border-color 0.35s var(--ease), opacity 0.35s var(--ease), background-color 0.35s; }
+  /* The link between two stages: a hairline from this card's node to the next. */
+  .chain li:not(:last-child)::after { content: ''; position: absolute; top: 25px; left: calc(12px + 26px); right: calc(-12px - 12px); height: 0; border-top: 1.6px solid var(--line-2); z-index: 1; transition: border-color 0.35s; }
+  .nd { position: absolute; top: 12px; left: 12px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono); color: var(--mute); background: var(--paper); border: 1.4px solid var(--line-2); transition: all 0.35s var(--ease); }
+  .st { font: 500 10.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+  .v { font: 600 13.5px/1.3 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+  .d { font-size: 12.5px; line-height: 1.45; color: var(--mute); }
+  .chain li.lit { border-color: var(--ac-3); }
+  .chain li.lit .nd { background: var(--ac); border-color: var(--ac); color: #fff; }
+  .chain li.lit:not(:last-child)::after { border-top-color: var(--ac); }
+  .chain li:last-child.lit { background: var(--ac-2); border-color: var(--ac); }
+
+  .cchain[data-broken='true'] .chain li:not(:first-child) { opacity: 0.4; border-style: dashed; }
+  .cchain[data-broken='true'] .chain li:first-child::after { border-top: 1.6px dashed var(--co); right: 30%; }
+  .cchain[data-broken='true'] .chain li:nth-child(2) .nd { border-color: var(--co); color: var(--co-ink); background: var(--co-2); }
+
+  .bin { display: none; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--co-2); color: var(--co-ink); font-size: 14px; line-height: 1.5; box-shadow: inset 3px 0 0 var(--co); }
+  .bin .lbl { color: var(--co-ink); }
+  .cchain[data-broken='true'] .bin { display: grid; animation: cc-drop 0.55s var(--ease) both; }
+  @keyframes cc-drop { from { opacity: 0; transform: translateY(-10px); } }
+  :global(html:not(.js)) .cchain .bin { display: grid; }
+
+  :global(html.blueprint) .cchain .chain li.lit .nd { color: #1b3bd6; }
+  :global(html.blueprint) .cchain .bin { color: #fff; }
+  :global(html.blueprint) .cchain .bin .lbl { color: #ffc2a3; }
+  :global(html.blueprint) .cchain[data-broken='true'] .chain li:nth-child(2) .nd { color: #fff; }
+
+  @media (max-width: 520px) {
+    .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 18px; }
+    .seg button { border-radius: 14px; }
+  }
+  @media (max-width: 860px) {
+    .chain { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .chain li { padding: 12px 14px 12px 52px; }
+    .chain li:not(:last-child)::after { top: 38px; bottom: -11px; left: 24px; right: auto; height: auto; border-top: 0; border-left: 1.6px solid var(--line-2); }
+    .chain li.lit:not(:last-child)::after { border-left-color: var(--ac); }
+    .cchain[data-broken='true'] .chain li:first-child::after { border-top: 0; border-left: 1.6px dashed var(--co); right: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cchain .chain li, .cchain .nd { transition: none; } .cchain[data-broken='true'] .bin { animation: none; } }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-fig="cost-chain"] .cchain').forEach((root) => {
+    const seg = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    const brk = root.querySelector<HTMLButtonElement>('.brk')!;
+    const plats = [...root.querySelectorAll<HTMLElement>('.plat')];
+    let timer = 0;
+
+    // Light the chain one link at a time, as if the cost were travelling from meter to outcome.
+    const run = () => {
+      clearInterval(timer);
+      const cur = plats.find((p) => p.classList.contains('cur'))!;
+      const items = [...cur.querySelectorAll<HTMLLIElement>('.chain li')];
+      const last = root.dataset.broken === 'true' ? 0 : items.length - 1;
+      if (reduce) { items.forEach((li, i) => li.classList.toggle('lit', i <= last)); return; }
+      items.forEach((li) => li.classList.remove('lit'));
+      let s = 0;
+      items[0].classList.add('lit');
+      timer = window.setInterval(() => {
+        if (++s > last) return clearInterval(timer);
+        items[s].classList.add('lit');
+      }, 320);
+    };
+
+    seg.forEach((b) => b.addEventListener('click', () => {
+      seg.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      plats.forEach((p) => p.classList.toggle('cur', p.dataset.p === b.dataset.p));
+      root.dataset.p = b.dataset.p;
+      run();
+    }));
+    brk.addEventListener('click', () => {
+      const on = root.dataset.broken !== 'true';
+      root.dataset.broken = String(on);
+      brk.setAttribute('aria-pressed', String(on));
+      run();
+    });
+
+    if (reduce) { run(); return; }
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      run();
+    }, { threshold: 0.4 });
+    io.observe(root);
+  });
+</script>
