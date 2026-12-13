@@ -120,7 +120,8 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   .avail { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mute); margin-bottom: 24px; padding: 7px 14px 7px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); width: max-content; max-width: 100%; }
   .avail i { width: 8px; height: 8px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 4px var(--ac-2); animation: pu 2.4s infinite; }
   @keyframes pu { 50% { box-shadow: 0 0 0 7px rgba(47, 91, 255, 0); } }
-  .hero-h { font-size: clamp(42px, 5.3vw, 78px); line-height: 0.97; letter-spacing: -0.052em; }
+  /* Sized by height as well as width, so a short laptop screen gets a headline that fits. */
+  .hero-h { font-size: calc(clamp(42px, min(5.3vw, 8.6vh), 78px) * var(--hs, 1)); line-height: 0.97; letter-spacing: -0.052em; }
   .hero-h .serif { color: var(--ac); display: block; font-size: 1.04em; line-height: 1.02; }
   .hsub { margin-top: 24px; max-width: 520px; font-size: 18px; color: var(--ink-2); }
   .hcta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
@@ -132,7 +133,7 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   .lnum .role { text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 10px; }
   .lnum .role::before { content: ''; width: 28px; height: 1px; background: var(--ac-3); }
   .tag { font-size: 11px; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--ac-3); color: var(--ac); background: var(--paper); }
-  .cap h2 { font-size: clamp(38px, 4.4vw, 64px); line-height: 1; margin: 12px 0 14px; }
+  .cap h2 { font-size: clamp(36px, min(4.4vw, 7.4vh), 64px); line-height: 1; margin: 12px 0 14px; }
   .line { max-width: 500px; font-size: 17.5px; color: var(--ink-2); }
   .pts { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 7px; max-width: 520px; }
   .pts li { position: relative; padding-left: 22px; font-size: 15px; color: var(--ink-2); line-height: 1.45; }
@@ -336,16 +337,23 @@ const mini = (i: number) => { const cy = 33 - i * 4.6; return `M5 ${cy} 22 ${cy 
   // and the first point always stay; the hero keeps its name, headline and main button.
   const DROP = ['.pts li:nth-child(3)', '.hsub', '.spec', '.pts li:nth-child(2)', '.build', '.hcta .ghost', '.line', '.stmt', '.avail', '.stats .st:nth-child(2)'];
   const boxes = [intro, ...caps];
+  const rail = document.getElementById('rail')!;
   const shown = (el: Element) => el.getClientRects().length > 0;
   const fit = () => {
     boxes.forEach((b) => b.querySelectorAll('.fit-x').forEach((el) => el.classList.remove('fit-x')));
-    if (innerWidth >= 900) return;
+    intro.style.removeProperty('--hs');
     const cs = getComputedStyle(hgrid);
     const room = hgrid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     // Stacked, the stack keeps at least this much height and the words get the rest; side by side, the words get it all.
     const side = cs.gridTemplateColumns.trim().split(/\s+/).length > 1;
-    const budget = side ? room : room - Math.max(150, stick.clientHeight * 0.27);
-    for (let guard = 0; guard < 60 && htxt.offsetHeight > budget; guard++) {
+    // Desktop: the words column is a fixed height, so measure what is inside it (tallest caption plus the rail).
+    const desk = !matchMedia('(max-width: 900px)').matches;
+    const rs = getComputedStyle(rail);
+    const need = () => desk ? Math.max(...boxes.map((b) => b.offsetHeight)) + rail.offsetHeight + parseFloat(rs.marginTop) : htxt.offsetHeight;
+    const budget = desk ? htxt.clientHeight : side ? room : room - Math.max(150, stick.clientHeight * 0.27);
+    // Desktop keeps every line: the headline steps down (to 70% at most) before anything is dropped.
+    if (desk) for (let hs = 0.95; hs >= 0.7 && need() > budget; hs -= 0.05) intro.style.setProperty('--hs', hs.toFixed(2));
+    for (let guard = 0; guard < 60 && need() > budget; guard++) {
       const tall = boxes.reduce((a, b) => (b.offsetHeight > a.offsetHeight ? b : a));
       let cut: Element | undefined;
       for (const sel of DROP) { cut = [...tall.querySelectorAll(sel)].find((el) => shown(el)); if (cut) break; }
