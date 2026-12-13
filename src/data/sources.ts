@@ -271,6 +271,16 @@ export const SOURCES = {
     url: 'https://tech-now.io/en/blogs/artificial-intelligence-consulting-2026-choose-right-firm/',
     topic: 'Consulting market',
   },
+  // ── Thesis 4: metadata-driven pipelines ──
+  // ── end thesis 4 ──
+  // ── Thesis 5: agents fail on context ──
+  // ── end thesis 5 ──
+  // ── Thesis 6: every AI dollar needs a cost owner ──
+  // ── end thesis 6 ──
+  // ── Thesis 7: EU AI Act and governance engineering ──
+  // ── end thesis 7 ──
+  // ── Thesis 8: one copy, many engines ──
+  // ── end thesis 8 ──
 } satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;

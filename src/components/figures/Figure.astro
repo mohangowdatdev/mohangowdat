@@ -1,14 +1,21 @@
 ---
 // Places an essay figure by name. A note marks the spot in its Markdown with
 // <div data-fig="name"></div>; the notes page swaps the marker for the component.
-import ModelReads from './copilot/ModelReads.astro';
-import ThreeAnswers from './copilot/ThreeAnswers.astro';
-import Blast from './copilot/Blast.astro';
-import Evidence from './copilot/Evidence.astro';
-import Gate from './copilot/Gate.astro';
+// Figures live in one folder per essay (figures/<essay>/Name.astro). A figure's name is its
+// file name in kebab case (ThreeAnswers.astro -> three-answers), unique across every folder.
+// Eager on purpose: Astro links every figure's CSS on every essay page either way, and eager
+// imports keep it to one shared, cached stylesheet instead of a file per figure.
+const MODS = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>('./*/*.astro', { eager: true });
+const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+const BY_NAME = new Map<string, string>();
+for (const path of Object.keys(MODS)) {
+  const name = kebab(path.split('/').pop()!.replace(/\.astro$/, ''));
+  if (BY_NAME.has(name)) throw new Error(`Two essay figures are named "${name}": ${BY_NAME.get(name)} and ${path}`);
+  BY_NAME.set(name, path);
+}
 interface Props { name: string }
-const FIGS = { 'model-reads': ModelReads, 'three-answers': ThreeAnswers, blast: Blast, evidence: Evidence, gate: Gate } as const;
-const F = FIGS[Astro.props.name as keyof typeof FIGS];
-if (!F) throw new Error(`Unknown essay figure: ${Astro.props.name}`);
+const path = BY_NAME.get(Astro.props.name);
+if (!path) throw new Error(`Unknown essay figure: ${Astro.props.name}`);
+const F = MODS[path].default;
 ---
 <F />
