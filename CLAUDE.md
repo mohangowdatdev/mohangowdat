@@ -115,6 +115,7 @@ New page: add it under `src/pages/`, give it `<Base title description path trail
 - Touch-only sizing lives in `@media (pointer: coarse)` blocks (44px targets); `.on-keys` / `.on-touch` swap keyboard hints like ⌘K for plain words on touch screens.
 - Satori (OG images) uses content-box sizing: keep `boxSizing: 'border-box'` on the root.
 - Headless Chrome screenshots freeze the `.rv` fade-in, so content looks missing. Capture with `--force-prefers-reduced-motion` (and `--virtual-time-budget`). Headless on macOS can't go below ~500px wide; check mobile through a 390px iframe pointed at the dev server.
+- Production CSS is minified by Lightning CSS, dev CSS is not. Never hand-write a vendor prefix next to the standard property (`backdrop-filter` plus `-webkit-backdrop-filter`): the minifier collapses the pair into the prefixed one alone, which Chrome ignores. Write the standard property once; the build adds prefixes its targets need. When something looks right in dev but not in production, compare the built CSS in `dist/_astro/`.
 - `public/_headers` sets `X-Frame-Options: SAMEORIGIN`, so the built site can't be iframed from another origin.
 
 ## Backend (Cloudflare Worker + D1)
