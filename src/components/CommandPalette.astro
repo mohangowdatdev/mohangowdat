@@ -45,7 +45,7 @@ const cmds: Cmd[] = [
 
 <style>
   .cmdk { padding: 0; border: 0; background: transparent; width: min(640px, calc(100% - 24px)); max-height: min(560px, 80vh); margin: 12vh auto auto; color: var(--ink); overflow: visible; }
-  .cmdk::backdrop { background: rgba(11, 11, 15, 0.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cmdk::backdrop { background: rgba(11, 11, 15, 0.32); backdrop-filter: blur(6px); }
   .cmdk[open] .box { animation: pop 0.28s var(--ease); }
   @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
   .box { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 40px 100px -30px rgba(10, 16, 50, 0.55); overflow: hidden; display: flex; flex-direction: column; max-height: min(560px, 80vh); }

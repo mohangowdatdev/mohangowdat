@@ -39,7 +39,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
   .nav.blue { --g: rgba(32, 62, 210, 0.5); --gb: rgba(255, 255, 255, 0.28); --gi: #fff; --gm: #e3e8ff; --gh: rgba(255, 255, 255, 0.16); --ga: #fff; --gs: 0 12px 40px -16px rgba(10, 20, 90, 0.6); }
   :global(html.blueprint) .nav { --g: rgba(29, 64, 224, 0.6); --gb: rgba(255, 255, 255, 0.3); --gi: #fff; --gm: #dfe6ff; --gh: rgba(255, 255, 255, 0.14); --ga: #fff; }
   .glass { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: var(--nav-h); padding: 0 8px; border-radius: 20px; background: var(--g); border: 1px solid var(--gb); box-shadow: var(--gs), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(20px) saturate(190%); -webkit-backdrop-filter: blur(20px) saturate(190%); color: var(--gi);
+    backdrop-filter: blur(20px) saturate(190%); color: var(--gi);
     transition: background 0.7s var(--ease-2), border-color 0.7s, box-shadow 0.7s, color 0.7s, height 0.4s; }
   .nav.sm .glass { height: 52px; }
   .nm { font-size: 20px; --wm-acc: var(--ga); transition: opacity 0.35s var(--ease); }
@@ -72,7 +72,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
   .mb[aria-expanded='true'] .l1 { transform: translateY(3px) rotate(45deg); }
   .mb[aria-expanded='true'] .l2 { transform: translateY(-3px) rotate(-45deg); }
   .sheet { margin-top: 8px; border-radius: 20px; padding: 8px; background: var(--g); border: 1px solid var(--gb); box-shadow: var(--gs);
-    backdrop-filter: blur(20px) saturate(190%); -webkit-backdrop-filter: blur(20px) saturate(190%); display: none; flex-direction: column;
+    backdrop-filter: blur(20px) saturate(190%); display: none; flex-direction: column;
     max-height: calc(100dvh - var(--nav-h) - 40px); overflow-y: auto; overscroll-behavior: contain; }
   .sheet a { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--gi); font-weight: 500; }
   .sheet a[aria-current='page'] { background: var(--gh); }
