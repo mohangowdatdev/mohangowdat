@@ -7,14 +7,14 @@ import { SITE, fmtDate, isoDate } from '@/data/site';
 import { THESES } from '@/data/theses';
 import { AREAS } from '@/data/practice';
 import { ids } from '@/lib/schema';
-import { readingTime } from '@/lib/text';
+import { readingTime, newestFirst } from '@/lib/text';
 import Cover from '@/components/Cover.astro';
 import Avatar from '@/components/Avatar.astro';
 import Figure from '@/components/figures/Figure.astro';
 import { SCENE_FOR_CLUSTER } from '@/lib/art';
 
 export async function getStaticPaths() {
-  const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+  const notes = (await getCollection('notes', (n) => !n.data.draft)).sort(newestFirst);
   return notes.map((n, i) => ({ params: { slug: n.id }, props: { n, newer: notes[i - 1], older: notes[i + 1] } }));
 }
 type P = { n: CollectionEntry<'notes'>; newer?: CollectionEntry<'notes'>; older?: CollectionEntry<'notes'> };

@@ -49,7 +49,7 @@ A lift-and-shift treats the Synapse estate as one thing to be moved. It rarely i
 Moving all of it unchanged has three costs:
 
 - **You pay to migrate workloads nobody uses.** Every estate accumulates reports, extracts and jobs whose audience has moved on.
-- **You carry old design onto a new bill.** Hand-written pipelines and duplicate copies of the same data cost money on Fabric too, just in a different way.
+- **You carry old design onto a new bill.** Hand-written pipelines and duplicate copies of the same data cost money on Fabric too, just in a different way. A migration is the natural moment to [move them onto one metadata-driven framework](/notes/metadata-driven-pipelines).
 - **You miss the benefits.** What Fabric does well depends on how data is stored and modelled, not on where the code runs. Unchanged code gets unchanged results.
 
 The estimate also hides a period of running both platforms side by side. Every month of overlap is a month of paying twice. A tighter scope means a shorter overlap.
@@ -68,7 +68,7 @@ In many Synapse estates, the same data is copied between the lake, a dedicated S
 
 Synapse charges separately for each service: dedicated pools by provisioned size, serverless queries by data processed, Spark by compute time, pipelines by activity. Fabric is bought as capacity: a pool of compute of a chosen size that every workload assigned to it draws from. Short spikes are smoothed over time; sustained overuse leads to throttling.
 
-That changes who manages cost and how. Under Synapse, a runaway query shows up as a line on the bill. Under Fabric, a heavy engineering job and the finance team's morning reports can compete for the same capacity, and the symptom is slow reports rather than a larger invoice. Cost control becomes a matter of capacity design, scheduling and ownership. Each capacity needs a named owner.
+That changes who manages cost and how. Under Synapse, a runaway query shows up as a line on the bill. Under Fabric, a heavy engineering job and the finance team's morning reports can compete for the same capacity, and the symptom is slow reports rather than a larger invoice. Cost control becomes a matter of capacity design, scheduling and ownership. Each capacity needs a named owner, and how its cost is split between teams is the subject of [Every AI dollar needs a cost owner](/notes/every-ai-dollar-needs-a-cost-owner).
 
 ### Direct Lake for reporting
 
@@ -80,7 +80,7 @@ It only arrives if the reporting layer is modelled as clean Delta tables. A lift
 
 The strongest objection to Fabric used to be lock-in. That objection has weakened. OneLake and Snowflake can now read each other's Iceberg tables in both directions without moving data, and the capability is generally available ([Microsoft Fabric blog, 2026](https://blog.fabric.microsoft.com/en-GB/blog/microsoft-and-snowflake-simplified-interoperability-with-no-data-movement/)). Fabric can also present its Delta tables in Iceberg format for other engines to read.
 
-If part of your business runs on Snowflake or Databricks, choosing Fabric for the Microsoft side no longer has to mean another copy of everything. One copy of the data can serve several engines, which turns the platform question from "which one" into "which one for what".
+If part of your business runs on Snowflake or Databricks, choosing Fabric for the Microsoft side no longer has to mean another copy of everything. One copy of the data can serve several engines, which turns the platform question from "which one" into "which one for what". Which engines can read which tables today, and where the limits are, is set out in [One copy of the data, many engines](/notes/one-copy-many-engines).
 
 ## How do you decide, workload by workload?
 

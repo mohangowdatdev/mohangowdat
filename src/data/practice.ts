@@ -252,8 +252,8 @@ export const AREAS: Area[] = [
     offer: { name: 'Governance evidence pack', length: '4 to 8 weeks', pricing: 'Fixed fee' },
     platforms: ['Microsoft Purview', 'Unity Catalog', 'Microsoft Entra ID', 'Azure Monitor', 'OpenLineage'],
     evidence: [
-      { figure: '2 Dec 2027', claim: 'EU AI Act high-risk obligations under Annex III apply, after the AI Omnibus delay.', source: 'csa-ai-act' },
-      { figure: 'Aug 2028', claim: 'Annex I high-risk obligations follow.', source: 'fpf-ai-act' },
+      { figure: '2 Dec 2027', claim: 'EU AI Act high-risk obligations under Annex III apply, after the AI Omnibus delay.', source: 'eu-ai-omnibus-2026' },
+      { figure: '2 Aug 2028', claim: 'Annex I high-risk obligations follow.', source: 'eu-ai-omnibus-2026' },
     ],
     theses: [7],
     faq: [

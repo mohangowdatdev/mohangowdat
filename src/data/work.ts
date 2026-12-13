@@ -19,6 +19,8 @@ export const FLAGSHIP = {
     { name: 'Serve', detail: 'Fact and dimension models in Synapse and Power BI for cross-company reporting.' },
     { name: 'Run', detail: 'CI/CD across nine environments, release governance, and onboarding new sources and operating companies.' },
   ],
+  /** The essay that sets out the approach behind it. */
+  note: 'metadata-driven-pipelines',
   lessons: [
     'Metadata beats code: the framework, not the pipeline count, is what lets a small team scale.',
     'The hard part of a multi-company estate is not volume. It is agreeing what a customer, a product and a month mean.',
@@ -35,6 +37,8 @@ export const BUILDS: {
   area: string;
   parts: string[];
   target: string;
+  /** Slug of the essay that argues for this build. */
+  note?: string;
 }[] = [
   {
     name: 'Earlybird',
@@ -53,6 +57,7 @@ export const BUILDS: {
     summary: 'An assessment script that inventories a Synapse workspace, a readiness checklist, and the migration patterns that come up every time.',
     proves: 'Platform modernisation',
     area: 'ai-ready-data',
+    note: 'synapse-to-fabric-is-a-decision',
     parts: ['Workspace inventory', 'Effort and value scoring', 'Readiness checklist', 'Pattern library'],
     target: 'First build, 2027',
   },
@@ -63,6 +68,7 @@ export const BUILDS: {
     summary: 'A semantic model, an MCP server over governed metrics, and an evaluation harness that keeps agent answers honest.',
     proves: 'Context layers, agent engineering',
     area: 'context-layer',
+    note: 'agents-fail-on-context',
     parts: ['Metric catalogue', 'MCP server', 'Row-level security passthrough', 'Golden-question evals'],
     target: '2027',
   },
@@ -73,6 +79,7 @@ export const BUILDS: {
     summary: 'Databricks system tables and Snowflake usage views turned into per-team cost dashboards, with token spend alongside.',
     proves: 'Cost control',
     area: 'data-ai-cost-control',
+    note: 'every-ai-dollar-needs-a-cost-owner',
     parts: ['Usage extractors', 'Ownership model', 'FOCUS mapping', 'Team dashboards'],
     target: '2027',
   },
@@ -83,6 +90,7 @@ export const BUILDS: {
     summary: 'The same Iceberg and Delta tables served to Fabric, Databricks and Snowflake without copying a byte.',
     proves: 'Interoperability, Snowflake',
     area: 'ai-ready-data',
+    note: 'one-copy-many-engines',
     parts: ['OneLake tables', 'Iceberg metadata', 'Snowflake external access', 'Cross-engine tests'],
     target: '2027–2028',
   },
@@ -103,6 +111,7 @@ export const BUILDS: {
     summary: 'Lineage exports, access-log queries and documentation templates mapped to EU AI Act obligations for high-risk systems.',
     proves: 'Governance',
     area: 'ai-governance',
+    note: 'eu-ai-act-for-data-teams',
     parts: ['Obligation map', 'Lineage exports', 'Access-log queries', 'Documentation templates'],
     target: '2028',
   },

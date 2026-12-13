@@ -38,7 +38,7 @@ That gap is a data gap, not a model gap. The model is usually the most finished 
 
 ## Why do AI projects stall after the pilot?
 
-Gartner expects organisations to abandon 60% of AI projects not supported by AI-ready data through 2026 ([Gartner, Feb 2025](https://www.gartner.com/en/newsroom/press-releases/2025-02-26-lack-of-ai-ready-data-puts-ai-projects-at-risk)). It also expects over 40% of agentic AI projects to be cancelled by the end of 2027, citing rising cost, unclear business value and weak risk controls ([Gartner, Jun 2025](https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027)).
+Gartner expects organisations to abandon 60% of AI projects not supported by AI-ready data through 2026 ([Gartner, Feb 2025](https://www.gartner.com/en/newsroom/press-releases/2025-02-26-lack-of-ai-ready-data-puts-ai-projects-at-risk)). It also expects over 40% of agentic AI projects to be cancelled by the end of 2027, citing rising cost, unclear business value and weak risk controls ([Gartner, Jun 2025](https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027)). Why agents in particular stall on the data is the subject of [Agents don't fail on reasoning. They fail on context](/notes/agents-fail-on-context).
 
 Look closely at those three reasons. Each traces back to the data more often than to the model.
 
@@ -88,7 +88,7 @@ If two or more of these sound familiar, more spend on the model is unlikely to m
 
 ## What should the AI budget pay for instead?
 
-Treat data work as part of the AI project, not as a separate clean-up programme waiting for its own approval. Clean-up programmes without a use case attached tend to lose funding, because nobody can point to what they deliver. Data work tied to a named use case has a deadline and a customer.
+Treat data work as part of the AI project, not as a separate clean-up programme waiting for its own approval. Clean-up programmes without a use case attached tend to lose funding, because nobody can point to what they deliver. Data work tied to a named use case has a deadline and a customer. Give its running cost an owner from the first day too; see [Every AI dollar needs a cost owner](/notes/every-ai-dollar-needs-a-cost-owner).
 
 In my own work on an Azure medallion lakehouse for a FTSE-listed group, the shape is consistent. Raw data lands in a bronze layer, is cleaned and conformed in silver, and is shaped into business-ready tables in gold, all on Delta tables, with Data Factory and Databricks moving and transforming it and Power BI on top. The pipelines are driven by metadata, so adding a source is a configuration change rather than new code.
 

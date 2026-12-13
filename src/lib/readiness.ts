@@ -25,6 +25,16 @@ export const SIGNAL_AREA: Record<Signal, { slug: string; name: string }> = {
   evidence: { slug: 'ai-governance', name: 'AI governance engineering' },
 };
 
+/** The essay to read first for each signal (slug in src/content/notes). */
+export const SIGNAL_NOTE: Record<Signal, string> = {
+  quality: 'your-ai-project-didnt-stall-at-the-model',
+  lineage: 'metadata-driven-pipelines',
+  definitions: 'what-a-semantic-layer-is',
+  access: 'agents-fail-on-context',
+  cost: 'every-ai-dollar-needs-a-cost-owner',
+  evidence: 'eu-ai-act-for-data-teams',
+};
+
 export const QUESTIONS: Question[] = [
   { id: 'q1', signal: 'quality', text: 'How is data quality checked before it reaches a report or an AI system?', options: ['Someone notices when a dashboard looks wrong', 'Ad hoc checks on a few critical tables', 'Automated tests on most pipelines', 'Contracts and tests at every layer, failing loudly with an owner alerted'] },
   { id: 'q2', signal: 'quality', text: 'How are new data sources added?', options: ['A new hand-built pipeline each time', 'Copy and adapt an existing pipeline', 'A shared pattern with some per-source code', 'A metadata-driven framework: configuration, not code'] },

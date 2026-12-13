@@ -1,10 +1,11 @@
 ---
+import { newestFirst } from '@/lib/text';
 import { AREAS } from '@/data/practice';
 import { GLOSSARY } from '@/data/glossary';
 import { THESES } from '@/data/theses';
 import { getCollection } from 'astro:content';
 
-const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort(newestFirst);
 type Cmd = { group: string; label: string; hint?: string; href?: string; action?: string; keywords?: string };
 const cmds: Cmd[] = [
   { group: 'Pages', label: 'Home', href: '/', keywords: 'start front' },

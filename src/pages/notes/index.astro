@@ -8,11 +8,11 @@ import { CLUSTERS } from '@/content.config';
 import { SCHEDULE } from '@/data/schedule';
 import { SITE, fmtDate, isoDate } from '@/data/site';
 import { ids } from '@/lib/schema';
-import { readingTime } from '@/lib/text';
+import { readingTime, newestFirst } from '@/lib/text';
 import Cover from '@/components/Cover.astro';
 import { SCENE_FOR_CLUSTER } from '@/lib/art';
 
-const notes = (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+const notes = (await getCollection('notes', (n) => !n.data.draft)).sort(newestFirst);
 const schema = [{
   '@type': 'Blog',
   '@id': `${SITE.url}/notes#blog`,

@@ -1,7 +1,8 @@
 ---
 import Base from '@/layouts/Base.astro';
 import PageHead from '@/components/PageHead.astro';
-import { QUESTIONS, SIGNAL_NAMES, type Signal } from '@/lib/readiness';
+import { QUESTIONS, SIGNAL_NAMES, SIGNAL_NOTE, type Signal } from '@/lib/readiness';
+import { getCollection } from 'astro:content';
 import { SIGNALS } from '@/data/layer';
 import { SITE } from '@/data/site';
 import { faqNode, ids } from '@/lib/schema';
@@ -12,6 +13,9 @@ const groups = (Object.keys(SIGNAL_NAMES) as Signal[]).map((s) => ({
   meta: SIGNALS.find((x) => x.key === s)!,
   qs: QUESTIONS.filter((q) => q.signal === s),
 }));
+// Titles of the essay to read for each signal, for the results; only published essays are linked.
+const titles = new Map((await getCollection('notes', (n) => !n.data.draft)).map((n) => [n.id, n.data.title]));
+const signalNotes = Object.fromEntries((Object.keys(SIGNAL_NOTE) as Signal[]).flatMap((s) => (titles.has(SIGNAL_NOTE[s]) ? [[s, { slug: SIGNAL_NOTE[s], title: titles.get(SIGNAL_NOTE[s]) }]] : [])));
 const faq = [
   { q: 'What is an AI-readiness assessment?', a: 'A structured review of whether your data estate can support AI in production. This one scores six signals: quality, lineage, definitions, access, cost and evidence, with three questions each, and returns a profile, your weakest signals and first moves for a 90-day plan.' },
   { q: 'Is my data sent anywhere?', a: 'No. The check runs entirely in your browser. Answers are kept in your browser’s local storage so you can come back, and a share link encodes them in the address, which you control.' },
@@ -103,6 +107,7 @@ const schema = [
           <div class="weak">
             <h3>Where it would stall first, and the first moves</h3>
             <div id="weak"></div>
+            <script type="application/json" id="sig-notes" set:html={JSON.stringify(signalNotes)}></script>
           </div>
           <div class="ract btns no-print">
             <button type="button" class="btn" id="share">Copy a link to this result</button>
@@ -191,7 +196,8 @@ const schema = [
   :global(#weak .w b) { font-size: 19px; display: block; }
   :global(#weak .w .sc) { font-family: var(--mono); font-size: 13px; color: var(--co-ink); }
   :global(#weak .w ul) { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: 15px; }
-  :global(#weak .w a) { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ac); }
+  :global(#weak .w .lk) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 10px; }
+  :global(#weak .w a) { display: inline-block; font-size: 14px; font-weight: 600; color: var(--ac); }
   :global(#weak .ok) { padding: 18px; border-radius: 14px; background: #e7f6ed; color: #0d6b33; }
   @media (max-width: 640px) { :global(#weak .w) { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
   .ract { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
@@ -209,6 +215,7 @@ const schema = [
 <script>
   import { QUESTIONS, SIGNAL_NAMES, SIGNAL_AREA, FIRST_MOVES, score, encode, decode, type Answers, type Signal } from '@/lib/readiness';
   import { toast } from '@/scripts/toast';
+  const NOTES: Partial<Record<Signal, { slug: string; title: string }>> = JSON.parse(document.getElementById('sig-notes')?.textContent || '{}');
 
   const form = document.getElementById('rq') as HTMLFormElement;
   const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.step')];
@@ -271,7 +278,7 @@ const schema = [
     document.getElementById('bars')!.innerHTML = r.signals.map((s) => `<div class="sb${s.score < 50 ? ' low' : ''}"><div class="h"><span>${s.name}</span><span class="mono">${s.score}</span></div><div class="t"><i data-w="${s.score}"></i></div></div>`).join('');
     requestAnimationFrame(() => document.querySelectorAll<HTMLElement>('#bars i').forEach((i) => (i.style.width = i.dataset.w + '%')));
     document.getElementById('weak')!.innerHTML = r.weakest.length
-      ? r.weakest.map((sig: Signal) => { const s = r.signals.find((x) => x.signal === sig)!; const area = SIGNAL_AREA[sig]; return `<div class="w"><div><b>${SIGNAL_NAMES[sig]}</b><span class="sc">${s.score} / 100</span></div><div><ul>${FIRST_MOVES[sig].map((m) => `<li>${m}</li>`).join('')}</ul><a href="/practice/${area.slug}">${area.name} →</a></div></div>`; }).join('')
+      ? r.weakest.map((sig: Signal) => { const s = r.signals.find((x) => x.signal === sig)!; const area = SIGNAL_AREA[sig]; const note = NOTES[sig]; return `<div class="w"><div><b>${SIGNAL_NAMES[sig]}</b><span class="sc">${s.score} / 100</span></div><div><ul>${FIRST_MOVES[sig].map((m) => `<li>${m}</li>`).join('')}</ul><span class="lk">${note ? `<a href="/notes/${note.slug}">Read: ${note.title} →</a>` : ''}<a href="/practice/${area.slug}">${area.name} →</a></span></div></div>`; }).join('')
       : '<p class="ok">No signal scored below 67. Keep it that way as AI usage grows: watch cost and evidence first, they drift fastest.</p>';
     result.focus({ preventScroll: true });
   }

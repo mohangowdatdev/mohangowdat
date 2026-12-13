@@ -20,9 +20,9 @@ export const SITE = {
   github: 'https://github.com/mohangowdatdev',
   linkedin: 'https://www.linkedin.com/in/mohangowdat',
   /** Date the content was last reviewed against the sources. Shown in footers. */
-  reviewed: '2026-12-05',
+  reviewed: '2026-12-13',
   /** First published version of this site's thesis. */
-  thesisVersion: '1.0',
+  thesisVersion: '1.1',
 };
 
 export const NAV = [

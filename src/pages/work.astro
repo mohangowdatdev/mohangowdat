@@ -9,9 +9,12 @@ import { FLAGSHIP, BUILDS } from '@/data/work';
 import { AREAS } from '@/data/practice';
 import { SITE } from '@/data/site';
 import { ids } from '@/lib/schema';
+import { getCollection } from 'astro:content';
 
 const counts = { live: 1, progress: BUILDS.filter((b) => b.status === 'In progress').length, planned: BUILDS.filter((b) => b.status === 'Planned').length };
 const areaName = (slug: string) => AREAS.find((a) => a.slug === slug)?.short ?? '';
+// Essays that argue for a build, linked only once they are published.
+const essays = new Map((await getCollection('notes', (n) => !n.data.draft)).map((n) => [n.id, n.data.title]));
 const schema = [{
   '@type': 'ItemList',
   name: 'Reference builds',
@@ -62,6 +65,7 @@ const schema = [{
       <div class="lessons rv">
         <span class="kicker">What it taught me</span>
         <ol>{FLAGSHIP.lessons.map((l) => <li>{l}</li>)}</ol>
+        {essays.has(FLAGSHIP.note) && <a class="link" href={`/notes/${FLAGSHIP.note}`} style="display:inline-block;margin-top:16px">The approach, in full: {essays.get(FLAGSHIP.note)} →</a>}
       </div>
     </div>
   </section>
@@ -82,6 +86,7 @@ const schema = [{
             <h3>{b.name}</h3>
             <p>{b.summary}</p>
             <ol class="parts" aria-label="Components">{b.parts.map((p, k) => <li><span class="mono">{k + 1}</span>{p}</li>)}</ol>
+            {b.note && essays.has(b.note) && <a class="ess" href={`/notes/${b.note}`}><span class="mono">The argument</span>{essays.get(b.note)} →</a>}
             <div class="bf"><span>Proves: {b.proves}</span><a class="link" href={`/practice/${b.area}`}>{areaName(b.area)} →</a></div>
           </article>
         ))}
@@ -135,6 +140,9 @@ const schema = [{
   .parts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .parts li { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; padding: 9px 11px; border-radius: 10px; background: var(--bg); }
   .parts .mono { font-size: 11px; color: var(--ac); }
+  .ess { display: grid; gap: 3px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--ink); transition: border-color 0.3s, color 0.3s; }
+  .ess:hover { border-color: var(--ac-3); color: var(--ac-ink); }
+  .ess .mono { font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ac); }
   .bf { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--soft); }
   @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>

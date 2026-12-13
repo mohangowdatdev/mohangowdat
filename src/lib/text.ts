@@ -9,3 +9,7 @@ export const mdToText = (md: string) =>
     .replace(/[*_`]/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+
+type Dated = { data: { published: Date; thesis?: number } };
+/** Notes newest first. Essays published on the same day run in thesis order, the later thesis first. */
+export const newestFirst = (a: Dated, b: Dated) => +b.data.published - +a.data.published || (b.data.thesis ?? 0) - (a.data.thesis ?? 0);

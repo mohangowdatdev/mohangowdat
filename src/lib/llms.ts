@@ -6,12 +6,12 @@ import { SIGNALS } from '@/data/layer';
 import { SOURCES } from '@/data/sources';
 import { FLAGSHIP } from '@/data/work';
 import { HOME_FAQ } from '@/data/schedule';
-import { mdToText } from '@/lib/text';
+import { mdToText, newestFirst } from '@/lib/text';
 
 const u = (p: string) => `${SITE.url}${p}`;
 
 export async function notes() {
-  return (await getCollection('notes', (n) => !n.data.draft)).sort((a, b) => +b.data.published - +a.data.published);
+  return (await getCollection('notes', (n) => !n.data.draft)).sort(newestFirst);
 }
 
 /** The short index for language models: who, what, and where the detail lives. */

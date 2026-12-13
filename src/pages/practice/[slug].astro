@@ -1,4 +1,5 @@
 ---
+import { newestFirst } from '@/lib/text';
 import { getCollection } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import ReadProgress from '@/components/ReadProgress.astro';
@@ -25,7 +26,7 @@ const CLUSTERS: Record<string, string[]> = {
   'ai-governance': ['Governance'],
   'fractional-data-leadership': ['AI-ready data', 'Platforms', 'Context layers', 'Cost control', 'Governance'],
 };
-const notes = (await getCollection('notes', (n) => !n.data.draft && CLUSTERS[a.slug].includes(n.data.cluster))).sort((x, y) => +y.data.published - +x.data.published);
+const notes = (await getCollection('notes', (n) => !n.data.draft && CLUSTERS[a.slug].includes(n.data.cluster))).sort(newestFirst);
 const upcoming = SCHEDULE.filter((s) => CLUSTERS[a.slug].includes(s.cluster)).slice(0, 3);
 const theses = THESES.filter((t) => a.theses.includes(t.n));
 const idx = AREAS.findIndex((x) => x.slug === a.slug);

@@ -68,7 +68,7 @@ In the report era this was survivable. Each audience used its own report and kne
 
 <div data-fig="three-answers"></div>
 
-The second change is reach. A weak definition used to mislead the few people who used one report. Now it answers every licensed user who asks.
+The second change is reach. A weak definition used to mislead the few people who used one report. Now it answers every licensed user who asks. Agents raise the stakes again, because they act on the answer; see [Agents don't fail on reasoning. They fail on context](/notes/agents-fail-on-context).
 
 <div data-fig="blast"></div>
 

@@ -1,4 +1,4 @@
-export type Term = { term: string; slug: string; group: string; definition: string; why: string; area?: string; aka?: string[] };
+export type Term = { term: string; slug: string; group: string; definition: string; why: string; area?: string; aka?: string[]; /** Slug of the essay that argues it in depth. */ note?: string };
 
 const s = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
@@ -33,11 +33,42 @@ const T: Omit<Term, 'slug'>[] = [
   // Governance
   { term: 'EU AI Act', group: 'Governance', definition: 'The European Union’s regulation on artificial intelligence, which sets risk-based obligations for AI systems placed on the EU market or used in the EU.', why: 'High-risk obligations, including data governance, apply from 2 December 2027 (Annex III) and August 2028 (Annex I).', area: 'ai-governance' },
   { term: 'Annex III', group: 'Governance', definition: 'The EU AI Act annex listing stand-alone high-risk use cases, such as employment, credit scoring and access to essential services.', why: 'Its obligations apply from 2 December 2027, after the AI Omnibus delay.', area: 'ai-governance' },
-  { term: 'AI Omnibus', group: 'Governance', definition: 'The EU legislative package that amended the AI Act timeline, moving high-risk obligations to December 2027 and August 2028.', why: 'It bought time. It did not remove the obligations.', area: 'ai-governance' },
+  { term: 'AI Omnibus', group: 'Governance', definition: 'The Digital Omnibus on AI, Regulation (EU) 2026/1744, in force since 27 July 2026. It amended the AI Act timeline, moving high-risk obligations to 2 December 2027 (Annex III) and 2 August 2028 (Annex I).', aka: ['Digital Omnibus on AI'], why: 'It bought time. It did not remove the obligations.', area: 'ai-governance' },
   { term: 'Row-level security', group: 'Governance', definition: 'Access rules that filter which rows of a table a user can see, based on who they are, enforced by the data platform.', why: 'Agents must inherit the asker’s row-level rules, or they become a back door.', area: 'ai-governance', aka: ['RLS'] },
   { term: 'Unity Catalog', group: 'Governance', definition: 'Databricks’ unified governance layer for data and AI assets: access control, lineage, auditing and discovery across workspaces.', why: 'Governance defined once, enforced everywhere Databricks reads.', area: 'ai-governance' },
   { term: 'Microsoft Purview', group: 'Governance', definition: 'Microsoft’s data governance, cataloguing, lineage and compliance service across Azure, Fabric and Microsoft 365.', why: 'The lineage and classification backbone for Microsoft estates.', area: 'ai-governance' },
 ];
 
-export const GLOSSARY: Term[] = T.map((t) => ({ ...t, slug: s(t.term) }));
+/** The essay that covers each term in depth. The glossary links it only if the essay is published. */
+const NOTE_FOR: Record<string, string> = {
+  'AI-ready data': 'your-ai-project-didnt-stall-at-the-model',
+  'Context layer': 'agents-fail-on-context',
+  'Semantic layer': 'what-a-semantic-layer-is',
+  'Governed metric': 'fix-your-semantic-model-before-copilot',
+  'Conformed entity': 'agents-fail-on-context',
+  Lineage: 'eu-ai-act-for-data-teams',
+  'Medallion architecture': 'metadata-driven-pipelines',
+  Lakehouse: 'one-copy-many-engines',
+  'Metadata-driven pipeline': 'metadata-driven-pipelines',
+  'Change data capture': 'metadata-driven-pipelines',
+  'Delta Lake': 'one-copy-many-engines',
+  'Apache Iceberg': 'one-copy-many-engines',
+  OneLake: 'one-copy-many-engines',
+  'Model Context Protocol': 'agents-fail-on-context',
+  'Agent evaluation': 'agents-fail-on-context',
+  'Agentic AI': 'agents-fail-on-context',
+  FinOps: 'every-ai-dollar-needs-a-cost-owner',
+  DBU: 'every-ai-dollar-needs-a-cost-owner',
+  'Snowflake credit': 'every-ai-dollar-needs-a-cost-owner',
+  'Fabric capacity': 'every-ai-dollar-needs-a-cost-owner',
+  FOCUS: 'every-ai-dollar-needs-a-cost-owner',
+  'EU AI Act': 'eu-ai-act-for-data-teams',
+  'Annex III': 'eu-ai-act-for-data-teams',
+  'AI Omnibus': 'eu-ai-act-for-data-teams',
+  'Row-level security': 'fix-your-semantic-model-before-copilot',
+  'Unity Catalog': 'eu-ai-act-for-data-teams',
+  'Microsoft Purview': 'eu-ai-act-for-data-teams',
+};
+
+export const GLOSSARY: Term[] = T.map((t) => ({ ...t, slug: s(t.term), note: NOTE_FOR[t.term] }));
 export const GROUPS = [...new Set(GLOSSARY.map((t) => t.group))];

@@ -6,9 +6,11 @@ import { GLOSSARY, GROUPS } from '@/data/glossary';
 import { AREAS } from '@/data/practice';
 import { SITE } from '@/data/site';
 import { ids } from '@/lib/schema';
+import { getCollection } from 'astro:content';
 
 const url = `${SITE.url}/glossary`;
 const areaName = (slug?: string) => AREAS.find((a) => a.slug === slug)?.name;
+const published = new Set((await getCollection('notes', (n) => !n.data.draft)).map((n) => n.id));
 const schema = [{
   '@type': 'DefinedTermSet',
   '@id': `${url}#terms`,
@@ -68,7 +70,12 @@ const schema = [{
                   <dd>
                     <p class="def">{t.definition}</p>
                     <p class="why"><span class="mono">Why it matters</span>{t.why}</p>
-                    {t.area && <a class="link" href={`/practice/${t.area}`}>{areaName(t.area)} →</a>}
+                    {(t.note && published.has(t.note)) || t.area ? (
+                      <p class="lks">
+                        {t.note && published.has(t.note) && <a class="link" href={`/notes/${t.note}`}>Read the essay →</a>}
+                        {t.area && <a class="link" href={`/practice/${t.area}`}>{areaName(t.area)} →</a>}
+                      </p>
+                    ) : null}
                   </dd>
                 </div>
               ))}
@@ -109,7 +116,8 @@ const schema = [{
   .def { font-size: 17px; color: var(--ink); line-height: 1.55; }
   .why { margin-top: 10px; font-size: 15px; color: var(--mute); }
   .why .mono { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ac); margin-bottom: 2px; }
-  dd .link { margin-top: 10px; font-size: 14px; }
+  .lks { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; }
+  dd .link { font-size: 14px; }
   @media (max-width: 700px) { .term { grid-template-columns: minmax(0, 1fr); gap: 8px; } .perma { display: none; } }
   .empty { padding: 24px 0; color: var(--mute); }
 </style>
