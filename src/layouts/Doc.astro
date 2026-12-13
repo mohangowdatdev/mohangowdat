@@ -1,9 +1,10 @@
 ---
-// Long-form document shell: sticky contents with scroll-spy, a top progress bar.
+// Long-form document shell: sticky contents with scroll-spy, and the reading progress bar.
 interface Props { toc: { id: string; label: string; n?: string }[]; tocTitle?: string }
+import ReadProgress from '@/components/ReadProgress.astro';
 const { toc, tocTitle = 'Contents' } = Astro.props;
 ---
-<div class="progress-top" aria-hidden="true"><i id="ptop"></i></div>
+<ReadProgress target="doc-body" />
 <div class="wrap doc">
   <aside class="toc no-print" aria-label={tocTitle}>
     <div class="tin">
@@ -18,8 +19,6 @@ const { toc, tocTitle = 'Contents' } = Astro.props;
 </div>
 
 <style>
-  .progress-top { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; }
-  .progress-top i { display: block; height: 100%; width: 100%; background: var(--ac); transform-origin: left; transform: scaleX(0); }
   .doc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
   .toc { position: sticky; top: 104px; max-height: calc(100vh - 128px); overflow-y: auto; scrollbar-width: none; }
   .tin { display: flex; flex-direction: column; gap: 12px; }
@@ -35,16 +34,11 @@ const { toc, tocTitle = 'Contents' } = Astro.props;
 </style>
 
 <script>
-  const bar = document.getElementById('ptop')!;
-  const body = document.getElementById('doc-body')!;
   const links = [...document.querySelectorAll<HTMLAnchorElement>('#toc a')];
   const heads = links.map((a) => document.getElementById(a.dataset.id!)).filter(Boolean) as HTMLElement[];
   let ticking = false;
   const u = () => {
     ticking = false;
-    const r = body.getBoundingClientRect();
-    const p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
-    bar.style.transform = `scaleX(${p})`;
     let cur = heads[0]?.id;
     for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.3) cur = h.id;
     links.forEach((a) => a.classList.toggle('on', a.dataset.id === cur));

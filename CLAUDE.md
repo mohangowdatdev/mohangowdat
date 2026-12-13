@@ -106,7 +106,7 @@ docs/agency-prep/logo/     the layer stack mark, kept for the future agency (no 
 
 Routes: `/`, `/practice`, `/practice/<slug>` (5), `/thesis`, `/work`, `/notes`, `/notes/<slug>`, `/readiness`, `/glossary`, `/resume`, `/about`, `/contact`, `404`. Old SPA paths (`/expertise`, `/works`, `/systems`, `/how-i-think`, `/leadership`, `/exploring`, `/blog/*`) 301 via `public/_redirects`.
 
-New page: add it under `src/pages/`, give it `<Base title description path trail>`, add an OG card in `og/[...slug].png.ts`, and add it to `src/lib/llms.ts` and the ⌘K list in `CommandPalette.astro` if it matters. The sitemap is automatic.
+New page: add it under `src/pages/`, give it `<Base title description path trail>`, add `<ReadProgress />` (the top reading bar) if it is a long read rather than a tool or a list, add an OG card in `og/[...slug].png.ts`, and add it to `src/lib/llms.ts` and the ⌘K list in `CommandPalette.astro` if it matters. The sitemap is automatic.
 
 ### Gotchas
 

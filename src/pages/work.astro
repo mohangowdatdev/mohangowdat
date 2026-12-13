@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import ReadProgress from '@/components/ReadProgress.astro';
 import PageHead from '@/components/PageHead.astro';
 import SectionHead from '@/components/SectionHead.astro';
 import Status from '@/components/Status.astro';
@@ -25,6 +26,7 @@ const schema = [{
   trail={[{ name: 'Work', path: '/work' }]}
   schema={schema}
 >
+  <ReadProgress />
   <PageHead eyebrow="Work" crumbs={[{ name: 'Work' }]}>
     <h1 class="h1">One live engagement. <span class="serif">Everything else in the open.</span></h1>
     <p class="lede-lg">Client work stays confidential and the client stays unnamed. The patterns behind it are rebuilt as public reference builds, each labelled honestly: Live, In progress or Planned.</p>

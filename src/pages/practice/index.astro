@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import ReadProgress from '@/components/ReadProgress.astro';
 import PageHead from '@/components/PageHead.astro';
 import SectionHead from '@/components/SectionHead.astro';
 import ContactBand from '@/components/ContactBand.astro';
@@ -28,6 +29,7 @@ const faq = [
   schema={[faqNode(faq, `${SITE.url}/practice`), { '@type': 'ItemList', name: 'Practice areas', itemListElement: AREAS.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/practice/${a.slug}`, name: a.name })) }, { '@type': 'Service', '@id': `${SITE.url}/practice#diagnostic`, name: 'AI-readiness diagnostic', serviceType: 'Data and AI consulting', provider: { '@id': ids.practice }, description: OFFERS[0].detail, areaServed: ['United Kingdom', 'European Union', 'United States'] }]}
   keywords={['data and AI consulting', 'AI readiness assessment', 'Fabric migration consultant', 'context layer', 'FinOps for Databricks', 'EU AI Act data governance']}
 >
+  <ReadProgress />
   <PageHead eyebrow={`Practice · ${SITE.advisory}`} crumbs={[{ name: 'Practice' }]}>
     <h1 class="h1">One layer. <span class="serif">Five ways in.</span></h1>
     <p class="lede-lg">Every engagement works on the same thing: the layer between your data and the AI that depends on it. The five practice areas are where clients usually enter, depending on what broke first.</p>

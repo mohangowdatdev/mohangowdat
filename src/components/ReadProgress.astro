@@ -1,0 +1,31 @@
+---
+// Reading progress: a thin cobalt bar across the top of the window that fills as you read.
+// Used on every long-form page. It tracks the element with id `target` (default: the page's <main>),
+// so it is full when the end of the content reaches the bottom of the screen, not the footer.
+interface Props { target?: string }
+const { target } = Astro.props;
+---
+<div class="progress-top" aria-hidden="true" data-target={target}><i></i></div>
+
+<style>
+  .progress-top { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; }
+  .progress-top i { display: block; height: 100%; width: 100%; background: var(--ac); transform-origin: left; transform: scaleX(0); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.progress-top').forEach((root) => {
+    const bar = root.querySelector('i')!;
+    const id = root.dataset.target;
+    const el = (id && document.getElementById(id)) || document.querySelector('main') || document.body;
+    let ticking = false;
+    const u = () => {
+      ticking = false;
+      const r = el.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+      bar.style.transform = `scaleX(${p})`;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(u); } }, { passive: true });
+    addEventListener('resize', u, { passive: true });
+    u();
+  });
+</script>

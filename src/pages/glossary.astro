@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import ReadProgress from '@/components/ReadProgress.astro';
 import PageHead from '@/components/PageHead.astro';
 import { GLOSSARY, GROUPS } from '@/data/glossary';
 import { AREAS } from '@/data/practice';
@@ -35,6 +36,7 @@ const schema = [{
   trail={[{ name: 'Glossary', path: '/glossary' }]}
   schema={schema}
 >
+  <ReadProgress />
   <PageHead eyebrow={`Reference · ${GLOSSARY.length} terms`} crumbs={[{ name: 'Glossary' }]}>
     <h1 class="h1">The words, <span class="serif">defined once.</span></h1>
     <p class="lede-lg">The same rule as a semantic layer: one definition per term, used everywhere on this site. Each entry says what it is and why it matters.</p>

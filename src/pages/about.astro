@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import ReadProgress from '@/components/ReadProgress.astro';
 import PageHead from '@/components/PageHead.astro';
 import SectionHead from '@/components/SectionHead.astro';
 import Portrait from '@/components/Portrait.astro';
@@ -38,6 +39,7 @@ const TALKS = [
   trail={[{ name: 'About', path: '/about' }]}
   schema={[{ '@type': 'ProfilePage', '@id': `${SITE.url}/about#profile`, mainEntity: { '@id': ids.person } }]}
 >
+  <ReadProgress />
   <PageHead eyebrow="About" crumbs={[{ name: 'About' }]}>
     <div class="ah">
       <div>

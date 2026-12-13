@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import ReadProgress from '@/components/ReadProgress.astro';
 import PageHead from '@/components/PageHead.astro';
 import SectionHead from '@/components/SectionHead.astro';
 import { HEADLINE, EXPERIENCE, SKILLS, CERTIFICATIONS, EDUCATION, EMPLOYER } from '@/data/resume';
@@ -34,6 +35,7 @@ const totalSkills = SKILLS.reduce((n, s) => n + s.items.length, 0);
   schema={schema}
   keywords={['senior data engineer', 'Azure data engineer', 'Microsoft Fabric engineer', 'Databricks engineer', 'data engineering team lead', 'Bangalore']}
 >
+  <ReadProgress />
   <PageHead eyebrow="Résumé" crumbs={[{ name: 'Résumé' }]} tone="paper">
     <div class="rh">
       <div>
